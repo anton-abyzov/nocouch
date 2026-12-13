@@ -30,6 +30,9 @@ struct PartyInvitePicker: View {
     @Environment(\.menuNavigator) private var navigator
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hostWindow: PlatformWindow?
+    /// The height of the friend rows, so the list asks for their height: a popover sizes itself to what its
+    /// content asks for, and a scroll view with only a height limit asks for almost none.
+    @State private var listContentHeight: CGFloat = 0
 
     /// The tallest the friends list grows before it scrolls.
     static let listHeight: CGFloat = 360
@@ -124,9 +127,14 @@ struct PartyInvitePicker: View {
                         }
                     }
                     .padding(6)
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.height
+                    } action: {
+                        listContentHeight = $0
+                    }
                 }
                 .selfManagedFocusScrolling()
-                .frame(maxHeight: Self.listHeight)
+                .frame(height: min(listContentHeight, Self.listHeight))
                 .onChange(of: focus) { _, focused in
                     guard case .friend(let id) = focused else {
                         return
