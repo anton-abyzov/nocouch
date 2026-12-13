@@ -652,15 +652,15 @@ extension ConsoleCard {
         .accessibilityIdentifier("console-continue-compact")
     }
 
-    /// The layered key art of the last played title, with a Continue pill that relaunches it.
+    /// The key art of the last played title, with a Continue pill that relaunches it.
     ///
     /// - Parameters:
     ///   - title: The last played title.
-    ///   - layers: The title's background, hero and logo layers.
+    ///   - art: The title's layered art, or its cover and logo.
     /// - Returns: The art and its pill.
-    func layeredContinueButton(_ title: RecentTitle, _ layers: GameArtLayers.Layered) -> some View {
+    func layeredContinueButton(_ title: RecentTitle, _ art: GameArtLayers) -> some View {
         ConsoleContinueArt(
-            layers: layers, wide: continueForm == .wide, focused: focus == .action(item, .resume),
+            art: art, title: title.name, wide: continueForm == .wide, focused: focus == .action(item, .resume),
             resume: resume
         ) {
             FocusButton(action: resume) {
@@ -693,7 +693,7 @@ extension ConsoleCard {
 
     /// The layered continue art drawn behind the card's trailing side, once the title's layers are fetched.
     @ViewBuilder var continueArt: some View {
-        if let layers = layeredArt?.layered, let lastPlayed {
+        if let layers = layeredArt, let lastPlayed {
             Color.clear
                 .overlay(alignment: .trailing) {
                     layeredContinueButton(lastPlayed, layers)

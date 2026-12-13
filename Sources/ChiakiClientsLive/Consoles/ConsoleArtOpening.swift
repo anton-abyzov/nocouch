@@ -33,11 +33,11 @@ struct ConsoleArtOpening: Sendable {
             await log("Console art \(concept): \(asked), not answered (\(failure.reason)), showing the tile")
             return nil
         case .success(let details):
-            guard let art = details.layeredArt else {
-                await log("Console art \(concept): \(asked), no layered art, showing the tile")
+            guard let art = details.art else {
+                await log("Console art \(concept): \(asked), no key art, showing the tile")
                 return nil
             }
-            let layers = await catalog.artLayers(.layered(art))
+            let layers = await catalog.artLayers(art)
             let outcome = layers == nil
                 ? "a layer failed, showing the tile"
                 : "layered card ready"

@@ -227,12 +227,16 @@ struct ConsoleContinuePlan {
     }
 }
 
-/// The layered key art of a card's last played title: backdrop, hero and logo, lifted while hovered or
-/// focused,
-/// with a pill under the logo; tapping the right half relaunches the title.
+/// The key art of a card's last played title, lifted while hovered or focused, with a pill under the logo;
+/// tapping the right half relaunches the title.
+///
+/// Layered art draws its backdrop, hero and logo; a title with only a cover draws the cover across the art and
+/// its logo, or its name when it has no logo.
 struct ConsoleContinueArt<Pill: View>: View {
-    /// The title's background, hero and logo layers.
-    let layers: GameArtLayers.Layered
+    /// The title's art.
+    let art: GameArtLayers
+    /// The title's name, shown when its art has no logo.
+    let title: String
     /// Whether the art is laid out for a wide card, which enlarges the logo.
     let wide: Bool
     /// Whether the card's continue stop holds focus, which lifts the art.
@@ -262,28 +266,22 @@ struct ConsoleContinueArt<Pill: View>: View {
     }
 
     private func stage(_ size: CGSize) -> some View {
-        let hero = ConsoleContinueLayout.heroFrame(
-            layers.hero, figure: contentBounds.box(of: layers.hero), in: size
-        )
-        return ZStack(alignment: .trailing) {
+        ZStack(alignment: .trailing) {
             ZStack {
-                Image(decorative: layers.background, scale: 1)
+                Image(decorative: art.backdrop, scale: 1)
                     .interpolation(.high)
                     .antialiased(true)
                     .resizable()
                     .scaledToFill()
                     .frame(width: size.width, height: size.height)
-                    .offset(y: CloudGameDetail.backdropShift(layers.background, in: size))
+                    .offset(y: CloudGameDetail.backdropShift(art.backdrop, in: size))
                     .scaleEffect(lifted
                         ? 1.05
                         : 1)
                         .gameDetailReveal(.backdrop)
-                ScaledArt(image: layers.hero, size: hero.size)
-                    .position(x: hero.midX, y: hero.midY)
-                    .scaleEffect(lifted
-                        ? 1.08
-                        : 1)
-                        .gameDetailReveal(.hero)
+                if let layered = art.layered {
+                    heroLayer(layered.hero, in: size)
+                }
                 LinearGradient(
                     stops: [
                         .init(color: .black.opacity(0.72), location: 0),
@@ -322,17 +320,38 @@ struct ConsoleContinueArt<Pill: View>: View {
         .frame(width: size.width, height: size.height)
     }
 
+    private func heroLayer(_ image: CGImage, in size: CGSize) -> some View {
+        let hero = ConsoleContinueLayout.heroFrame(image, figure: contentBounds.box(of: image), in: size)
+        return ScaledArt(image: image, size: hero.size)
+            .position(x: hero.midX, y: hero.midY)
+            .scaleEffect(lifted
+                ? 1.08
+                : 1)
+                .gameDetailReveal(.hero)
+    }
+
     private var titleBlock: some View {
         VStack(alignment: .trailing, spacing: 16) {
-            ScaledArt(
-                image: layers.logo,
-                size: ScaledArtCache.fitted(
-                    layers.logo,
-                    in: wide
-                        ? CGSize(width: 230, height: 76)
-                        : CGSize(width: 170, height: 60)
-                )
-            )
+            Group {
+                if let logo = art.logo {
+                    ScaledArt(
+                        image: logo,
+                        size: ScaledArtCache.fitted(
+                            logo,
+                            in: wide
+                                ? CGSize(width: 230, height: 76)
+                                : CGSize(width: 170, height: 60)
+                        )
+                    )
+                } else {
+                    Text(title)
+                        .font(.system(size: wide ? 26 : 20, weight: .bold))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.trailing)
+                        .lineLimit(2)
+                        .frame(maxWidth: wide ? 260 : 190, alignment: .trailing)
+                }
+            }
             .shadow(color: .black.opacity(0.55), radius: 10, y: 4)
             .allowsHitTesting(false)
             pill
