@@ -126,13 +126,13 @@ private struct EdgeMoves {
     #expect(rail.move(from: .librarySection(.cloud), .up) == .stay)
 }
 
-@Test func interfaceSettingsDefaultToTheRightAndSurviveUnknownEdges() throws {
-    #expect(InterfaceSettings().railEdge == .right)
+@Test func interfaceSettingsDefaultToTheLeftAndSurviveUnknownEdges() throws {
+    #expect(InterfaceSettings().railEdge == .left)
     let decoded = try JSONDecoder().decode(
         InterfaceSettings.self,
         from: Data(#"{"railEdge":"diagonal"}"#.utf8)
     )
-    #expect(decoded.railEdge == .right)
+    #expect(decoded.railEdge == .left)
     let saved = try JSONDecoder().decode(
         InterfaceSettings.self,
         from: JSONEncoder().encode(InterfaceSettings(railEdge: .bottom))
