@@ -15,6 +15,7 @@ struct MobileTextEntryStage: ViewModifier {
     func body(content: Content) -> some View {
         content
             .environment(\.touchKeyboard, TouchKeyboardAction { entry = $0 })
+            .environment(\.touchKeyboardOpen, entry != nil)
             .overlay {
                 if let entry {
                     MobileTextEntryEditor(entry: entry) {

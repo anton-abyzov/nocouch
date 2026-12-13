@@ -92,4 +92,7 @@ public struct TouchKeyboardAction {
 extension EnvironmentValues {
     /// Opens a text field in the touch editor, or `nil` where no editor is hosted.
     @Entry public var touchKeyboard: TouchKeyboardAction?
+
+    /// Whether the touch editor is open over this view, so touches on it are not outside clicks.
+    @Entry public var touchKeyboardOpen = false
 }

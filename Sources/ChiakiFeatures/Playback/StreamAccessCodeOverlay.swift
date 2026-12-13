@@ -108,6 +108,21 @@ struct StreamAccessCodeOverlay: View {
                                                     .fixedSize(horizontal: false, vertical: !compact)
                                     }
                                 accessField(for: prompt)
+                                    .controllerKeyboard(
+                                        title: title(for: prompt),
+                                        text: codeBinding,
+                                        isFocused: focused == .code,
+                                        secure: true,
+                                        numberPad: true,
+                                        presentationRequest: keyboardRequest,
+                                        presentationWindow: keyboardWindow ?? hostWindow,
+                                        onDismiss: { advance in
+                                            controllerFocus = advance && code.count == 4
+                                                ? .continue
+                                                : .code
+                                            focused = controllerFocus
+                                        }
+                                    )
                                 if rejected {
                                     Label(
                                         .playbackAccessCodeRejected,
@@ -151,21 +166,6 @@ struct StreamAccessCodeOverlay: View {
                                 .frame(width: min(410, room.width - 2 * max(16, layout.sideInset)))
                                 .menuFocusSection()
                                 .menuDefaultFocus($focused, .code)
-                                .controllerKeyboard(
-                                    title: title(for: prompt),
-                                    text: codeBinding,
-                                    isFocused: focused == .code,
-                                    secure: true,
-                                    numberPad: true,
-                                    presentationRequest: keyboardRequest,
-                                    presentationWindow: keyboardWindow ?? hostWindow,
-                                    onDismiss: { advance in
-                                        controllerFocus = advance && code.count == 4
-                                            ? .continue
-                                            : .code
-                                        focused = controllerFocus
-                                    }
-                                )
                                 .modalCard(.overlay)
                                 .padding(.top, keyboardShown
                                     ? 8
