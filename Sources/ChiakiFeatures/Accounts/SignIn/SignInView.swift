@@ -13,6 +13,8 @@ public struct SignInView: View {
     let focusedInput: MenuFocusState<EntryFocus?>.Binding
     @Environment(\.screenLayout) private var layout
     @Environment(\.openURL) private var openURL
+    /// Whether this sign-in already opened its approval on the device, so a new code does not open it again.
+    @State private var openedApproval = false
 
     /// Creates the screen.
     ///
@@ -40,8 +42,25 @@ public struct SignInView: View {
             }
         }
         .onAppear {
+            openedApproval = false
             store.send(.view(.appeared))
         }
+        .onChange(of: shownApprovalURL) { _, approvalURL in
+            openApprovalOnPhone(approvalURL)
+        }
+    }
+
+    /// Opens the approval of the first code in the PlayStation app or the browser on a phone, which offers only
+    /// the QR code and cannot scan its own screen; the code stays shown to open it again.
+    ///
+    /// - Parameter approvalURL: The address the code encodes, once one is shown.
+    private func openApprovalOnPhone(_ approvalURL: String?) {
+        guard !store.offersBrowser, layout.touch, !openedApproval, let approvalURL,
+              let destination = URL(string: approvalURL) else {
+            return
+        }
+        openedApproval = true
+        openURL(destination)
     }
 
     /// The sign-in code, which opens the approval in the PlayStation app or browser on a touch screen, by a tap or
