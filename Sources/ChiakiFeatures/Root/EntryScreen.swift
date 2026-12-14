@@ -630,7 +630,11 @@ enum EntryFocusGraph {
         case .signIn(.browser):
             .input(.signInWithPlayStation)
         case .signIn(.qrCode):
-            .input(.signInOtherMethod)
+            conditions.offersSignInBrowser
+                ? .input(.signInOtherMethod)
+                : (conditions.opensSignInCode
+                    ? .input(.openSignInCode)
+                    : .input(.signInBack))
         case .signIn(.qrFailed):
             .input(.newSignInCode)
         case .addConsoleByAddress:
@@ -656,12 +660,6 @@ enum EntryFocusGraph {
         }
     }
 
-    /// The controls Up and Down walk through on a screen, top to bottom.
-    ///
-    /// - Parameters:
-    ///   - screen: The screen.
-    ///   - conditions: What the screen shows.
-    /// - Returns: The controls, or `nil` when the screen moves its own focus.
     /// The QR code screen's web browser stop, when the sign-in offers the web sign-in page.
     ///
     /// - Parameter conditions: What the screen shows.
@@ -672,6 +670,12 @@ enum EntryFocusGraph {
             : []
     }
 
+    /// The controls Up and Down walk through on a screen, top to bottom.
+    ///
+    /// - Parameters:
+    ///   - screen: The screen.
+    ///   - conditions: What the screen shows.
+    /// - Returns: The controls, or `nil` when the screen moves its own focus.
     static func stops(on screen: Screen, _ conditions: Conditions) -> [Stop]? {
         switch screen {
         case .launching, .loading, .addConsole, .pairing(nil):

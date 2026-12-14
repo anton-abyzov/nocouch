@@ -193,13 +193,14 @@ struct MobileConsoleCard: View {
                 ? 96
                 : 64))
         .background {
+            // Only the background is rounded, so the focus outlines of the card's buttons are not cut off
             if let art {
                 MobileConsoleKeyArt(art: art)
+                    .clipShape(.rect(cornerRadius: 24))
             } else {
-                Color.clear.background(.fill.quaternary)
+                RoundedRectangle(cornerRadius: 24).fill(.fill.quaternary)
             }
         }
-        .clipShape(.rect(cornerRadius: 24))
         .environment(\.colorScheme, art == nil
             ? colorScheme
             : .dark)
