@@ -344,11 +344,14 @@ extension GameInputLane.Assignment {
         touchSurface: TouchpadSurface,
         deviceMotion: Bool
     ) {
+        // The phone's own motion counts as the player's gyro, so a controller without sensors that holds the phone
+        // keeps a real gyro rather than falling back to the stick gyro
+        let hasGyro = (device?.motion ?? true) || deviceMotion
         let preset = configuration.preset(
             forPlayer: 0,
             preferences: preferences,
             touchpad: device?.touchpad ?? true,
-            gyro: device?.motion ?? true
+            gyro: hasGyro
         )
         self.init(
             device: device?.id,
@@ -370,7 +373,7 @@ extension GameInputLane.Assignment {
             ),
             gyroButton: Self.gyroBinding(for: device, preset: preset).map { Int32($0.code) },
             gyroTapTarget: Self.gyroTapTarget(for: device, preset: preset),
-            stickGyroMode: preferences.stickGyro.resolved(sensors: device?.motion ?? true)
+            stickGyroMode: preferences.stickGyro.resolved(sensors: hasGyro)
         )
     }
 

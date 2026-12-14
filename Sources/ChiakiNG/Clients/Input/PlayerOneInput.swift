@@ -170,6 +170,13 @@ final class PlayerOneInput {
         haptics.releaseWaveform()
     }
 
+    /// Lets the phone's own rumble play for the stream that is starting.
+    func beginPhoneRumble() {
+        #if os(iOS)
+            rumble.beginPhoneRumble()
+        #endif
+    }
+
     /// Stops the phone's own rumble.
     func stopPhoneRumble() {
         #if os(iOS)

@@ -44,7 +44,10 @@ public struct ControllerDevice: Equatable, Sendable, Identifiable {
     /// the controller's name.
     public var holdsPhone: Bool {
         #if os(iOS)
+            // Names vary in separators, such as "GameSir-G8 Galileo", so hyphens and underscores count as spaces
             let lowered = name.lowercased()
+                .replacingOccurrences(of: "-", with: " ")
+                .replacingOccurrences(of: "_", with: " ")
             return ["backbone", "kishi", "gamesir g8"].contains { lowered.contains($0) }
         #else
             return false

@@ -1,9 +1,13 @@
 #if os(iOS)
     import AVFoundation
+    import ChiakiDiagnostics
+    import ChiakiModels
     import CoreHaptics
+    import Dependencies
 
     /// Plays the console's rumble on the iPhone's own haptic engine, using one looping continuous pattern
-    /// whose intensity and sharpness follow the two motor levels.
+    /// whose intensity and sharpness follow the two motor levels. The engine runs from the first burst until the
+    /// stream ends; silence pauses the pattern rather than stopping the engine.
     @MainActor final class PhoneRumble {
         /// The length in seconds of the looping haptic pattern.
         static let loop: TimeInterval = 30
@@ -48,25 +52,46 @@
 
         private var phase = Phase.idle
         private var level = Level(left: 0, right: 0, strength: 0)
+        /// Whether the player is paused because the level fell silent; the engine keeps running so the next
+        /// burst starts without the delay of starting the engine again.
+        private var paused = false
+        /// When a failed start may be tried again, so a failing engine is not rebuilt for every level.
+        private var retryAfter: ContinuousClock.Instant?
+        /// Whether this stream already logged that the engine started or could not start.
+        private var loggedStart = false
+        private var loggedFailure = false
+        /// Whether a stream is playing. Rumble reaches the phone on main-actor tasks that can arrive after the
+        /// stream ended, so levels are ignored from ``stop()`` until the next ``begin()``, rather than starting an
+        /// engine nothing would stop.
+        private var open = false
 
-        /// Updates the rumble to the given motor levels, starting the haptic engine when needed and stopping
-        /// it when the level is silent.
+        /// How long to wait before starting the engine again after it could not start.
+        static let retryDelay = Duration.seconds(2)
+
+        /// Updates the rumble to the given motor levels, starting the haptic engine when needed and pausing the
+        /// pattern when the level is silent.
         /// - Parameters:
         ///   - left: The heavy motor level from 0 to 255.
         ///   - right: The light motor level from 0 to 255.
         ///   - strength: The rumble strength setting from 0 to 1.
         func play(left: UInt8, right: UInt8, strength: Double) {
             let next = Level(left: left, right: right, strength: strength)
-            guard next != level else {
+            guard open, next != level else {
                 return
             }
             level = next
             if next.isSilent {
-                stop()
+                quiet()
                 return
             }
             guard let player = runningPlayer() else {
+                // Forget the level, so the same level tries again once a failed start may be retried
+                level = Level(left: 0, right: 0, strength: 0)
                 return
+            }
+            if paused {
+                try? player.resume(atTime: CHHapticTimeImmediate)
+                paused = false
             }
             try? player.sendParameters(
                 [
@@ -81,14 +106,38 @@
             )
         }
 
-        /// Silences the rumble and stops the haptic engine if it is running.
-        func stop() {
+        /// Silences the rumble while the stream goes on, keeping the haptic engine running for the next burst.
+        func quiet() {
             level = Level(left: 0, right: 0, strength: 0)
+            guard case .rumbling(_, let player) = phase, !paused else {
+                return
+            }
+            try? player.pause(atTime: CHHapticTimeImmediate)
+            paused = true
+        }
+
+        /// Lets rumble play for the stream that is starting.
+        func begin() {
+            open = true
+        }
+
+        /// Silences the rumble and stops the haptic engine, when the stream ends.
+        func stop() {
+            open = false
+            level = Level(left: 0, right: 0, strength: 0)
+            retryAfter = nil
+            loggedStart = false
+            loggedFailure = false
             guard case .rumbling(let engine, let player) = phase else {
+                if case .unsupported = phase {
+                    return
+                }
+                phase = .idle
                 return
             }
             try? player.stop(atTime: CHHapticTimeImmediate)
             engine.stop()
+            paused = false
             phase = .idle
         }
 
@@ -99,6 +148,9 @@
             case .unsupported:
                 return nil
             case .idle:
+                if let retryAfter, ContinuousClock.now < retryAfter {
+                    return nil
+                }
                 return start()
             }
         }
@@ -106,20 +158,23 @@
         private func start() -> CHHapticAdvancedPatternPlayer? {
             guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else {
                 phase = .unsupported
+                Self.log(.warning, "Phone rumble: this device reports no haptics, so rumble cannot play on it")
                 return nil
             }
+            var started: CHHapticEngine?
             do {
                 try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
                 let engine = try CHHapticEngine()
+                started = engine
                 engine.playsHapticsOnly = true
-                engine.stoppedHandler = { [weak self] _ in
+                engine.stoppedHandler = { [weak self, weak engine] _ in
                     Task { @MainActor in
-                        self?.engineStopped()
+                        self?.engineStopped(engine)
                     }
                 }
-                engine.resetHandler = { [weak self] in
+                engine.resetHandler = { [weak self, weak engine] in
                     Task { @MainActor in
-                        self?.engineStopped()
+                        self?.engineStopped(engine)
                     }
                 }
                 try engine.start()
@@ -139,18 +194,39 @@
                 player.loopEnabled = true
                 try player.start(atTime: CHHapticTimeImmediate)
                 phase = .rumbling(engine, player)
+                paused = false
+                retryAfter = nil
+                loggedFailure = false
+                if !loggedStart {
+                    loggedStart = true
+                    Self.log(.info, "Phone rumble: the haptic engine started")
+                }
                 return player
             } catch {
+                // The engine may have started before the player failed; stop it rather than leave it running
+                started?.stop()
                 phase = .idle
+                retryAfter = ContinuousClock.now + Self.retryDelay
+                if !loggedFailure {
+                    loggedFailure = true
+                    Self.log(.warning, "Phone rumble: the haptic engine could not start: \(error)")
+                }
                 return nil
             }
         }
 
-        private func engineStopped() {
-            guard case .rumbling = phase else {
+        private static func log(_ level: LogLevel, _ message: String) {
+            @Dependency(\.logger) var logger
+            logger.enqueue(.diagnostic(.controller, level, message))
+        }
+
+        /// Forgets the running engine when it stopped or reset, unless a newer engine has replaced it since.
+        private func engineStopped(_ stopped: CHHapticEngine?) {
+            guard case .rumbling(let current, _) = phase, let stopped, current === stopped else {
                 return
             }
             phase = .idle
+            paused = false
             level = Level(left: 0, right: 0, strength: 0)
         }
     }

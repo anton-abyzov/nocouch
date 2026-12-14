@@ -70,6 +70,13 @@ final class RumbleDriver {
         }
     }
 
+    /// Lets the phone's own rumble play for the stream that is starting.
+    func beginPhoneRumble() {
+        #if os(iOS)
+            phoneRumble.begin()
+        #endif
+    }
+
     /// Stops the phone's own rumble when the stream ends.
     func stopPhoneRumble() {
         #if os(iOS)
@@ -265,6 +272,8 @@ actor RumbleEngine {
     private var seatMixes: [UInt8: RumbleMix] = [:]
     private var hdPacer = HDRumblePacer()
     private var handoff = WaveformHandoff.haptics
+    /// The controller whose rumble last moved to the phone, so the move is logged once per controller.
+    private var phoneRumbleDevice: UInt32?
     private var consoleTriggers: [UInt32: [UInt8]] = [:]
     private var playerOne = PlayerOne()
     private var seats: [UInt8: Seat] = [:]
@@ -332,7 +341,7 @@ actor RumbleEngine {
             // The phone plays a looping pattern that only a zero ends, which a silenced mix never sends
             let phoneRumble = phoneRumble
             Task { @MainActor in
-                phoneRumble.stop()
+                phoneRumble.quiet()
             }
         #endif
     }
@@ -444,6 +453,10 @@ actor RumbleEngine {
             // A controller that holds the phone, or that iOS reports no rumble for, rumbles on the phone's own
             // vibration motor, which is in the player's hands and stronger than iOS's own handheld haptics
             if device.holdsPhone || (!device.rumble && device.id != ControllerDevice.keyboardID) {
+                if phoneRumbleDevice != device.id {
+                    phoneRumbleDevice = device.id
+                    Self.logPhoneRumble(for: device)
+                }
                 playPhoneRumble(left: UInt8(level.low >> 8), right: UInt8(level.high >> 8), strength: 1)
                 return sent + 1
             }
@@ -469,6 +482,14 @@ actor RumbleEngine {
     }
 
     #if os(iOS)
+        private nonisolated static func logPhoneRumble(for device: ControllerDevice) {
+            @Dependency(\.logger) var logger
+            logger.enqueue(.controllerDiagnostic(
+                "Rumble for \"\(device.name)\" plays on the phone's haptics (rumble \(device.rumble), "
+                    + "holds the phone \(device.holdsPhone))"
+            ))
+        }
+
         private func playPhoneRumble(left: UInt8, right: UInt8, strength: Double) {
             let phoneRumble = phoneRumble
             Task { @MainActor in

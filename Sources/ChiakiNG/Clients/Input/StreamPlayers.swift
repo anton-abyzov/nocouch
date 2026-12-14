@@ -92,6 +92,7 @@ final class StreamPlayers {
         playerOne.resolve()
         syncDeviceMotion()
         #if os(iOS)
+            playerOne.beginPhoneRumble()
             overlay.attachKeyboard(configuration) { [weak self] code, pressed in
                 self?.type(code, pressed: pressed)
             }
@@ -339,8 +340,13 @@ final class StreamPlayers {
     /// Drives the gyro from the phone's own motion when turned on, or when the controller playing holds the phone,
     /// whose motion is then the player's.
     private func syncDeviceMotion() {
-        let holdsPhone = playerOne.device?.holdsPhone ?? false
-        motion.senseDevice((configuration.deviceMotion || holdsPhone) && phase != .stopped)
+        motion.senseDevice(phoneMotionDrivesGyro && phase != .stopped)
+    }
+
+    /// Whether the phone's own motion is player one's gyro: when turned on, or when the controller playing holds
+    /// the phone.
+    private var phoneMotionDrivesGyro: Bool {
+        configuration.deviceMotion || (playerOne.device?.holdsPhone ?? false)
     }
 
     private func assignLane(pad: UInt8) {
@@ -355,7 +361,7 @@ final class StreamPlayers {
             configuration: configuration,
             microphone: microphone,
             surface: overlay.surface,
-            deviceMotion: motion.deviceMotionAvailable && configuration.deviceMotion
+            deviceMotion: motion.deviceMotionAvailable && phoneMotionDrivesGyro
         ), live: phase == .active)
     }
 
