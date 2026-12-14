@@ -249,7 +249,7 @@ struct MobileCloudTile: View {
     let open: () -> Void
 
     var body: some View {
-        Button(action: open) {
+        FocusButton(action: open) {
             VStack(alignment: .leading, spacing: 5) {
                 CloudArtworkView(url: .secureArtwork(game.imageUrl))
                     .aspectRatio(1, contentMode: .fit)

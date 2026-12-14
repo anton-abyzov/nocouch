@@ -1,6 +1,7 @@
 import ChiakiModels
 import ComposableArchitecture
 import DesignSystem
+import MenuFocus
 import SwiftUI
 
 /// The touch library's Consoles section: one console with its recently played games beside it, or a grid of
@@ -160,7 +161,7 @@ struct MobileRecentTile: View {
     let play: () -> Void
 
     var body: some View {
-        Button(action: play) {
+        FocusButton(action: play) {
             VStack(alignment: .leading, spacing: 5) {
                 CloudArtworkView(url: .secureArtwork(title.imageURL))
                     .aspectRatio(1, contentMode: .fit)

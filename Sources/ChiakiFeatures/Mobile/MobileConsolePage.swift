@@ -1,6 +1,7 @@
 import ChiakiModels
 import ComposableArchitecture
 import DesignSystem
+import MenuFocus
 import SwiftUI
 
 /// One console's page in the touch library: its status and main action, how to reach it, Edit and Remove, and
@@ -83,7 +84,7 @@ struct MobileConsolePage: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.glass)
-                Button(role: .destructive) {
+                FocusButton(role: .destructive) {
                     if let id = console.id {
                         store.send(.requested(.deleteConsole(id)))
                     }

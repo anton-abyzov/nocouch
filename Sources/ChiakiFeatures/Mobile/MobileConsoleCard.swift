@@ -1,6 +1,7 @@
 import ChiakiModels
 import ComposableArchitecture
 import DesignSystem
+import MenuFocus
 import SwiftUI
 
 /// What the touch library shows and offers for one console: its name, how it can be reached and the one action
@@ -144,7 +145,7 @@ struct MobileConsoleCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Button(action: open) {
+            FocusButton(action: open) {
                 HStack(spacing: 12) {
                     ConsoleArtwork(
                         height: large
@@ -222,7 +223,7 @@ struct MobileConsoleCard: View {
                     : nil)
         Group {
             if status.actionProminent {
-                Button(action: start) {
+                FocusButton(action: start) {
                     label
                 }
                 .buttonStyle(.glassProminent)
@@ -233,7 +234,7 @@ struct MobileConsoleCard: View {
                     : .regular)
                     .disabled(busy)
             } else {
-                Button(action: start) {
+                FocusButton(action: start) {
                     label
                 }
                 .buttonStyle(.glass)
@@ -312,7 +313,7 @@ struct MobileAddConsoleCard: View {
     let add: () -> Void
 
     var body: some View {
-        Button(action: add) {
+        FocusButton(action: add) {
             Label(.mobileConsolesAdd, systemImage: "plus")
                 .font(.headline)
                 .foregroundStyle(Palette.accent)

@@ -533,7 +533,7 @@ private struct MobileControlsForm: View {
             } label: {
                 Label(.mobileControlsResetBindings, systemImage: "arrow.counterclockwise")
             }
-            Button(role: .destructive) {
+            FocusButton(role: .destructive) {
                 store.send(.deletePreset(store.editingPreset.id))
             } label: {
                 Label(.mobileControlsDeletePreset, systemImage: "trash")

@@ -154,7 +154,7 @@ struct MobileEntryRail: View {
     let back: () -> Void
 
     var body: some View {
-        Button(action: back) {
+        FocusButton(action: back) {
             Image(systemName: "chevron.left")
                 .font(.system(size: 18, weight: .medium))
                 .frame(width: MobileRail.stopSize, height: MobileRail.stopSize)

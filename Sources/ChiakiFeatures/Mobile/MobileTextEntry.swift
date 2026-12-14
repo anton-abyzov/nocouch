@@ -47,7 +47,7 @@ private struct MobileTextEntryEditor: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
                     Spacer()
-                    Button(action: close) {
+                    FocusButton(action: close) {
                         Text(.commonDone)
                     }
                     .buttonStyle(.glassProminent)
