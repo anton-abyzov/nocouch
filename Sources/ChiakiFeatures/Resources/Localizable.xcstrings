@@ -13443,6 +13443,23 @@
         }
       }
     },
+    "mobile.developer.shareReport" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share Error Report…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共享错误报告…"
+          }
+        }
+      }
+    },
     "mobile.developer.showLiveLog" : {
       "extractionState" : "manual",
       "localizations" : {

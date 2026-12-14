@@ -71,6 +71,34 @@ import Testing
         }
     }
 
+    @Test func aSharedReportIsWrittenToAFileUntilTheSheetCloses() async throws {
+        let store = TestStore(initialState: DeveloperSettingsFeature.State()) {
+            DeveloperSettingsFeature()
+        } withDependencies: {
+            $0.uuid = .incrementing
+            $0.date.now = Date(timeIntervalSince1970: 0)
+            $0.logSettings.exportReport = {
+                "redacted report"
+            }
+        }
+        await store.send(.shareReport) {
+            $0.report = .building(operation(0))
+            $0.buildingShare = true
+        }
+        let file = FileManager.default.temporaryDirectory
+            .appending(path: "Shared error reports", directoryHint: .isDirectory)
+            .appending(path: ErrorReport.suggestedFileName(now: Date(timeIntervalSince1970: 0)))
+        await store.receive(.reportShareReady(operation(0), file)) {
+            $0.report = .idle
+            $0.buildingShare = false
+            $0.sharedReport = DeveloperSettingsFeature.SharedReport(file: file)
+        }
+        #expect(try String(contentsOf: file, encoding: .utf8) == "redacted report")
+        await store.send(.shareDismissed) {
+            $0.sharedReport = nil
+        }
+    }
+
     @Test func takionVersionTitlesNameTheDefaultsAndTheBuildPin() {
         #expect(String(localized: DeveloperSettings.versionTitle(for: 0, build: 0)) == "Automatic")
         #expect(String(localized: DeveloperSettings.versionTitle(for: 0, build: 12)) == "Automatic (v12)")

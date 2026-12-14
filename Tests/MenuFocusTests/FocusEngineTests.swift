@@ -125,6 +125,47 @@ struct FocusEngineTests {
         #expect(MenuArrowKey.keyCodes == [123, 124, 125, 126])
     }
 
+    @Test func geometryReachesTheRowThatTouchesTheFocusedOne() {
+        // Rows in a grouped list share an edge, and rounding can overlap them by a point
+        let origin = CGRect(x: 62, y: 179, width: 750, height: 51)
+        let touching = CGRect(x: 62, y: 230, width: 750, height: 50)
+        let overlapping = CGRect(x: 62, y: 229, width: 750, height: 50)
+        let further = CGRect(x: 62, y: 280, width: 750, height: 51)
+        #expect(FocusGeometry.touch.target(toward: .down, from: origin, among: [further, touching]) == 1)
+        #expect(FocusGeometry.touch.target(toward: .down, from: origin, among: [further, overlapping]) == 1)
+        #expect(FocusGeometry.touch.target(toward: .up, from: touching, among: [origin]) == 0)
+        let sameRow = CGRect(x: 400, y: 185, width: 100, height: 40)
+        #expect(FocusGeometry.touch.target(toward: .down, from: origin, among: [sameRow]) == nil)
+    }
+
+    @Test func geometryKeepsToTheColumnWhenAsked() {
+        let origin = CGRect(x: 62, y: 285, width: 365, height: 51)
+        let otherColumn = CGRect(x: 447, y: 408, width: 365, height: 60)
+        let sameColumn = CGRect(x: 62, y: 470, width: 365, height: 51)
+        #expect(FocusGeometry.touch.target(
+            toward: .down, from: origin, among: [otherColumn, sameColumn], allowUnaligned: true
+        ) == 0)
+        #expect(FocusGeometry.touch.target(
+            toward: .down, from: origin, among: [otherColumn, sameColumn], allowUnaligned: true, keepsColumn: true
+        ) == 1)
+        #expect(FocusGeometry.touch.target(
+            toward: .down, from: origin, among: [otherColumn], allowUnaligned: true, keepsColumn: true
+        ) == 0)
+    }
+
+    @Test func keepingToTheColumnStillReachesAPartlyFilledGridRow() {
+        // A grid's last row has one swatch under the first column; Down from the third column reaches it, not
+        // the full-width row below it
+        let origin = CGRect(x: 200, y: 100, width: 80, height: 40)
+        let lastRowSwatch = CGRect(x: 20, y: 150, width: 80, height: 40)
+        let fullWidthRow = CGRect(x: 20, y: 210, width: 360, height: 50)
+        let otherColumn = CGRect(x: 420, y: 150, width: 360, height: 50)
+        #expect(FocusGeometry.touch.target(
+            toward: .down, from: origin, among: [fullWidthRow, lastRowSwatch, otherColumn],
+            allowUnaligned: true, keepsColumn: true
+        ) == 1)
+    }
+
     @Test func geometryChoosesTheAlignedNeighbourInBothOrientations() {
         let origin = CGRect(x: 0, y: 100, width: 100, height: 30)
         let aboveInAppKit = CGRect(x: 0, y: 200, width: 100, height: 30)

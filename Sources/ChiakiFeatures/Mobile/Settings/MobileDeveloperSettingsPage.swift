@@ -1,6 +1,10 @@
 import ChiakiModels
 import ComposableArchitecture
+import MenuFocus
 import SwiftUI
+#if canImport(UIKit)
+    import UIKit
+#endif
 
 /// The Developer page in the touch library: logging, API capture, the log folder and the error report, with
 /// developer previews, sample consoles and Takion versions in debug builds.
@@ -33,6 +37,31 @@ struct MobileDeveloperSettingsPage: View {
                 logging.send(.appeared)
                 developer.send(.appeared)
             }
+        #if canImport(UIKit)
+            .sheet(item: Binding(
+                get: { developer.sharedReport },
+                set: { shared in
+                    if shared == nil {
+                        developer.send(.shareDismissed)
+                    }
+                }
+            )) { shared in
+                ReportShareSheet(file: shared.file) {
+                    developer.send(.shareDismissed)
+                }
+                .presentationDetents([.medium, .large])
+                // Asked before the page underneath: moves and Confirm stay off the page while the sheet is up,
+                // and Back closes the sheet
+                .menuHandlers(
+                    move: { _, _ in true },
+                    activate: { _ in true },
+                    back: { _ in
+                        developer.send(.shareDismissed)
+                        return true
+                    }
+                )
+            }
+        #endif
     }
 
     @ViewBuilder
@@ -88,11 +117,21 @@ struct MobileDeveloperSettingsPage: View {
     private var folderGroup: some View {
         MobileSettingsGroup(.mobileDeveloperLogFolder) {
             MobileValueRow(.mobileDeveloperLocation, verbatim: logging.draft.directory)
+            MobileButtonRow(.mobileDeveloperShareReport) {
+                developer.send(.shareReport)
+            }
+            .overlay(alignment: .trailing) {
+                if case .building = developer.report, developer.buildingShare {
+                    ProgressView()
+                        .controlSize(.small)
+                        .padding(.trailing, 16)
+                }
+            }
             MobileButtonRow(.mobileDeveloperExportReport) {
                 developer.send(.exportReport)
             }
             .overlay(alignment: .trailing) {
-                if case .building = developer.report {
+                if case .building = developer.report, !developer.buildingShare {
                     ProgressView()
                         .controlSize(.small)
                         .padding(.trailing, 16)
@@ -209,3 +248,27 @@ struct MobileDeveloperSettingsPage: View {
         }
     #endif
 }
+
+
+#if canImport(UIKit)
+    /// The system share sheet for the error report, which closes itself once the report is shared or the sheet
+    /// is cancelled.
+    private struct ReportShareSheet: UIViewControllerRepresentable {
+        /// The report file.
+        let file: URL
+
+        /// Runs when the sheet finishes.
+        let finished: () -> Void
+
+        func makeUIViewController(context: Context) -> UIActivityViewController {
+            let controller = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+            controller.completionWithItemsHandler = { _, _, _, _ in
+                finished()
+            }
+            return controller
+        }
+
+        func updateUIViewController(_ controller: UIActivityViewController, context: Context) {
+        }
+    }
+#endif

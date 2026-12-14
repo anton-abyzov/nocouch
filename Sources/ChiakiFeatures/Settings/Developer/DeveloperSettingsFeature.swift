@@ -34,6 +34,17 @@ public struct DeveloperSettingsFeature {
         case failed
     }
 
+    /// The error report as a file to share.
+    public struct SharedReport: Equatable, Identifiable, Sendable {
+        /// The file.
+        public let file: URL
+
+        /// The file, which identifies the sheet showing it.
+        public var id: URL {
+            file
+        }
+    }
+
     /// The tab's state.
     @ObservableState
     public struct State: Equatable, Sendable {
@@ -48,6 +59,12 @@ public struct DeveloperSettingsFeature {
 
         /// Where building the error report is.
         public internal(set) var report = ReportExport.idle
+
+        /// The error report written to a file for the share sheet, while the sheet is open.
+        public internal(set) var sharedReport: SharedReport?
+
+        /// Whether the report being built is for the share sheet rather than for showing.
+        public internal(set) var buildingShare = false
 
         /// Creates the tab with nothing loaded.
         public init() {
@@ -87,6 +104,15 @@ public struct DeveloperSettingsFeature {
         /// Building the error report finished.
         case reportBuilt(OperationID, String?)
 
+        /// Build the error report and write it to a file to share.
+        case shareReport
+
+        /// The error report to share was written, or `nil` when it could not be built or written.
+        case reportShareReady(OperationID, URL?)
+
+        /// The share sheet closed.
+        case shareDismissed
+
         /// What the parent is told.
         case delegate(Delegate)
 
@@ -98,6 +124,7 @@ public struct DeveloperSettingsFeature {
         }
     }
 
+    @Dependency(\.date.now) private var now
     @Dependency(\.logSettings) private var logging
     @Dependency(\.settings) private var settings
     @Dependency(\.uuid) private var uuid
@@ -116,6 +143,8 @@ public struct DeveloperSettingsFeature {
             case .takion, .delegate:
                 return .none
             case .appeared:
+                // A share finished after the page closed is not shown when the page opens again
+                state.sharedReport = nil
                 let id = OperationID(uuid: uuid())
                 state.logHealth = .checking(id)
                 state.buildTakionVersions = Dictionary(
@@ -147,6 +176,46 @@ public struct DeveloperSettingsFeature {
                     let text = try? await logging.exportReport()
                     await send(.reportBuilt(id, text))
                 }
+            case .shareReport:
+                if case .building = state.report {
+                    return .none
+                }
+                let id = OperationID(uuid: uuid())
+                state.report = .building(id)
+                state.buildingShare = true
+                let name = ErrorReport.suggestedFileName(now: now)
+                return .run { [logging] send in
+                    guard let text = try? await logging.exportReport() else {
+                        await send(.reportShareReady(id, nil))
+                        return
+                    }
+                    let folder = FileManager.default.temporaryDirectory
+                        .appending(path: "Shared error reports", directoryHint: .isDirectory)
+                    let file = folder.appending(path: name)
+                    do {
+                        try? FileManager.default.removeItem(at: folder)
+                        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                        try Data(text.utf8).write(to: file, options: .atomic)
+                        await send(.reportShareReady(id, file))
+                    } catch {
+                        await send(.reportShareReady(id, nil))
+                    }
+                }
+            case let .reportShareReady(id, file):
+                guard state.report == .building(id) else {
+                    return .none
+                }
+                state.buildingShare = false
+                guard let file else {
+                    state.report = .failed
+                    return .none
+                }
+                state.report = .idle
+                state.sharedReport = SharedReport(file: file)
+                return .none
+            case .shareDismissed:
+                state.sharedReport = nil
+                return .none
             case let .reportBuilt(id, text):
                 guard state.report == .building(id) else {
                     return .none

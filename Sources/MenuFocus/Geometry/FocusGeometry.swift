@@ -23,8 +23,10 @@ public struct FocusGeometry: Sendable {
     /// The distance kept between a revealed control and the edge of its scroll view.
     public static let revealMargin: CGFloat = 28
 
-    /// How far a frame must clear the origin vertically to count as above or below it.
-    public static let verticalClearance: CGFloat = 2
+    /// How far a frame may overlap the origin vertically and still count as above or below it. Rows in a
+    /// grouped list touch with no gap, and rounding can make neighbours overlap by a point, so the next row
+    /// must count; a control in the same row overlaps by far more and does not.
+    public static let verticalOverlapTolerance: CGFloat = 2
 
     /// The axis orientation of the frames this geometry compares.
     public let orientation: Orientation
@@ -96,19 +98,20 @@ public struct FocusGeometry: Sendable {
         }
     }
 
-    /// Whether a frame lies beyond the origin in a direction.
+    /// Whether a frame lies beyond the origin in a direction, overlapping it by at most
+    /// ``verticalOverlapTolerance`` for a vertical move.
     ///
     /// - Parameters:
     ///   - frame: A candidate frame.
     ///   - origin: The focused control's frame.
     ///   - direction: The direction pressed.
-    /// - Returns: `true` when the candidate clears the origin on that side.
+    /// - Returns: `true` when the candidate lies on that side of the origin.
     public func lies(_ frame: CGRect, beyond origin: CGRect, toward direction: MenuMoveDirection) -> Bool {
         switch (direction, orientation) {
         case (.up, .yUp), (.down, .yDown):
-            frame.minY >= origin.maxY + Self.verticalClearance
+            frame.minY >= origin.maxY - Self.verticalOverlapTolerance
         case (.down, .yUp), (.up, .yDown):
-            frame.maxY <= origin.minY - Self.verticalClearance
+            frame.maxY <= origin.minY + Self.verticalOverlapTolerance
         case (.left, _):
             frame.midX < origin.minX
         case (.right, _):
@@ -162,6 +165,8 @@ public struct FocusGeometry: Sendable {
     ///   - origin: The focused control's frame.
     ///   - frames: The candidate frames, already filtered to focus stops other than the origin.
     ///   - allowUnaligned: Whether a vertical move may reach frames out of line with the origin.
+    ///   - keepsColumn: Whether a vertical move reaches frames out of line only when none in line lies that way,
+    ///     so a page laid out in columns fills one column before crossing to the next.
     ///   - horizontalWeight: How much sideways distance counts against a vertical move.
     /// - Returns: The index in `frames` of the chosen frame, or `nil` when no frame lies that way.
     public func target(
@@ -169,16 +174,29 @@ public struct FocusGeometry: Sendable {
         from origin: CGRect,
         among frames: [CGRect],
         allowUnaligned: Bool = false,
+        keepsColumn: Bool = false,
         horizontalWeight: CGFloat = 0.1
     ) -> Int? {
         let ahead = frames.indices.filter { index in
             lies(frames[index], beyond: origin, toward: direction)
         }
-        let eligible = allowUnaligned && direction.isVertical
-            ? ahead
-            : ahead.filter { index in
-                Self.isAligned(frames[index], with: origin, toward: direction)
+        let aligned = ahead.filter { index in
+            Self.isAligned(frames[index], with: origin, toward: direction)
+        }
+        let eligible: [Int]
+        if keepsColumn, allowUnaligned, direction.isVertical, !aligned.isEmpty {
+            // The column spans the origin and everything in line with it ahead, so a grid's narrower items in a
+            // partly filled last row still count while the other column, clear of that span, does not
+            let minX = aligned.map { frames[$0].minX }.reduce(origin.minX, min)
+            let maxX = aligned.map { frames[$0].maxX }.reduce(origin.maxX, max)
+            eligible = ahead.filter { index in
+                min(frames[index].maxX, maxX) - max(frames[index].minX, minX) > 0
             }
+        } else if allowUnaligned, direction.isVertical {
+            eligible = ahead
+        } else {
+            eligible = aligned
+        }
         return eligible.min { first, second in
             Self.score(frames[first], from: origin, toward: direction, horizontalWeight: horizontalWeight)
                 < Self.score(

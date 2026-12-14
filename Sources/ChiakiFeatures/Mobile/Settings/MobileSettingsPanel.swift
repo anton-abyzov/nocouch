@@ -196,7 +196,8 @@ struct MobileSettingsPanel: View {
                 .up,
                 in: window,
                 belowGlobalY: headerBottom,
-                allowUnaligned: true
+                allowUnaligned: true,
+                keepsColumn: true
             )
             if !moved {
                 headerFocus = page == nil
@@ -204,7 +205,14 @@ struct MobileSettingsPanel: View {
                     : .back
             }
         case .down:
-            navigator.moveGeometric(.down, in: window, belowGlobalY: headerBottom, allowUnaligned: true)
+            // A wide page lays its groups out in two columns; Down finishes a column before crossing over
+            navigator.moveGeometric(
+                .down,
+                in: window,
+                belowGlobalY: headerBottom,
+                allowUnaligned: true,
+                keepsColumn: true
+            )
         case .left, .right:
             navigator.moveGeometric(direction, in: window, belowGlobalY: headerBottom)
         @unknown default:
