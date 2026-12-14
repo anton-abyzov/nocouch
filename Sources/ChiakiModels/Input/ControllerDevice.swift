@@ -39,6 +39,18 @@ public struct ControllerDevice: Equatable, Sendable, Identifiable {
     /// Whether it has a touchpad.
     public let touchpad: Bool
 
+    /// Whether the controller holds the phone, as a Backbone, Razer Kishi or GameSir G8 does, so the phone's own
+    /// vibration and motion sensors are in the player's hands. The system does not report it, so it is told by
+    /// the controller's name.
+    public var holdsPhone: Bool {
+        #if os(iOS)
+            let lowered = name.lowercased()
+            return ["backbone", "kishi", "gamesir g8"].contains { lowered.contains($0) }
+        #else
+            return false
+        #endif
+    }
+
     /// Whether it plays waveform haptics.
     public let waveform: Bool
 

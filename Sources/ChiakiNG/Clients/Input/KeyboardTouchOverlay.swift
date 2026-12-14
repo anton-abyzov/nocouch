@@ -179,6 +179,19 @@ final class KeyboardTouchOverlay {
         touchpad.arbitrate(keyboardPad: seats.keyboardPad, active: true)
     }
 
+    #if os(iOS)
+        /// Shows the on-screen touchpad when a controller without one starts playing; the player can still hide
+        /// it, and it is not shown again until another controller takes over.
+        ///
+        /// - Parameter device: The controller that started playing.
+        func showTouchpad(for device: ControllerDevice) {
+            guard device.id != ControllerDevice.keyboardID else {
+                return
+            }
+            touchpad.showFor(device)
+        }
+    #endif
+
     /// Shows or hides the on-screen touchpad unless the stream stopped.
     ///
     /// - Parameter phase: The stream input's phase.

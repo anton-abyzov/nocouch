@@ -280,6 +280,15 @@ final class StreamPlayers {
             configureFeedback()
             overlay.seed(from: playerOne.device, active: phase == .active)
             environment.coordinator.updateStreamPreferredKey(playerOne.preferredKey)
+            syncDeviceMotion()
+            if let device = playerOne.device {
+                StreamPlayers.logCapabilities(of: device)
+                #if os(iOS)
+                    if phase != .stopped {
+                        overlay.showTouchpad(for: device)
+                    }
+                #endif
+            }
         }
         syncMotionSensors()
         environment.microphoneLight.attach(microphone && playerOne.device?.adaptiveTriggers == true
@@ -314,8 +323,24 @@ final class StreamPlayers {
         ))
     }
 
+    /// Logs what the system reports a controller can do, which decides whether its rumble and motion come from
+    /// the controller or from the phone.
+    ///
+    /// - Parameter device: The controller.
+    static func logCapabilities(of device: ControllerDevice) {
+        @Dependency(\.logger) var logger
+        logger.enqueue(.controllerDiagnostic(
+            "Stream controller \"\(device.name)\" over \(device.transport): rumble \(device.rumble), "
+                + "motion \(device.motion), touchpad \(device.touchpad), lights \(device.lights), "
+                + "holds the phone \(device.holdsPhone)"
+        ))
+    }
+
+    /// Drives the gyro from the phone's own motion when turned on, or when the controller playing holds the phone,
+    /// whose motion is then the player's.
     private func syncDeviceMotion() {
-        motion.senseDevice(configuration.deviceMotion && phase != .stopped)
+        let holdsPhone = playerOne.device?.holdsPhone ?? false
+        motion.senseDevice((configuration.deviceMotion || holdsPhone) && phase != .stopped)
     }
 
     private func assignLane(pad: UInt8) {

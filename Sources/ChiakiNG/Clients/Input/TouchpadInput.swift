@@ -130,6 +130,17 @@ final class TouchpadInput {
         virtual.toggle()
     }
 
+    /// Shows the on-screen touchpad for a controller without a touchpad of its own, such as one the phone sits in,
+    /// so the screen can be touched as the touchpad without the shortcut first.
+    ///
+    /// - Parameter device: The controller that plays.
+    func showFor(_ device: ControllerDevice) {
+        guard !device.touchpad, !virtual.pad.isShown else {
+            return
+        }
+        virtual.toggle()
+    }
+
     /// Ends any touch on the on-screen touchpad.
     func cancel() {
         virtual.cancel()

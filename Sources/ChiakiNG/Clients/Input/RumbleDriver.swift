@@ -328,6 +328,13 @@ actor RumbleEngine {
     func silence() {
         handoff = .haptics
         mix.silence()
+        #if os(iOS)
+            // The phone plays a looping pattern that only a zero ends, which a silenced mix never sends
+            let phoneRumble = phoneRumble
+            Task { @MainActor in
+                phoneRumble.stop()
+            }
+        #endif
     }
 
     /// Lets Bluetooth haptics play again after the haptic route changed.
@@ -433,6 +440,14 @@ actor RumbleEngine {
         )) else {
             return sent
         }
+        #if os(iOS)
+            // A controller that holds the phone, or that iOS reports no rumble for, rumbles on the phone's own
+            // vibration motor, which is in the player's hands and stronger than iOS's own handheld haptics
+            if device.holdsPhone || (!device.rumble && device.id != ControllerDevice.keyboardID) {
+                playPhoneRumble(left: UInt8(level.low >> 8), right: UInt8(level.high >> 8), strength: 1)
+                return sent + 1
+            }
+        #endif
         guard route == .bluetoothReports else {
             backend.rumble(
                 device,

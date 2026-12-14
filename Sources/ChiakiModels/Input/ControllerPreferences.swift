@@ -95,14 +95,15 @@ public struct ControllerPreferences: Codable, Equatable, Sendable {
         case .off:
             return .none
         case .rumble:
-            return device.rumble
+            return device.rumble || device.holdsPhone
                 ? .rumble
                 : .none
         case .automatic:
             if device.nativeHaptics {
                 return .native
             }
-            return device.rumble
+            // A controller that holds the phone rumbles on the phone, so its haptics become rumble there
+            return device.rumble || device.holdsPhone
                 ? .rumble
                 : .none
         }
