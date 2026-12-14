@@ -25,6 +25,15 @@ struct RootPresentationReducer: Reducer {
         }
     }
 
+    /// Whether a quit request asks to quit: only on the Mac, since an iOS app is closed from the app switcher.
+    static var asksToQuit: Bool {
+        #if os(macOS)
+            true
+        #else
+            false
+        #endif
+    }
+
     /// The question asked before the app quits.
     ///
     /// - Parameter origin: What asked to quit.
@@ -69,7 +78,8 @@ struct RootPresentationReducer: Reducer {
                 ? panelRequested(.closeSettings, state: &state)
                 : panelRequested(.openSettings, state: &state)
         case .quitRequested(let origin):
-            guard state.destination == nil else {
+            // An iOS app never quits itself, so Back on the library asks nothing there
+            guard Self.asksToQuit, state.destination == nil else {
                 return .none
             }
             state.destination = .alert(Self.quitAlert(origin))
