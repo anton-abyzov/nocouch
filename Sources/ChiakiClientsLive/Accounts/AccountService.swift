@@ -397,10 +397,12 @@ private enum AccountSignIn {
         }
     }
 
-    /// Signs a new account in by a QR code and returns it as saved.
+    /// Signs an account in by a QR code, new or again, and returns it as saved.
+    ///
+    /// Signing an account in again with a different PSN account adds that account as a new one.
     ///
     /// - Parameters:
-    ///   - profile: The id the new account is saved under.
+    ///   - profile: The id a new account is saved under, or the account being signed in again.
     ///   - progress: Told each step before the sign-in ends.
     ///   - repositories: The open repositories.
     /// - Returns: The saved account.
@@ -411,8 +413,10 @@ private enum AccountSignIn {
         in repositories: AppRepositories
     ) async throws(SignInFailure) -> AccountProfile {
         let device: String
+        let reconnecting: Bool
         do {
             device = try repositories.installation.deviceID()
+            reconnecting = try repositories.accounts.list().contains { $0.id == profile }
         } catch {
             throw .storage
         }
@@ -423,7 +427,10 @@ private enum AccountSignIn {
         let user: SignedInUser
         do throws(CoreSignInFailure) {
             user = try await UsersBridge().signInWithQR(deviceID: device, correlationID: profile) { step in
-                if step == .signingIn {
+                // Signing an account in again leaves its id unannounced: the same PSN account is saved onto
+                // it as the account it holds, and a different one becomes a new account rather than claiming
+                // the id an account already has
+                if step == .signingIn, !reconnecting {
                     credentials.expect(PendingProfile(id: profile, name: "", expirySource: .unknown))
                 }
                 progress(step)
