@@ -35,6 +35,10 @@ public enum EntryFocus: Hashable, Sendable {
     /// The button that shows a new QR code after a QR sign-in failed.
     case newSignInCode
 
+    /// The QR code on a touch screen, which opens the sign-in approval on the same device, since a phone or iPad
+    /// cannot scan its own screen.
+    case openSignInCode
+
     /// The Back button of the PlayStation sign-in screen.
     case signInBack
 

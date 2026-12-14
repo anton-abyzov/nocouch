@@ -198,7 +198,7 @@ struct EntryScreen: View {
     }
 
     private var presentation: EntryPresentation {
-        EntryPresentation(state: store.state)
+        EntryPresentation(state: store.state, touch: layout.touch)
     }
 
     private var screen: EntryFocusGraph.Screen {
@@ -421,6 +421,9 @@ private struct EntryPresentation {
     /// The root's state.
     let state: RootFeature.State
 
+    /// Whether the screen is touched, so a shown sign-in code opens the approval on this device.
+    var touch = false
+
     /// The screen shown.
     var screen: EntryFocusGraph.Screen {
         if state.route == .launching {
@@ -495,7 +498,8 @@ private struct EntryPresentation {
             validConsoleAddress: state.route.addConsole?.validAddress != nil,
             validAccountID: state.route.accountIDEntry?.validAccountID != nil,
             canSubmitPIN: state.route.pairing?.canSubmitPIN == true,
-            signInAcknowledged: state.route.signIn?.acknowledged == true
+            signInAcknowledged: state.route.signIn?.acknowledged == true,
+            opensSignInCode: touch && state.route.signIn?.code != nil
         )
     }
 
@@ -596,6 +600,10 @@ enum EntryFocusGraph {
         /// Whether the unofficial-client notice is acknowledged, so the sign-in's main button is offered and
         /// focus starts on the sign-in rather than on the acknowledgement.
         var signInAcknowledged = false
+
+        /// Whether a QR code is shown on a touch screen, where it is a stop that opens the approval on the
+        /// device itself.
+        var opensSignInCode = false
     }
 
     /// Where focus starts on a screen.
@@ -687,7 +695,9 @@ enum EntryFocusGraph {
                     : [])
                     + [.input(.signInBack)]
         case .signIn(.qrCode):
-            return [.input(.signInOtherMethod), .input(.signInBack)]
+            return (conditions.opensSignInCode
+                ? [.input(.openSignInCode)]
+                : []) + [.input(.signInOtherMethod), .input(.signInBack)]
         case .signIn(.qrFailed):
             return [.input(.newSignInCode), .input(.signInOtherMethod), .input(.signInBack)]
         case .accountID:

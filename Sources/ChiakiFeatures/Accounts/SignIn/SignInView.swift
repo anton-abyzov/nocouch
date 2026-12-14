@@ -44,20 +44,22 @@ public struct SignInView: View {
         }
     }
 
-    /// The sign-in code, which a tap opens in the PlayStation app on a touch screen; pointer and controller
-    /// users scan it instead, so it is not a focus stop.
+    /// The sign-in code, which opens the approval in the PlayStation app or browser on a touch screen, by a tap or
+    /// by a controller's Select since the device cannot scan its own screen; on a Mac it is scanned instead, so it is
+    /// not a focus stop there.
     ///
     /// - Parameter approvalURL: The address the code encodes.
     /// - Returns: The code, tappable on touch.
     @ViewBuilder private func signInCode(_ approvalURL: String) -> some View {
         if layout.touch, let destination = URL(string: approvalURL) {
-            SwiftUI.Button {
+            FocusButton {
                 openURL(destination)
             } label: {
                 QRCodeImage(approvalURL, side: codeSide, label: .accountsSignInCodeLabel)
             }
             .buttonStyle(.plain)
-            .focusable(false)
+            .menuFocused(focusedInput, equals: .openSignInCode)
+            .focusHighlightShape(.roundedRectangle(16))
             .accessibilityHint(.accountsSignInCodeHint)
         } else {
             QRCodeImage(approvalURL, side: codeSide, label: .accountsSignInCodeLabel)
