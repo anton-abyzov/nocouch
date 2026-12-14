@@ -42,7 +42,7 @@ public struct DismissOnOutsideClick: PlatformViewRepresentable {
     ///   - view: The observer.
     ///   - context: The representable context.
     public func updatePlatformView(_ view: ObserverView, context: Context) {
-        view.active = active
+        view.active = active && !context.environment.touchKeyboardOpen
         view.dismiss = dismiss
         view.install()
     }
