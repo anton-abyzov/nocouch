@@ -639,15 +639,82 @@ extension MicrophoneCapture {
         }
     }
 
+    #if os(iOS)
+        /// The stream's own audio session settings, kept while the microphone has the session recording so they
+        /// are put back when it closes; `nil` when the microphone did not change the session. Touched only on
+        /// `audioQueue`.
+        nonisolated(unsafe) private static var streamSession: (
+            category: AVAudioSession.Category,
+            mode: AVAudioSession.Mode,
+            options: AVAudioSession.CategoryOptions
+        )?
+
+        /// The microphone engines open or opening, so overlapping opens keep the stream's settings until the last
+        /// one closes. Touched only on `audioQueue`.
+        nonisolated(unsafe) private static var recorders = 0
+    #endif
+
+    /// Lets the audio session record while the microphone is open on iPhone and iPad, where the stream's playback
+    /// category has no input, and puts the stream's own settings back when it closes.
+    ///
+    /// The stream keeps mixing with and ducking other audio, and plays on the speaker or on Bluetooth headphones
+    /// in full quality, with the device's own microphone. A session something else already records with, such as
+    /// party voice, is left as it is. Closing never activates the session, so a stream that already ended does not
+    /// wake it. Called only on `audioQueue`.
+    ///
+    /// - Parameter allowed: Whether the microphone is opening.
+    private nonisolated static func allowRecording(_ allowed: Bool) {
+        #if os(iOS)
+            let session = AVAudioSession.sharedInstance()
+            do {
+                if allowed {
+                    recorders += 1
+                    guard recorders == 1 else {
+                        return
+                    }
+                    guard session.category != .playAndRecord else {
+                        streamSession = nil
+                        return
+                    }
+                    let stream = (category: session.category, mode: session.mode, options: session.categoryOptions)
+                    let shared = stream.options.intersection([.mixWithOthers, .duckOthers])
+                    try session.setCategory(.playAndRecord, mode: .default,
+                                            options: shared.union([.defaultToSpeaker, .allowBluetoothA2DP]))
+                    streamSession = stream
+                    try session.setActive(true)
+                } else {
+                    guard recorders > 0 else {
+                        return
+                    }
+                    recorders -= 1
+                    guard recorders == 0, let stream = streamSession else {
+                        return
+                    }
+                    streamSession = nil
+                    guard session.category == .playAndRecord, session.mode == .default else {
+                        return
+                    }
+                    try session.setCategory(stream.category, mode: stream.mode, options: stream.options)
+                }
+            } catch {
+                report(.warning, "Microphone: the audio session could not \(allowed ? "record" : "stop recording"): "
+                    + "\(error)")
+            }
+        #endif
+    }
+
     private nonisolated static func open(inputDevice: String?, sink: MicrophoneFrameSink) -> Opening {
+        allowRecording(true)
         let engine = AVAudioEngine()
         let processing = prepare(engine.inputNode, inputDevice: inputDevice)
         let format = engine.inputNode.outputFormat(forBus: 0)
         guard format.sampleRate > 0, format.channelCount > 0 else {
+            allowRecording(false)
             return .failed(.noInput)
         }
         guard let pipeline = MicrophoneEncoderPipeline(input: format, processing: processing, sink: sink)
         else {
+            allowRecording(false)
             return .failed(.encoderFailed)
         }
         let sink = AVAudioSinkNode(receiverBlock: receiver(pipeline, format: format))
@@ -659,6 +726,7 @@ extension MicrophoneCapture {
         } catch {
             engine.disconnectNodeInput(sink)
             engine.detach(sink)
+            allowRecording(false)
             return .failed(.startFailed(LogFormat.error(error)))
         }
         report(.info, "Microphone capture opened at \(Int(format.sampleRate)) Hz with \(format.channelCount) "
@@ -671,6 +739,7 @@ extension MicrophoneCapture {
             opened.engine.stop()
             opened.engine.disconnectNodeInput(opened.sink)
             opened.engine.detach(opened.sink)
+            allowRecording(false)
         }
     }
 
