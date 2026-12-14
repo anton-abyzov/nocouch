@@ -353,7 +353,18 @@ extension AccountSignInBrowser {
         #if os(macOS)
             window.attachedSheet != nil
         #else
-            window.rootViewController?.presentedViewController != nil
+            // The sign-in page may itself sit in a sheet; only something presented over the page, such as the
+            // controller keyboard or an alert, takes the controller from it
+            guard var top = window.rootViewController else {
+                return false
+            }
+            while let presented = top.presentedViewController {
+                top = presented
+            }
+            if let webView, webView.isDescendant(of: top.view) {
+                return false
+            }
+            return top !== window.rootViewController
         #endif
     }
 
