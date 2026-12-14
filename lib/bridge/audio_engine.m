@@ -4,6 +4,7 @@
 #import <CoreAudio/CoreAudio.h>
 #endif
 
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -128,6 +129,16 @@ static AudioObjectID output_device_named(const char *wanted) {
   id _observer;
   dispatch_queue_t _queue;
   BOOL _closed;
+  /// Set while playback waits for an output that is not ready; a timed retry is pending.
+  BOOL _waitingForOutput;
+  NSUInteger _retries;
+  BOOL _retryScheduled;
+  /// Advances whenever playback starts, so a retry timer left from an earlier wait does nothing.
+  NSUInteger _generation;
+  /// The last reason playback could not start, logged again only when it changes.
+  NSString *_problem;
+  AVAudioMixerNode *_mixer;
+  atomic_bool _restartQueued;
 }
 
 - (instancetype)initWithAudio:(nx_audio *)audio
@@ -201,6 +212,11 @@ static AudioObjectID output_device_named(const char *wanted) {
          }];
   _engine = [[AVAudioEngine alloc] init];
   [_engine attachNode:_source];
+  // An own mixer rather than the engine's main mixer: the main mixer connects itself to the
+  // output on first use, which raises an exception while another engine is taking the device.
+  // This one is connected to the output only in -startGraph, where that is caught and retried.
+  _mixer = [[AVAudioMixerNode alloc] init];
+  [_engine attachNode:_mixer];
   if (stereoBed) {
     _spatial = [[AVAudioEnvironmentNode alloc] init];
     _spatial.outputType = AVAudioEnvironmentOutputTypeAuto;
@@ -209,9 +225,9 @@ static AudioObjectID output_device_named(const char *wanted) {
     _source.renderingAlgorithm = AVAudio3DMixingRenderingAlgorithmAuto;
     [_engine attachNode:_spatial];
     [_engine connect:_source to:_spatial format:_format];
-    [_engine connect:_spatial to:_engine.mainMixerNode format:nil];
+    [_engine connect:_spatial to:_mixer format:nil];
   } else {
-    [_engine connect:_source to:_engine.mainMixerNode format:_format];
+    [_engine connect:_source to:_mixer format:_format];
   }
   return self;
 }
@@ -229,8 +245,13 @@ static AudioObjectID output_device_named(const char *wanted) {
   if (!_device.length) {
     return;
   }
+  // Retries while the output is not ready select the device again; warn once, not each time.
+  BOOL quiet = _waitingForOutput;
   AudioObjectID device = output_device_named(_device.UTF8String);
   if (device == kAudioObjectUnknown) {
+    if (quiet) {
+      return;
+    }
     [self log:NX_LOG_WARNING
         message:[NSString stringWithFormat:@"Audio output \"%@\" is not "
                                            @"connected; using the system "
@@ -241,7 +262,7 @@ static AudioObjectID output_device_named(const char *wanted) {
   OSStatus status = AudioUnitSetProperty(
       _engine.outputNode.audioUnit, kAudioOutputUnitProperty_CurrentDevice,
       kAudioUnitScope_Global, 0, &device, sizeof(device));
-  if (status != noErr) {
+  if (status != noErr && !quiet) {
     [self log:NX_LOG_WARNING
         message:[NSString stringWithFormat:@"Audio output \"%@\" could not be "
                                            @"selected (%d); using the system "
@@ -283,18 +304,114 @@ static AudioObjectID output_device_named(const char *wanted) {
   return YES;
 }
 
+/// Connects the mixer to the output in the output's current format and starts the engine.
+/// While another engine takes the device, such as party chat turning on voice processing, the
+/// output can report no channels or sample rate and connecting, preparing or starting raises an
+/// exception; this catches it rather than letting it end the app and returns nil to retry later.
+/// The nodes are read before the @try so ARC has nothing to release when an exception unwinds.
+- (AVAudioFormat *)startGraph {
+  AVAudioMixerNode *mixer = _mixer;
+  AVAudioOutputNode *output = _engine.outputNode;
+  AVAudioFormat *hardware = [output outputFormatForBus:0];
+  if (hardware.channelCount == 0 || hardware.sampleRate <= 0) {
+    [self noteProblem:@"it reports no channels or sample rate"];
+    return nil;
+  }
+  NSError *error = nil;
+  BOOL started = NO;
+  NSException *thrown = nil;
+  @try {
+    [_engine connect:mixer to:output format:hardware];
+    [_engine prepare];
+    started = [_engine startAndReturnError:&error];
+  } @catch (NSException *exception) {
+    thrown = exception;
+  }
+  if (thrown) {
+    @try {
+      [_engine stop];
+    } @catch (NSException *ignored) {
+      (void)ignored;
+    }
+    [self noteProblem:[NSString stringWithFormat:@"%u channels at %.0f Hz: %@: %@",
+                                                 (unsigned)hardware.channelCount,
+                                                 hardware.sampleRate,
+                                                 thrown.name, thrown.reason]];
+    return nil;
+  }
+  if (!started) {
+    [self noteProblem:[NSString stringWithFormat:@"AVAudioEngine failed to start: %@",
+                                                 error.localizedDescription]];
+    return nil;
+  }
+  return hardware;
+}
+
+/// Logs why playback could not start when the reason changes, and about once a minute while the
+/// same reason persists, so a wait that lasts the whole stream stays visible without flooding.
+- (void)noteProblem:(NSString *)problem {
+  BOOL changed = ![problem isEqualToString:_problem];
+  BOOL reminder = _retries >= 6 && (_retries - 6) % 12 == 0;
+  _problem = problem;
+  if (changed || reminder) {
+    [self log:NX_LOG_WARNING
+        message:[NSString stringWithFormat:@"Audio output is not ready (%@); "
+                                           @"retrying. Audio overflows are "
+                                           @"expected until it is",
+                                           problem]];
+  }
+}
+
+/// Tries again after a growing delay while the output is not ready: quickly at first, then
+/// every five seconds for as long as the stream lasts, since a device that settles does not
+/// always post a configuration change for an engine that never started.
+- (void)scheduleRetry {
+  if (_retryScheduled) {
+    return;
+  }
+  _retryScheduled = YES;
+  NSUInteger generation = _generation;
+  static const double delays[] = {0.1, 0.25, 0.5, 1, 2, 4};
+  const size_t count = sizeof(delays) / sizeof(delays[0]);
+  double delay = _retries < count ? delays[_retries] : 5;
+  _retries++;
+  __weak CNAudioEngineOutput *weakSelf = self;
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delay * NSEC_PER_SEC)),
+                 _queue, ^{
+                   CNAudioEngineOutput *strongSelf = weakSelf;
+                   if (!strongSelf || strongSelf->_generation != generation) {
+                     return;
+                   }
+                   strongSelf->_retryScheduled = NO;
+                   if (strongSelf->_closed || !strongSelf->_waitingForOutput) {
+                     return;
+                   }
+                   [strongSelf startEngine];
+                 });
+}
+
 - (BOOL)startEngine {
   [self selectDevice];
-  AVAudioFormat *hardware = [_engine.outputNode outputFormatForBus:0];
-  [_engine connect:_engine.mainMixerNode to:_engine.outputNode format:hardware];
-  [_engine prepare];
-  NSError *error = nil;
-  if (![_engine startAndReturnError:&error]) {
-    [self log:NX_LOG_ERROR
-        message:[NSString stringWithFormat:@"AVAudioEngine failed to start: %@",
-                                           error.localizedDescription]];
+  AVAudioFormat *hardware = [self startGraph];
+  if (!hardware) {
+    if (!_waitingForOutput) {
+      _waitingForOutput = YES;
+      _retries = 0;
+    }
+    [self scheduleRetry];
     return NO;
   }
+  if (_waitingForOutput) {
+    [self log:NX_LOG_INFO
+        message:[NSString stringWithFormat:@"Audio output is ready after %lu "
+                                           @"retries",
+                                           (unsigned long)_retries]];
+  }
+  _waitingForOutput = NO;
+  _retries = 0;
+  _problem = nil;
+  _generation++;
+  _retryScheduled = NO;
   [self log:NX_LOG_INFO
       message:[NSString
                   stringWithFormat:@"AVAudioEngine playing %u channels on a "
@@ -324,24 +441,33 @@ static AudioObjectID output_device_named(const char *wanted) {
               usingBlock:^(NSNotification *note) {
                 (void)note;
                 CNAudioEngineOutput *strongSelf = weakSelf;
-                if (strongSelf) {
+                // A device change often posts several notifications in a row; one restart
+                // covers them all.
+                if (strongSelf &&
+                    !atomic_exchange(&strongSelf->_restartQueued, true)) {
                   dispatch_async(strongSelf->_queue, ^{
                     [strongSelf restart];
                   });
                 }
               }];
-  __block BOOL started = NO;
+  // Every failure to start leaves the engine open and retrying on a timer (see -scheduleRetry),
+  // so once the session is prepared the output always opens.
   dispatch_sync(_queue, ^{
-    started = [self startEngine];
+    [self startEngine];
   });
-  return started;
+  return YES;
 }
 
 - (void)restart {
+  atomic_store(&_restartQueued, false);
   if (_closed) {
     return;
   }
-  [self log:NX_LOG_INFO message:@"Audio output changed; restarting playback"];
+  // While waiting for the output, a failed start can itself post a change; the wait already
+  // logs its reason, so only log restarts of playback that was running.
+  if (!_waitingForOutput) {
+    [self log:NX_LOG_INFO message:@"Audio output changed; restarting playback"];
+  }
   [_engine stop];
   [self startEngine];
 }
@@ -364,7 +490,7 @@ static AudioObjectID output_device_named(const char *wanted) {
 }
 
 - (void)setGain:(float)gain {
-  _engine.mainMixerNode.outputVolume = gain;
+  _mixer.outputVolume = gain;
 }
 
 @end
