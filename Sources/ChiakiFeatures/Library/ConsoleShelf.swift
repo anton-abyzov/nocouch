@@ -269,6 +269,8 @@ struct CompactConsoleShelfView: View {
             Group {
                 if shelf.consoles.isEmpty {
                     emptyShelf
+                } else if shelf.consoles.count == 1, let only = shelf.consoles.first {
+                    singleShelf(only)
                 } else if layout.isShort {
                     shortShelf
                 } else {
@@ -285,6 +287,48 @@ struct CompactConsoleShelfView: View {
             .glassControlStyle()
             .menuFocused(focus, equals: .addAccount)
         }
+    }
+
+    /// One console: the regular card across the shelf, with its key art and Continue once the last played
+    /// title's art is fetched, and the recently played row under it, which the shelf scrolls to when the card
+    /// leaves no room. The card lays itself out as on a regular screen, so its art, buttons and moves inside it
+    /// are the regular card's; moves off its edges go through the compact shelf's graph.
+    ///
+    /// - Parameter item: The console.
+    /// - Returns: The shelf.
+    private func singleShelf(_ item: DisplayedConsole) -> some View {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: CompactLibraryBarMetrics.gap) {
+                card(item, size: CGSize(width: max(1, columnWidth), height: Self.cardHeight))
+                    .environment(\.screenLayout, regularLayout)
+                    .frame(height: Self.cardHeight)
+                if let row = recentRow, let titles = row.titles, !titles.isEmpty {
+                    recent(row, titles: titles, tile: Self.shortTile)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .onChange(of: artRequests, initial: true) { _, requests in
+                store.send(.requested(.showConsoleArt(requests)))
+            }
+            .onDisappear {
+                store.send(.requested(.showConsoleArt([])))
+            }
+        }
+        .scrollIndicators(.never)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { width in
+            columnWidth = width
+            gridWidth = width
+        }
+    }
+
+    /// The screen layout the single card is drawn with: this screen's, but regular, so the card takes its
+    /// regular form.
+    private var regularLayout: ScreenLayout {
+        var regular = layout
+        regular.room = .regular
+        return regular
     }
 
     private var shortShelf: some View {
