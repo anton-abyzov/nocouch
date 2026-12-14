@@ -34,6 +34,7 @@ struct LibraryAccountSheet: View {
     /// Whether the account details are being refreshed, which hides Refresh.
     let isRefreshing: Bool
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.streamerMode) private var streamerMode
     @MenuFocusState private var focus: Focus?
     @Environment(\.menuNavigator) private var navigator
     @State private var hostWindow: PlatformWindow?
@@ -42,9 +43,10 @@ struct LibraryAccountSheet: View {
         VStack(alignment: .leading, spacing: 18) {
             if let selected {
                 HStack(spacing: 12) {
-                    AccountAvatar(data: selected.avatarData, name: selected.name)
+                    AccountAvatar(data: selected.avatarData, name: StreamerMode.identifier(selected.name, enabled: streamerMode))
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(selected.name).font(.headline).lineLimit(1)
+                        Text(StreamerMode.identifier(selected.name, enabled: streamerMode))
+                            .font(.headline).lineLimit(1)
                         Text(cloud.text)
                             .font(.caption).foregroundStyle(cloud.color).lineLimit(1)
                             .requires(.cloud, of: selected)
@@ -55,11 +57,11 @@ struct LibraryAccountSheet: View {
                 HStack(spacing: 12) {
                     ForEach(profiles, id: \.id) { account in
                         tile(
-                            .verbatim(account.name),
+                            .verbatim(StreamerMode.identifier(account.name, enabled: streamerMode)),
                             focus: .account(account.id),
                             chosen: account.id == selected?.id
                         ) {
-                            AccountAvatar(data: account.avatarData, name: account.name)
+                            AccountAvatar(data: account.avatarData, name: StreamerMode.identifier(account.name, enabled: streamerMode))
                         } action: {
                             store.send(.chose(.account(account.id)))
                         }

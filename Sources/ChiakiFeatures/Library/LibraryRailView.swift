@@ -70,6 +70,7 @@ struct LibraryRailView<AccountSheet: View, AlertsPanel: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.topControlsLayout) private var topControlsLayout
     @Environment(\.screenLayout) private var layout
+    @Environment(\.streamerMode) private var streamerMode
     @State private var hover = RailHover.outside
     @State private var settingsHostID = UUID()
 
@@ -273,7 +274,7 @@ struct LibraryRailView<AccountSheet: View, AlertsPanel: View>: View {
             AppIcon.quit.image.font(.system(size: 16, weight: .medium))
         case .profile:
             if let account {
-                AccountAvatar(data: account.avatarData, name: account.name)
+                AccountAvatar(data: account.avatarData, name: StreamerMode.identifier(account.name, enabled: streamerMode))
                     .scaleEffect(0.7)
                     .frame(width: 28, height: 28)
             } else {
@@ -316,7 +317,8 @@ struct LibraryRailView<AccountSheet: View, AlertsPanel: View>: View {
         case .quit:
             .libraryRailQuit
         case .profile:
-            account.map { .verbatim($0.name) } ?? .libraryRailAccounts
+            // Streamer mode hides the account's name here as it does everywhere else
+            account.map { .verbatim(StreamerMode.identifier($0.name, enabled: streamerMode)) } ?? .libraryRailAccounts
         default:
             ""
         }

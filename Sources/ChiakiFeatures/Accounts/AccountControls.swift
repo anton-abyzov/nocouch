@@ -44,6 +44,7 @@ struct AccountControls: View {
     @Environment(\.inputMode) var inputMode
     /// The room and pointing method of the screen, which size the actions and decide whether they show titles.
     @Environment(\.screenLayout) var layout
+    @Environment(\.streamerMode) var streamerMode
     /// Whether the pointer is over the controls.
     @State var hovering = false
     /// The id of the action icon under the pointer.
@@ -109,8 +110,8 @@ struct AccountControls: View {
                                     choosingAccount = false
                                 } label: {
                                     VStack(spacing: 8) {
-                                        AccountAvatar(data: account.avatarData, name: account.name)
-                                        Text(account.name).font(.caption).lineLimit(1)
+                                        AccountAvatar(data: account.avatarData, name: StreamerMode.identifier(account.name, enabled: streamerMode))
+                                        Text(StreamerMode.identifier(account.name, enabled: streamerMode)).font(.caption).lineLimit(1)
                                         if account.id == selected?.id {
                                             AppIcon.selected.image.font(.caption)
                                         }
@@ -184,10 +185,10 @@ struct AccountControls: View {
             } label: {
                 HStack(spacing: 10) {
                     if let selected {
-                        AccountAvatar(data: selected.avatarData, name: selected.name)
+                        AccountAvatar(data: selected.avatarData, name: StreamerMode.identifier(selected.name, enabled: streamerMode))
                         if !layout.isCompact {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(selected.name).font(.headline).lineLimit(1)
+                                Text(StreamerMode.identifier(selected.name, enabled: streamerMode)).font(.headline).lineLimit(1)
                                 Text(cloudText)
                                     .font(.caption2).foregroundStyle(cloudColor)
                                     .lineLimit(1)
@@ -304,7 +305,8 @@ extension AccountControls {
     /// The profile pill's accessibility label: the account name, the cloud status when the profile
     /// permits cloud play, and the hint that it shows the account controls.
     var accountSummary: LocalizedStringResource {
-        let name = selected?.name ?? String(localized: .accountsControlsTitle)
+        let name = selected.map { StreamerMode.identifier($0.name, enabled: streamerMode) }
+            ?? String(localized: .accountsControlsTitle)
         guard selected.permits(.cloud) else {
             return .accountsControlsSummary(name: name)
         }
