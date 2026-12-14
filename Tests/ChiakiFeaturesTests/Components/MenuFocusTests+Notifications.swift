@@ -483,13 +483,18 @@ private final class StartedParty: Sendable {
     }
 }
 
-@MainActor private func startedPartyPanel(_ party: StartedParty) -> StoreOf<PSNAlertsFeature> {
+private let startedPartyStatus = PartyVoiceStatus(stage: .live, members: [
+    PartyVoiceMember(id: "1", onlineID: "me", isYou: true, heard: true, talking: false, muted: false)
+], partyID: "p-new")
+
+@MainActor private func startedPartyPanel(
+    _ party: StartedParty,
+    reportsAtOnce: Bool = true
+) -> StoreOf<PSNAlertsFeature> {
     var state = PSNAlertsFeature.State()
     state.watch = .watching(ProfileID(uuid: UUID(1)), UUID(0))
     state.voiceAvailable = true
-    let status = PartyVoiceStatus(stage: .live, members: [
-        PartyVoiceMember(id: "1", onlineID: "me", isYou: true, heard: true, talking: false, muted: false)
-    ], partyID: "p-new")
+    let status = startedPartyStatus
     let store = Store(initialState: state) {
         PSNAlertsFeature()
     } withDependencies: {
@@ -526,7 +531,9 @@ private final class StartedParty: Sendable {
                 }
             },
             startParty: { _, _ in
-                party.continuation.yield(.status(status))
+                if reportsAtOnce {
+                    party.continuation.yield(.status(status))
+                }
                 return party.events
             },
             leave: { _ in
@@ -545,6 +552,37 @@ private final class StartedParty: Sendable {
 }
 
 extension MenuFocusTests {
+    @Test func focusStaysOnAShownStopWhileAStartedPartyIsSlowToReport() async {
+        let party = StartedParty()
+        let store = startedPartyPanel(party, reportsAtOnce: false)
+        let harness = MenuFocusHarness(width: 600, height: 1000) { _ in
+            MenuFocusHostingView(rootView: PSNAlertsPanel(store: store) {
+            })
+        }
+        defer {
+            _ = testNavigator.inputMode.pointerAction()
+            harness.close()
+        }
+        await harness.open()
+        _ = testNavigator.inputMode.controllerInput()
+        await harness.pause(300)
+        await harness.send([.down, .down, .confirm])
+        await waitUntil(harness) {
+            store.voice.phase.visit != nil
+        }
+        await harness.pause(400)
+        party.continuation.yield(.status(startedPartyStatus))
+        await waitUntil(harness) {
+            store.voice.phase.status?.stage == .live
+        }
+        await harness.pause(300)
+        await harness.send([.right, .right, .confirm])
+        await waitUntil(harness) {
+            store.destination?.inviteFriends != nil
+        }
+        #expect(store.destination?.inviteFriends != nil)
+    }
+
     @Test func aPartyIsStartedFriendsAreInvitedAndItIsRejoinedWithTheController() async {
         let party = StartedParty()
         let store = startedPartyPanel(party)

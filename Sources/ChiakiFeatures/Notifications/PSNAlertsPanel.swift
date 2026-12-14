@@ -214,12 +214,14 @@ struct PSNAlertsPanel: View {
             close()
         }
         .onChange(of: store.voice.phase) { old, new in
+            var moved = false
             if new.visit != nil,
                let next = Self.memberFocus(
                    focused: focus,
                    from: Self.controlRows(old),
                    to: Self.controlRows(new)
                ) {
+                moved = true
                 focus = next
                 FocusRestore.settle(next) {
                     focus
@@ -228,6 +230,9 @@ struct PSNAlertsPanel: View {
                 }
             }
             guard old.status == nil && new.status != nil || old.visit != nil && new.visit == nil else {
+                if !moved {
+                    keepFocusOnAShownStop(new)
+                }
                 return
             }
             let next = Self.voiceFocus(
@@ -243,9 +248,42 @@ struct PSNAlertsPanel: View {
                 return
             }
             focus = next
-            FocusRestore.settle(next) {
-                focus
-            } write: { stop in
+            refocusOnceDrawn(next)
+        }
+    }
+
+    /// Moves focus off a stop the voice chat just took away, such as Start a party while the microphone is asked
+    /// for and before the chat reports: to the stop the pressed button handed over once it is shown, otherwise to
+    /// the voice chat's first control, otherwise to the first stop of the party's section, otherwise to Refresh.
+    /// The handed over stop is kept, so focus still moves to it when the chat reports.
+    ///
+    /// - Parameter phase: Where the voice chat is now.
+    private func keepFocusOnAShownStop(_ phase: PartyVoiceMachine.Phase) {
+        let shown = rows.joined()
+        guard let focused = focus, !shown.contains(focused) else {
+            return
+        }
+        let next = voiceHandoff.flatMap { shown.contains($0) ? $0 : nil }
+            ?? Self.controlRows(phase).first?.first.flatMap { shown.contains($0) ? $0 : nil }
+            ?? ownPartyRows.first?.first
+            ?? .refresh
+        focus = next
+        refocusOnceDrawn(next)
+    }
+
+    /// Focuses a stop again once the update that draws it has finished: focus set on a button in the same update
+    /// that removes the focused one stays with the panel, so nothing is highlighted.
+    ///
+    /// - Parameter stop: The stop to focus.
+    private func refocusOnceDrawn(_ stop: Focus) {
+        Task { @MainActor in
+            for delay in [80, 250] {
+                try? await Task.sleep(for: .milliseconds(delay))
+                guard focus == stop || focus == nil else {
+                    return
+                }
+                focus = nil
+                await Task.yield()
                 focus = stop
             }
         }
