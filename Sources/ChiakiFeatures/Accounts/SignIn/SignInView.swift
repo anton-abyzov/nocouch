@@ -169,13 +169,16 @@ public struct SignInView: View {
                 store.send(.view(.start))
             })
         }
-        choices.append(FlowTileChoice(
-            label: .accountsSignInWebBrowser, symbol: "safari",
-            hint: .accountsSignInWebBrowserHint,
-            focus: .signInOtherMethod
-        ) {
-            store.send(.view(.choose(.browser)))
-        })
+        // A phone signs in only by QR code, so it offers no web sign-in to switch to
+        if store.offersBrowser {
+            choices.append(FlowTileChoice(
+                label: .accountsSignInWebBrowser, symbol: "safari",
+                hint: .accountsSignInWebBrowserHint,
+                focus: .signInOtherMethod
+            ) {
+                store.send(.view(.choose(.browser)))
+            })
+        }
         choices.append(backChoice)
         return choices
     }

@@ -499,7 +499,8 @@ private struct EntryPresentation {
             validAccountID: state.route.accountIDEntry?.validAccountID != nil,
             canSubmitPIN: state.route.pairing?.canSubmitPIN == true,
             signInAcknowledged: state.route.signIn?.acknowledged == true,
-            opensSignInCode: touch && state.route.signIn?.code != nil
+            opensSignInCode: touch && state.route.signIn?.code != nil,
+            offersSignInBrowser: state.route.signIn?.offersBrowser != false
         )
     }
 
@@ -604,6 +605,10 @@ enum EntryFocusGraph {
         /// Whether a QR code is shown on a touch screen, where it is a stop that opens the approval on the
         /// device itself.
         var opensSignInCode = false
+
+        /// Whether the sign-in offers the web sign-in page, which a phone does not, so its QR code screen has no
+        /// web browser button.
+        var offersSignInBrowser = true
     }
 
     /// Where focus starts on a screen.
@@ -657,6 +662,16 @@ enum EntryFocusGraph {
     ///   - screen: The screen.
     ///   - conditions: What the screen shows.
     /// - Returns: The controls, or `nil` when the screen moves its own focus.
+    /// The QR code screen's web browser stop, when the sign-in offers the web sign-in page.
+    ///
+    /// - Parameter conditions: What the screen shows.
+    /// - Returns: The stop, or none on a phone.
+    private static func otherSignInMethod(_ conditions: Conditions) -> [Stop] {
+        conditions.offersSignInBrowser
+            ? [.input(.signInOtherMethod)]
+            : []
+    }
+
     static func stops(on screen: Screen, _ conditions: Conditions) -> [Stop]? {
         switch screen {
         case .launching, .loading, .addConsole, .pairing(nil):
@@ -697,9 +712,9 @@ enum EntryFocusGraph {
         case .signIn(.qrCode):
             return (conditions.opensSignInCode
                 ? [.input(.openSignInCode)]
-                : []) + [.input(.signInOtherMethod), .input(.signInBack)]
+                : []) + otherSignInMethod(conditions) + [.input(.signInBack)]
         case .signIn(.qrFailed):
-            return [.input(.newSignInCode), .input(.signInOtherMethod), .input(.signInBack)]
+            return [.input(.newSignInCode)] + otherSignInMethod(conditions) + [.input(.signInBack)]
         case .accountID:
             return [.input(.accountName), .input(.accountID)]
                 + (conditions.validAccountID
