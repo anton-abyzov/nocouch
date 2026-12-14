@@ -117,6 +117,12 @@ public struct RootView: View {
                 await store.send(.library(.alerts(.watch(RootFeature.alertsWatch(in: store.state).profile))))
                     .finish()
             }
+            .task(id: RootFeature.alertsProfile(in: store.state)) {
+                // Asked once a signed-in account is in the app; later launches find it answered
+                if RootFeature.alertsProfile(in: store.state) != nil {
+                    store.send(.library(.alerts(.systemAlertsRequested)))
+                }
+            }
             .onChange(of: scenePhase, initial: true) { _, phase in
                 if phase == .active {
                     store.send(.view(.sceneActivated))

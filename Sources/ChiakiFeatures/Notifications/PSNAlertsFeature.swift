@@ -305,6 +305,10 @@ public enum AlertsPanel: Equatable, Sendable {
         /// The Notifications panel closed.
         case closed
 
+        /// A signed-in account reached the app, which asks for the system notification permission once so
+        /// invitations and messages can show while the app is in the background.
+        case systemAlertsRequested
+
         /// The system reported whether it shows the app's alerts.
         case systemAlertsChecked(PlatformClient.NotificationPermission)
 
@@ -506,6 +510,10 @@ public enum AlertsPanel: Equatable, Sendable {
                     }
                     .cancellable(id: CancelID.rewatch, cancelInFlight: true)
                 )
+            case .systemAlertsRequested:
+                return .run { [platform] send in
+                    await send(.systemAlertsChecked(platform.notificationPermission()))
+                }
             case .systemAlertsChecked(let permission):
                 state.systemAlerts = permission
                 return .none
