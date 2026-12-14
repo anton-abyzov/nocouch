@@ -381,14 +381,29 @@ extension StreamMenuOverlay {
         layout.bottomChromeInset
     }
 
+    /// The room kept around a scrolled panel's content, so a focused control that grows stays clear of the
+    /// scroll view's edge rather than being cut off.
+    private static let focusGrowthRoom: CGFloat = 8
+
+    /// The text sizes a panel uses: smaller on a compact screen, where the short panel otherwise shows little and
+    /// scrolls almost everything.
+    private var panelTypeSizes: ClosedRange<DynamicTypeSize> {
+        layout.isCompact
+            ? DynamicTypeSize.xSmall...DynamicTypeSize.small
+            : DynamicTypeSize.xSmall...DynamicTypeSize.accessibility5
+    }
+
     private var fittedPanelContent: some View {
         ViewThatFits(in: .vertical) {
             panelContent
             ScrollView(.vertical) {
                 panelContent
+                    .padding(Self.focusGrowthRoom)
             }
+            .padding(-Self.focusGrowthRoom)
             .scrollBounceBehavior(.basedOnSize)
         }
+        .dynamicTypeSize(panelTypeSizes)
     }
 
     private var menu: some View {
