@@ -9,6 +9,7 @@ import SwiftUI
 /// Lets the user pick a saved account, load its cloud titles, and see per service which titles are offered or
 /// dropped and which catalogue rules decided each one.
 public struct EntitlementsSettingsView: View {
+    @Environment(\.streamerMode) private var streamerMode
     /// The entitlements reducer that owns accounts, titles and display choices.
     public let store: StoreOf<EntitlementsReducer>
     @Environment(\.screenLayout) private var layout
@@ -60,7 +61,7 @@ public struct EntitlementsSettingsView: View {
                     Text(.settingsEntitlementsNoSavedAccounts).tag(UUID?.none)
                 }
                 ForEach(store.accounts) { account in
-                    Text(account.name).tag(UUID?.some(account.id))
+                    Text(verbatim: StreamerMode.identifier(account.name, enabled: streamerMode)).tag(UUID?.some(account.id))
                 }
             } label: {
                 Text(.settingsEntitlementsAccount)

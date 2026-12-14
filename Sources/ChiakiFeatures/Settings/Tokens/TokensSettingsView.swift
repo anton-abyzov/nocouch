@@ -8,6 +8,7 @@ import MenuFocus
 /// Lists each PlayStation account's credentials with their state, and reveals a held credential's secret for
 /// a limited time after the device owner authenticates.
 public struct TokensSettingsView: View {
+    @Environment(\.streamerMode) private var streamerMode
     /// The tokens reducer that owns the accounts and the reveal workflow.
     public let store: StoreOf<TokensReducer>
 
@@ -30,7 +31,7 @@ public struct TokensSettingsView: View {
                 Text(.settingsTokensNoAccounts).foregroundStyle(.secondary)
             }
             ForEach(store.accounts) { account in
-                SettingsCard(verbatim: account.name) {
+                SettingsCard(verbatim: StreamerMode.identifier(account.name, enabled: streamerMode)) {
                     ForEach(Array(account.credentials.enumerated()),
                             id: \.element.kind) { index, credential in
                         if index > 0 {

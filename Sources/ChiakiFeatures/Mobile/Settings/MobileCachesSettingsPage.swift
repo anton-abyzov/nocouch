@@ -6,6 +6,7 @@ import SwiftUI
 /// The touch Caches page: refreshing and clearing every cache, then one group per cache with its figures, its
 /// records opened in place and its own clear action, which asks first.
 struct MobileCachesSettingsPage: View {
+    @Environment(\.streamerMode) private var streamerMode
     /// The settings.
     let settings: StoreOf<SettingsFeature>
 
@@ -14,6 +15,11 @@ struct MobileCachesSettingsPage: View {
     /// - Parameter settings: The settings.
     init(settings: StoreOf<SettingsFeature>) {
         self.settings = settings
+    }
+
+    /// The account names to show in the entries, hidden in streamer mode.
+    private var shownAccountNames: [Data: String] {
+        store.accountNames.mapValues { StreamerMode.identifier($0, enabled: streamerMode) }
     }
 
     var body: some View {
@@ -116,7 +122,7 @@ struct MobileCachesSettingsPage: View {
             failure(Text(message))
         case .shown(_, let entries):
             ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
-                entryRow(CacheEntryPresentation(entry, accountNames: store.accountNames))
+                entryRow(CacheEntryPresentation(entry, accountNames: shownAccountNames))
             }
         }
     }

@@ -173,7 +173,11 @@ struct MobileTextEntryRow: View {
     /// Runs when editing finishes.
     var finished: (() -> Void)?
 
+    /// Whether the value identifies the user, such as an account name or address, so streamer mode hides it.
+    var identifying = false
+
     @Environment(\.touchKeyboard) private var editor
+    @Environment(\.streamerMode) private var streamerMode
     @Environment(\.isEnabled) private var isEnabled
     @MenuFocusState private var focused: Bool
 
@@ -223,16 +227,23 @@ struct MobileTextEntryRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(title))
-        .accessibilityValue(text)
+        .accessibilityValue(displayed)
     }
 
-    private var shown: Text {
+    /// The value as shown, hidden in streamer mode when it identifies the user.
+    private var displayed: String {
         let value = multiline
             ? text.split(whereSeparator: \.isNewline).joined(separator: ", ")
             : text
-        return value.isEmpty
+        return identifying && !value.isEmpty
+            ? StreamerMode.identifier(value, enabled: streamerMode)
+            : value
+    }
+
+    private var shown: Text {
+        displayed.isEmpty
             ? Text(prompt)
-            : Text(verbatim: value)
+            : Text(verbatim: displayed)
     }
 
     private var valueStyle: Color {

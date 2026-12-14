@@ -87,7 +87,6 @@ public struct RootView: View {
         .environment(\.liveLogButtonShown, store.settings.logSettings.showLiveLogButton)
         .environment(\.quitControlShown, showsQuitControl)
         .environment(\.libraryRailEdge, railEdge)
-        .environment(\.streamerMode, store.settings.logSettings.streamerMode)
         .environment(\.topControlsLayout, topControlsLayout)
         .environment(\.streamMenuShortcut, store.settings.controls.configuration.streamMenuShortcut)
         .environment(\.requestQuit, RequestQuitAction { origin in
@@ -137,6 +136,8 @@ public struct RootView: View {
         #if os(iOS)
             .mobileTextEntryStage()
         #endif
+            // Outermost, so anything the modifiers above draw also sees streamer mode
+            .environment(\.streamerMode, store.settings.logSettings.streamerMode)
     }
 
     @ViewBuilder private func screen(size: CGSize) -> some View {

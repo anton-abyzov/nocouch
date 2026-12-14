@@ -7,6 +7,7 @@ import SwiftUI
 /// Account and Settings in the touch library: the signed-in account, its profiles and account actions, then the
 /// settings categories, each opening its page.
 struct MobileAccountView: View {
+    @Environment(\.streamerMode) private var streamerMode
     /// The library.
     let store: StoreOf<LibraryFeature>
 
@@ -42,11 +43,11 @@ struct MobileAccountView: View {
         VStack(alignment: .leading, spacing: 20) {
             if let selected = store.selectedProfile {
                 HStack(spacing: 14) {
-                    AccountAvatar(data: selected.avatarData, name: selected.name)
+                    AccountAvatar(data: selected.avatarData, name: StreamerMode.identifier(selected.name, enabled: streamerMode))
                         .frame(width: 52, height: 52)
                         .clipShape(.circle)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(selected.name)
+                        Text(verbatim: StreamerMode.identifier(selected.name, enabled: streamerMode))
                             .font(.title3.weight(.semibold))
                             .lineLimit(1)
                         let cloud = AccountCloudSummary(store: store)
@@ -64,12 +65,12 @@ struct MobileAccountView: View {
             MobileGroup(title: .mobileAccountProfiles) {
                 ForEach(store.accounts, id: \.id) { profile in
                     MobileRow(
-                        verbatim: profile.name,
+                        verbatim: StreamerMode.identifier(profile.name, enabled: streamerMode),
                         value: profile.id == store.selectedAccount
                             ? .mobileAccountCurrent
                             : nil
                     ) {
-                        AccountAvatar(data: profile.avatarData, name: profile.name)
+                        AccountAvatar(data: profile.avatarData, name: StreamerMode.identifier(profile.name, enabled: streamerMode))
                             .frame(width: 29, height: 29)
                             .clipShape(.circle)
                     } action: {

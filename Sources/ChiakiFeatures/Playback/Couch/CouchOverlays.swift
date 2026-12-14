@@ -7,6 +7,7 @@ import MenuFocus
 
 /// Asks which saved account a new player or remote guest joins with, and notes why some cannot be chosen.
 struct CouchAccountPickerOverlay: View {
+    @Environment(\.streamerMode) private var streamerMode
     /// The menu navigator the overlay registers its controller handlers with.
     @Environment(\.menuNavigator) var navigator
     /// The couch, which owns the choice.
@@ -87,7 +88,7 @@ struct CouchAccountPickerOverlay: View {
         } label: {
             VStack(spacing: 8) {
                 avatar(account)
-                Text(account.name)
+                Text(verbatim: StreamerMode.identifier(account.name, enabled: streamerMode))
                     .font(.headline)
                     .lineLimit(1)
                 if let note = note(availability) {
@@ -131,7 +132,7 @@ struct CouchAccountPickerOverlay: View {
                 .frame(width: 58, height: 58)
                 .clipShape(.circle)
         } else {
-            Text(String(account.name.prefix(1)).uppercased())
+            Text(String(StreamerMode.identifier(account.name, enabled: streamerMode).prefix(1)).uppercased())
                 .font(.title2.weight(.semibold))
                 .frame(width: 58, height: 58)
                 .background(.quaternary, in: .circle)
@@ -274,6 +275,7 @@ struct CouchAccountPickerOverlay: View {
 
 /// Shows the couch's notices in the top trailing corner; clicking one dismisses it.
 struct CouchNoticesOverlay: View {
+    @Environment(\.streamerMode) private var streamerMode
     /// The couch, which owns the notices.
     let store: StoreOf<CouchReducer>
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -287,7 +289,7 @@ struct CouchNoticesOverlay: View {
                         .fill(item.notice.tone.color)
                         .frame(width: 5, height: 36)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(item.notice.title)
+                        Text(item.notice.title(streamerMode: streamerMode))
                             .font(.callout.weight(.semibold))
                         if let detail = item.notice.detail {
                             Text(detail)

@@ -11,6 +11,7 @@ import SwiftUI
 /// It renders ``StreamFeature`` state and sends intent actions. While the stream starts it shows `starting`
 /// for console and guest streams, and the cloud loading screen for cloud streams.
 struct StreamView<Starting: View>: View {
+    @Environment(\.streamerMode) private var streamerMode
     private enum Focus: Hashable {
         case back
         case home
@@ -58,7 +59,9 @@ struct StreamView<Starting: View>: View {
         .overlay {
             StreamAccessCodeOverlay(
                 phase: store.access,
-                playerName: store.access.passcodePad.flatMap { store.couch.accountName(for: $0) },
+                playerName: store.access.passcodePad
+                    .flatMap { store.couch.accountName(for: $0) }
+                    .map { StreamerMode.identifier($0, enabled: streamerMode) },
                 submit: { code in
                     store.send(.view(.submitAccessCode(code)))
                 },

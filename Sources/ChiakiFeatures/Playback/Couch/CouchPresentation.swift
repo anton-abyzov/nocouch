@@ -1,4 +1,5 @@
 import ChiakiModels
+import DesignSystem
 import SwiftUI
 
 /// The colour a seat status or notice is drawn in.
@@ -103,9 +104,18 @@ extension CouchFailure {
 extension CouchNotice {
     /// The notice's headline.
     var title: LocalizedStringResource {
+        title(streamerMode: false)
+    }
+
+    /// The notice's headline, with the local player's account name hidden in streamer mode.
+    ///
+    /// - Parameter streamerMode: Whether streamer mode hides account names.
+    /// - Returns: The headline.
+    func title(streamerMode: Bool) -> LocalizedStringResource {
         switch self {
         case let .joined(pad, player, _):
-            if let name = player.remote?.name ?? player.account?.name {
+            let account = player.account.map { StreamerMode.identifier($0.name, enabled: streamerMode) }
+            if let name = player.remote?.name ?? account {
                 return .playbackCouchNoticeJoinedNamed(name: name, number: Int(pad) + 1)
             }
             return .playbackCouchNoticeJoined(number: Int(pad) + 1)

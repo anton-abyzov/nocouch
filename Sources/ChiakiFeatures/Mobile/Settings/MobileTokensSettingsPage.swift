@@ -8,6 +8,7 @@ import SwiftUI
 /// The touch Tokens page: one group per signed-in PlayStation account listing its credentials with their state,
 /// where a held credential's secret is revealed for a limited time after the device owner authenticates.
 struct MobileTokensSettingsPage: View {
+    @Environment(\.streamerMode) private var streamerMode
     /// The settings.
     let settings: StoreOf<SettingsFeature>
 
@@ -85,7 +86,7 @@ struct MobileTokensSettingsPage: View {
     }
 
     private func group(_ account: TokenAccount) -> some View {
-        MobileSettingsGroup(verbatim: account.name) {
+        MobileSettingsGroup(verbatim: StreamerMode.identifier(account.name, enabled: streamerMode)) {
             ForEach(account.credentials, id: \.kind) { credential in
                 row(HeldCredentialPresentation(credential), of: account)
             }

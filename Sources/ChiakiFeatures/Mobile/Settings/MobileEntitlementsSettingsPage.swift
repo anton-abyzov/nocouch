@@ -7,6 +7,7 @@ import SwiftUI
 /// The touch Entitlements page: the saved account to load, the service, filter and search over its cloud titles
 /// and the service's summary, beside the titles, each opening in place to show which catalogue rules decided it.
 struct MobileEntitlementsSettingsPage: View {
+    @Environment(\.streamerMode) private var streamerMode
     /// The settings.
     let settings: StoreOf<SettingsFeature>
 
@@ -47,7 +48,7 @@ struct MobileEntitlementsSettingsPage: View {
                     ? [nil]
                     : store.accounts.map { UUID?.some($0.id) },
                 verbatimLabel: { id in
-                    store.accounts.first { $0.id == id }?.name
+                    store.accounts.first { $0.id == id }.map { StreamerMode.identifier($0.name, enabled: streamerMode) }
                         ?? String(localized: .mobileEntitlementsNoAccounts)
                 }
             )

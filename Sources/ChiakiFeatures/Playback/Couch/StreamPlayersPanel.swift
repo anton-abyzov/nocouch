@@ -7,6 +7,8 @@ import MenuFocus
 /// The stream menu's Players panel: cards for player 1 and the three extra seats, the controller picker and
 /// the remote play section.
 struct StreamPlayersPanel: View {
+    /// Whether streamer mode hides account names, read by the seat rows in KakusanPlayersSection.swift.
+    @Environment(\.streamerMode) var streamerMode
     /// The couch, which owns the seats.
     let store: StoreOf<CouchReducer>
     /// The remote play host, when the stream can host guests.

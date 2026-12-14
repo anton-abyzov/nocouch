@@ -10,6 +10,7 @@ import SwiftUI
 /// It lies along `LibraryRailEdge`: down a side edge it stacks its stops, along the top or bottom it lays them
 /// in a row. Every stop sends an action to the library; the rail keeps no state of its own.
 struct MobileRail: View {
+    @Environment(\.streamerMode) private var streamerMode
     /// The library.
     let store: StoreOf<LibraryFeature>
 
@@ -135,7 +136,8 @@ struct MobileRail: View {
         } label: {
             AccountAvatar(
                 data: store.selectedProfile?.avatarData,
-                name: store.selectedProfile?.name ?? String(localized: .mobileRailAccount)
+                name: store.selectedProfile.map { StreamerMode.identifier($0.name, enabled: streamerMode) }
+                    ?? String(localized: .mobileRailAccount)
             )
             .frame(width: 30, height: 30)
             .clipShape(.circle)

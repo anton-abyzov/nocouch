@@ -9,6 +9,7 @@ import SwiftUI
 /// Lists every core cache with its size and entry count, lets the user refresh, inspect a cache's records and
 /// clear one cache or all of them. A cache's figures drop under its name when the row is too narrow for both.
 public struct CachesSettingsView: View {
+    @Environment(\.streamerMode) private var streamerMode
     /// The caches reducer the pane reads and sends actions to.
     public let store: StoreOf<CachesReducer>
 
@@ -17,6 +18,11 @@ public struct CachesSettingsView: View {
     /// - Parameter store: The caches reducer the pane reads and sends actions to.
     public init(store: StoreOf<CachesReducer>) {
         self.store = store
+    }
+
+    /// The account names to show in the entries, hidden in streamer mode.
+    private var shownAccountNames: [Data: String] {
+        store.accountNames.mapValues { StreamerMode.identifier($0, enabled: streamerMode) }
     }
 
     public var body: some View {
@@ -129,7 +135,7 @@ public struct CachesSettingsView: View {
                 entryHeader
                 ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
                     Divider()
-                    CacheEntryRow(entry: CacheEntryPresentation(entry, accountNames: store.accountNames))
+                    CacheEntryRow(entry: CacheEntryPresentation(entry, accountNames: shownAccountNames))
                 }
             }
             .padding(.leading, 12)

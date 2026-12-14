@@ -60,7 +60,8 @@ struct MobileNetworkSettingsPage: View {
                     text: $network.subnets,
                     kind: .address,
                     multiline: true,
-                    invalid: network.subnetsRejected
+                    invalid: network.subnetsRejected,
+                    identifying: true
                 )
                 .accessibilityLabel(Text(.mobileNetworkSubnetsAccessibility))
             }

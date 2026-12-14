@@ -254,7 +254,7 @@ extension StreamPlayersPanel {
     /// The name to show for a seat: the remote player's name or the local player's account name.
     func seatName(_ seat: CouchSeat) -> String? {
         guard let remote = seat.remote else {
-            return seat.player?.account?.name
+            return seat.player?.account.map { StreamerMode.identifier($0.name, enabled: streamerMode) }
         }
         return remote.name ?? String(localized: .kakusanGuestRemotePlayer)
     }
@@ -271,7 +271,7 @@ extension StreamPlayersPanel {
             .font(.callout)
             .foregroundStyle(shown.tone.color)
         if seat.remote != nil, let account = seat.player?.account?.name {
-            Text(account)
+            Text(verbatim: StreamerMode.identifier(account, enabled: streamerMode))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

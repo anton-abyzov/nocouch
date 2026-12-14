@@ -146,6 +146,7 @@ public struct AccountIDEntryView: View {
     private var fields: some View {
         VStack(spacing: 16) {
             TextField(.accountsAccountIdNamePlaceholder, text: $store.name)
+                .streamerHiddenField(store.name)
                 .menuFocusBinding(focusedInput, equals: .accountName)
                 .controllerKeyboard(
                     title: .accountsAccountIdNameKeyboard,

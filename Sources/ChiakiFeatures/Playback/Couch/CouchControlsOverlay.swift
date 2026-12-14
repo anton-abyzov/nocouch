@@ -9,6 +9,7 @@ import MenuFocus
 /// Shows a player's controller or keyboard settings over the stream, with a switch between them when the
 /// player uses both.
 struct CouchControlsOverlay: View {
+    @Environment(\.streamerMode) private var streamerMode
     /// The menu navigator that routes controller input to the overlay.
     @Environment(\.menuNavigator) var navigator
     /// The controller layer that captures a button for a binding.
@@ -138,7 +139,7 @@ struct CouchControlsOverlay: View {
     }
 
     private func deviceLine(pad: UInt8, device: ControllerDevice) -> Text {
-        guard let account = store.state.accountName(for: pad) else {
+        guard let account = store.state.accountName(for: pad).map({ StreamerMode.identifier($0, enabled: streamerMode) }) else {
             return Text(device.name)
         }
         return Text(.playbackCouchControlsAccountOnDevice(account: account, device: device.name))

@@ -99,3 +99,15 @@ import Testing
         #expect(!store.state.active)
     }
 }
+
+@Test func streamerModeHidesTheAccountNameInAJoinNotice() {
+    let pad = ControllerDevice(id: 4, preferenceKey: "pad", name: "Pad", transport: "USB", individual: true,
+                               rumble: true, lights: false, motion: true, touchpad: true,
+                               family: .playStation)
+    let account = AccountProfile(
+        id: UUID(), name: "Alex", method: .npsso, accountID: AccountID(value: 0), onlineID: "Alex"
+    )
+    let notice = CouchNotice.joined(pad: 1, player: CouchPlayer(device: pad, account: account), color: nil)
+    #expect(String(localized: notice.title(streamerMode: false)) == "Alex joined as Player 2")
+    #expect(String(localized: notice.title(streamerMode: true)) == "Hidden joined as Player 2")
+}

@@ -408,7 +408,8 @@ struct MobileAccountIDView: View {
                 MobileTextEntryRow(
                     title: .mobileAccountIDName,
                     prompt: .mobileAccountIDNamePrompt,
-                    text: $store.name
+                    text: $store.name,
+                    identifying: true
                 )
                 MobileTextEntryRow(
                     title: .mobileAccountIDAccountID,
