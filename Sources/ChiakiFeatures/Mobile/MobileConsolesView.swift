@@ -29,27 +29,46 @@ struct MobileConsolesView: View {
         .refreshable {
             store.send(.requested(.refreshAccounts))
         }
+        .onChange(of: artRequests(consoles), initial: true) { _, requests in
+            store.send(.requested(.showConsoleArt(requests)))
+        }
+        .onDisappear {
+            store.send(.requested(.showConsoleArt([])))
+        }
     }
 
-    @ViewBuilder private func single(_ status: MobileConsoleStatus) -> some View {
-        if !layout.isCompact || layout.isShort {
-            HStack(alignment: .top, spacing: 24) {
-                VStack(spacing: 12) {
-                    card(status, large: true)
-                    MobileAddConsoleCard(add: addConsole)
-                        .frame(height: 52)
-                }
-                .frame(width: 300)
-                recent(for: status.console)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+    /// The last played game of a console, which its card draws the key art of.
+    ///
+    /// - Parameter console: The console.
+    /// - Returns: The game, or `nil` when none is listed.
+    private func lastPlayed(_ console: RegistrationFlow.ConsoleTarget) -> RecentTitle? {
+        console.id.flatMap { store.recentlyPlayed.rail(for: $0)?.titles.first }
+    }
+
+    /// The key art to fetch for the consoles' last played games.
+    ///
+    /// - Parameter consoles: The consoles shown.
+    /// - Returns: One request for each last played game with a concept id, once an account is selected.
+    private func artRequests(_ consoles: [MobileConsoleStatus]) -> [ConsoleArtRequest] {
+        guard let account = store.selectedAccount else {
+            return []
+        }
+        return consoles.compactMap { status in
+            guard let title = lastPlayed(status.console), !title.conceptID.isEmpty else {
+                return nil
             }
-        } else {
-            VStack(alignment: .leading, spacing: 20) {
-                card(status, large: true)
-                recent(for: status.console)
-                MobileAddConsoleCard(add: addConsole)
-                    .frame(height: 52)
-            }
+            return ConsoleArtRequest(accountID: account, conceptID: title.conceptID)
+        }
+    }
+
+    /// One console: its card across the page, so its key art has room in every orientation, then its recently
+    /// played games and the card that adds a console.
+    private func single(_ status: MobileConsoleStatus) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            card(status, large: true)
+            recent(for: status.console)
+            MobileAddConsoleCard(add: addConsole)
+                .frame(height: 52)
         }
     }
 
@@ -70,6 +89,7 @@ struct MobileConsolesView: View {
         MobileConsoleCard(
             status: status,
             large: large,
+            art: lastPlayed(status.console).flatMap { store.consoleArt.layers(for: $0.conceptID) },
             busy: store.consolesBusy,
             start: {
                 store.send(.requested(.startConsole(status.console, status.route)))

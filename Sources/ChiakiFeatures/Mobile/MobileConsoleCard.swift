@@ -127,6 +127,9 @@ struct MobileConsoleCard: View {
     /// Whether the card shows the larger single-console layout.
     var large = false
 
+    /// The key art of the console's last played game, drawn behind the card once fetched.
+    var art: GameArtLayers?
+
     /// Whether the action is unavailable because another console operation runs.
     let busy: Bool
 
@@ -137,6 +140,7 @@ struct MobileConsoleCard: View {
     let open: () -> Void
 
     @Environment(\.streamerMode) private var streamerMode
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -182,7 +186,22 @@ struct MobileConsoleCard: View {
             }
         }
         .padding(16)
-        .background(.fill.quaternary, in: .rect(cornerRadius: 24))
+        .padding(.top, art == nil
+            ? 0
+            : (large
+                ? 96
+                : 64))
+        .background {
+            if let art {
+                MobileConsoleKeyArt(art: art)
+            } else {
+                Color.clear.background(.fill.quaternary)
+            }
+        }
+        .clipShape(.rect(cornerRadius: 24))
+        .environment(\.colorScheme, art == nil
+            ? colorScheme
+            : .dark)
         .contextMenu {
             Button(action: start) {
                 Label(status.actionTitle, systemImage: status.actionSymbol)
@@ -245,6 +264,45 @@ struct MobileConsoleCard: View {
             kind: console.kind.rawValue,
             enabled: streamerMode
         )
+    }
+}
+
+/// The key art behind a console card: the game's backdrop filling the card, its logo at the top, and a fade
+/// that keeps the card's text readable.
+struct MobileConsoleKeyArt: View {
+    /// The game's art.
+    let art: GameArtLayers
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .topTrailing) {
+                Image(decorative: art.backdrop, scale: 1)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped()
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(0.1), location: 0),
+                        .init(color: .black.opacity(0.55), location: 0.45),
+                        .init(color: .black.opacity(0.85), location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                if let logo = art.logo {
+                    Image(decorative: logo, scale: 1)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFit()
+                        .frame(maxWidth: proxy.size.width * 0.45, maxHeight: 54)
+                        .shadow(color: .black.opacity(0.5), radius: 8, y: 3)
+                        .padding(14)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
