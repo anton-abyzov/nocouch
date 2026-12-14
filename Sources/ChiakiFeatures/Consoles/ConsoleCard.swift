@@ -694,13 +694,16 @@ extension ConsoleCard {
     /// The layered continue art drawn behind the card's trailing side, once the title's layers are fetched.
     @ViewBuilder var continueArt: some View {
         if let layers = layeredArt, let lastPlayed {
-            Color.clear
-                .overlay(alignment: .trailing) {
-                    layeredContinueButton(lastPlayed, layers)
-                        .frame(width: cardWidth * continueForm.artFraction)
-                }
-                .clipShape(.rect(cornerRadius: 26))
-                .transition(.opacity)
+            // Sized from the space the background is given rather than the stored cardWidth, which only updates
+            // after a layout pass and can trail the card as it resizes, leaving a strip uncovered at the art's
+            // leading edge
+            GeometryReader { proxy in
+                layeredContinueButton(lastPlayed, layers)
+                    .frame(width: proxy.size.width * continueForm.artFraction, height: proxy.size.height)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .clipShape(.rect(cornerRadius: 26))
+            .transition(.opacity)
         }
     }
 
