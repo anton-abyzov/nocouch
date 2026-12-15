@@ -328,6 +328,13 @@ struct MobileSettingsPanel: View {
         guard window === owner, let navigator, !navigator.isEditingText(in: window) else {
             return false
         }
+        if split, !movedSinceSplit, focusedCategory == nil, headerFocus == nil, let page {
+            // The first press after the split appears starts in the sidebar on the chosen category, wherever
+            // focus landed as the panel opened over the screen behind it
+            movedSinceSplit = true
+            restoreCategoryFocus(page)
+            return true
+        }
         movedSinceSplit = true
         if sliders.isAdjusting {
             if direction == .left || direction == .right {
