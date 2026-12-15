@@ -1333,6 +1333,13 @@ static const uint32_t CNRumblePending = 1u << 16;
   *low = levels.left;
   *high = levels.right;
 }
+- (void)takeHapticPeakLeft:(float *)left right:(float *)right {
+  os_unfair_lock_lock(&_hapticRumbleLock);
+  const auto peaks = _hapticRumble.take_peaks();
+  os_unfair_lock_unlock(&_hapticRumbleLock);
+  *left = peaks.left;
+  *right = peaks.right;
+}
 - (void)takeHapticRumbleLeft:(float *)left right:(float *)right scale:(float)scale {
   chiaki_bridge::RumbleLevels levels{};
   if (_publishedHapticRoute.load() == CNHapticRouteRumble) {

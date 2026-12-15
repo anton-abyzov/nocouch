@@ -45,6 +45,8 @@ void HapticRumble::push(std::span<const std::uint8_t> pcm, float gain,
   for (std::size_t channel = 0; channel < channels; ++channel) {
     const auto rms =
         static_cast<float>(std::sqrt(measured.power[channel] / frames));
+    peaks_[channel] = std::max(peaks_[channel],
+                               rms * std::numbers::sqrt2_v<float> / full_scale);
     auto level = gain * rms * std::numbers::sqrt2_v<float> / full_scale;
     if (level < curve_gate) {
       level = 0.0F;
@@ -112,6 +114,12 @@ auto HapticRumble::curved(std::uint64_t now_ms, float scale) const noexcept
         released(envelope_[channel], now_ms, curve_release_ms) * scale);
   }
   return levels_of(output);
+}
+
+auto HapticRumble::take_peaks() noexcept -> RumbleLevels {
+  const auto peaks = levels_of(peaks_);
+  peaks_ = {};
+  return peaks;
 }
 
 void HapticRumble::reset() noexcept { *this = HapticRumble{}; }

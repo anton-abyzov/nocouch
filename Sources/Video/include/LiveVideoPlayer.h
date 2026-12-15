@@ -252,6 +252,8 @@ typedef struct {
 - (BOOL)takeRumbleLeft:(uint8_t *)left right:(uint8_t *)right;
 - (void)takeHapticRumbleLow:(float *)low high:(float *)high scale:(float)scale;
 - (void)takeHapticRumbleLeft:(float *)left right:(float *)right scale:(float)scale;
+/// The loudest raw haptic level on each channel since the last call, as RMS scaled to a sine's peak, for diagnostics.
+- (void)takeHapticPeakLeft:(float *)left right:(float *)right;
 - (void)consoleFeedbackIntensityHaptic:(uint8_t *)haptic trigger:(uint8_t *)trigger;
 - (void)setControllerHapticGain:(float)hapticGain;
 - (CNHapticRoute)configureControllerFeedbackDevice:(uint32_t)device

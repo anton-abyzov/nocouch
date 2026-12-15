@@ -111,6 +111,10 @@ class HapticRumble {
             std::uint64_t now_ms) noexcept;
   auto linear(std::uint64_t now_ms, float scale) const noexcept -> RumbleLevels;
   auto curved(std::uint64_t now_ms, float scale) const noexcept -> RumbleLevels;
+  // The loudest raw level on each channel since the last call, as RMS scaled
+  // to a sine's peak (about 0 to 1), before gain, gates and crossfeed, for
+  // diagnostics.
+  auto take_peaks() noexcept -> RumbleLevels;
   void reset() noexcept;
 
  private:
@@ -133,6 +137,8 @@ class HapticRumble {
     std::array<double, channels> power{};
     std::array<double, channels> magnitude{};
   };
+
+  Levels peaks_{};
 
   static auto measure(std::span<const std::uint8_t> pcm) noexcept -> Measure;
   static auto curved_motor(float envelope) noexcept -> float;

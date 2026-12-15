@@ -32,7 +32,8 @@ final class RumbleDriver {
             engine = RumbleEngine(
                 console: RumbleEngine.Console(player: environment.player),
                 backend: environment.backend,
-                phoneRumble: environment.phoneRumble
+                phoneRumble: environment.phoneRumble,
+                pipeline: environment.pipeline
             )
         #else
             engine = RumbleEngine(
@@ -267,6 +268,10 @@ actor RumbleEngine {
     private let backend: SDLControllerBackend
     #if os(iOS)
         private let phoneRumble: PhoneRumble
+        /// The input pipeline, whose last sent state tells where player one's triggers are, for diagnostics.
+        private let pipeline: GameInputPipeline
+        /// The haptic burst the phone is playing, measured for the log.
+        private var hapticBurst: HapticBurst?
     #endif
     private var mix = RumbleMix()
     private var seatMixes: [UInt8: RumbleMix] = [:]
@@ -286,10 +291,17 @@ actor RumbleEngine {
         ///   - console: The stream's feedback source.
         ///   - backend: The controllers the feedback plays on.
         ///   - phoneRumble: The phone's own rumble, used when no controller is connected.
-        init(console: Console, backend: SDLControllerBackend, phoneRumble: PhoneRumble) {
+        ///   - pipeline: The input pipeline, whose last sent state tells where player one's triggers are.
+        init(
+            console: Console,
+            backend: SDLControllerBackend,
+            phoneRumble: PhoneRumble,
+            pipeline: GameInputPipeline
+        ) {
             self.console = console
             self.backend = backend
             self.phoneRumble = phoneRumble
+            self.pipeline = pipeline
         }
     #else
         /// Creates the engine.
@@ -437,10 +449,7 @@ actor RumbleEngine {
             mix.setHaptics(.off)
         } else if route == .rumble {
             stopHDRumble(device: device)
-            var low: Float = 0
-            var high: Float = 0
-            console.player.takeHapticRumbleLow(&low, high: &high, scale: Float(scale))
-            mix.setHaptics(RumbleLevel(hapticLow: low, hapticHigh: high))
+            takeHaptics(for: device, scale: scale, at: now)
         }
         guard let level = mix.next(at: now, strength: RumbleDriver.strength(
             for: preferences,
@@ -494,6 +503,43 @@ actor RumbleEngine {
             return true
         }
 
+        /// Measures each haptic burst that plays on the phone: the loudest raw signal on each channel, the rumble
+        /// it became and how far each trigger was pressed, logged when the burst ends, to show what the console
+        /// sends for each trigger.
+        ///
+        /// - Parameters:
+        ///   - device: Player one's controller.
+        ///   - rumble: The left and right rumble the haptics became, from 0 to 1.
+        ///   - now: The current time.
+        private func measureHapticBurst(
+            _ device: ControllerDevice,
+            rumble: (Float, Float),
+            at now: TimeInterval
+        ) {
+            guard device.holdsPhone || (!device.rumble && device.id != ControllerDevice.keyboardID) else {
+                hapticBurst = nil
+                return
+            }
+            var left: Float = 0
+            var right: Float = 0
+            console.player.takeHapticPeakLeft(&left, right: &right)
+            if left > HapticBurst.quiet || right > HapticBurst.quiet {
+                let state = pipeline.lastSent(pad: 0)
+                var burst = hapticBurst ?? HapticBurst()
+                burst.take(
+                    signal: (left, right),
+                    rumble: rumble,
+                    triggers: (state.leftTrigger, state.rightTrigger)
+                )
+                burst.lastSignal = now
+                hapticBurst = burst
+            } else if let burst = hapticBurst, now - burst.lastSignal > HapticBurst.gap {
+                hapticBurst = nil
+                @Dependency(\.logger) var logger
+                logger.enqueue(.diagnostic(.controller, .debug, burst.description))
+            }
+        }
+
         /// Logs that a controller's rumble plays on the phone's own haptics, and why.
         ///
         /// - Parameter device: The controller whose rumble moved to the phone.
@@ -545,6 +591,22 @@ actor RumbleEngine {
                 )
             }
         }
+    }
+
+    /// Mixes the console's haptics, as rumble levels, into player one's rumble.
+    ///
+    /// - Parameters:
+    ///   - device: Player one's controller.
+    ///   - scale: The console's haptic intensity for the controller.
+    ///   - now: The current time.
+    private func takeHaptics(for device: ControllerDevice, scale: Double, at now: TimeInterval) {
+        var low: Float = 0
+        var high: Float = 0
+        console.player.takeHapticRumbleLow(&low, high: &high, scale: Float(scale))
+        mix.setHaptics(RumbleLevel(hapticLow: low, hapticHigh: high))
+        #if os(iOS)
+            measureHapticBurst(device, rumble: (low, high), at: now)
+        #endif
     }
 
     private func forward(_ packet: Data, to id: UInt32, preferences: ControllerPreferences) {
@@ -610,3 +672,39 @@ enum WaveformHandoff: Equatable {
             : .consoleRumble
     }
 }
+
+#if os(iOS)
+    /// One burst of console haptics as the phone received it, for the log.
+    struct HapticBurst: CustomStringConvertible {
+        /// The raw amplitude below which a channel counts as silent.
+        static let quiet: Float = 0.0005
+        /// How long both channels stay silent before the burst counts as over.
+        static let gap: TimeInterval = 0.15
+
+        /// The loudest raw level on each channel, as RMS scaled to a sine's peak, from 0 to about 1.
+        var signal: (left: Float, right: Float) = (0, 0)
+        /// The strongest rumble each side became, from 0 to 1.
+        var rumble: (left: Float, right: Float) = (0, 0)
+        /// The furthest each trigger was pressed during the burst, from 0 to 255.
+        var triggers: (left: UInt8, right: UInt8) = (0, 0)
+        /// When a channel last carried signal.
+        var lastSignal: TimeInterval = 0
+
+        mutating func take(
+            signal next: (Float, Float),
+            rumble level: (Float, Float),
+            triggers pressed: (UInt8, UInt8)
+        ) {
+            signal = (max(signal.left, next.0), max(signal.right, next.1))
+            rumble = (max(rumble.left, level.0), max(rumble.right, level.1))
+            triggers = (max(triggers.left, pressed.0), max(triggers.right, pressed.1))
+        }
+
+        var description: String {
+            let percent = { (value: Float) in String(format: "%.2f%%", value * 100) }
+            return "Haptic burst: signal left \(percent(signal.left)), right \(percent(signal.right)); "
+                + "rumble left \(percent(rumble.left)), right \(percent(rumble.right)); "
+                + "L2 \(triggers.left), R2 \(triggers.right)"
+        }
+    }
+#endif
