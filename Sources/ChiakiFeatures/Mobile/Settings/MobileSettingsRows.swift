@@ -24,6 +24,8 @@ struct MobileSettingsForm<Leading: View, Trailing: View>: View {
             .frame(maxWidth: .infinity)
             .padding(.top, MobilePageTitle.topPadding(layout))
             .padding(.bottom, 24)
+            // Only the page itself draws outlines past its sides; scroll views inside it keep their own bounds
+            .scrollClipDisabled(false)
         }
         .scrollIndicators(.hidden)
         .tint(Palette.accent)

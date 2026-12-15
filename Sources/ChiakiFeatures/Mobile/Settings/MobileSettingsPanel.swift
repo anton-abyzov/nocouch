@@ -14,6 +14,9 @@ import SwiftUI
 /// activates the focused row, and Back steps out of a slider adjustment, then the button mapping, then the page,
 /// and finally closes Settings.
 struct MobileSettingsPanel: View {
+    /// How far past the panel's sides a focused row's outline may draw.
+    static let outlineRoom: CGFloat = 6
+
     /// The settings.
     @Bindable var settings: StoreOf<SettingsFeature>
 
@@ -63,7 +66,8 @@ struct MobileSettingsPanel: View {
                             .transition(pageTransition)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .clipped()
+                    // Rows span the full width, so their focus outlines reach past the sides
+                    .outlinesDrawnPastTheSides(room: Self.outlineRoom)
                 }
             }
         }
@@ -221,6 +225,7 @@ struct MobileSettingsPanel: View {
                     .padding(.bottom, 24)
                 }
                 .scrollIndicators(.hidden)
+                .outlinesDrawnPastTheSides(room: Self.outlineRoom)
             }
             .frame(width: Self.sidebarWidth)
             VStack(spacing: 0) {
@@ -233,7 +238,7 @@ struct MobileSettingsPanel: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .clipped()
+                .outlinesDrawnPastTheSides(room: Self.outlineRoom)
             }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 detailFrame = frame

@@ -425,6 +425,7 @@ struct MobileRequestsSettingsPage: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(maxHeight: 360)
+                .scrollClipDisabled(false)
                 reveals(body.text, part: part)
             }
         }
@@ -450,6 +451,7 @@ struct MobileRequestsSettingsPage: View {
                     }
                 }
             }
+            .scrollClipDisabled(false)
             .scrollIndicators(.hidden)
         }
     }

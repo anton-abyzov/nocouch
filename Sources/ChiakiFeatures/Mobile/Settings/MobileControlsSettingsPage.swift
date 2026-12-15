@@ -426,6 +426,8 @@ private struct MobileControlsForm: View {
                             board(.others)
                         }
                         .scrollIndicators(.hidden)
+                        // Kept inside its bounds, so it never draws over the mapping header above it
+                        .scrollClipDisabled(false)
                     }
                 }
             }
