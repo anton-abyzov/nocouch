@@ -226,23 +226,33 @@ struct MobilePickerRow<Value: Hashable>: View {
         label = verbatimLabel
     }
 
+    @Environment(\.isEnabled) private var isEnabled
+
     var body: some View {
         HStack(spacing: 12) {
             MobileRowTitle(title: title, detail: detail)
             Spacer(minLength: 8)
-            Picker(selection: $selection) {
-                ForEach(choices, id: \.self) { choice in
-                    Text(verbatim: label(choice)).tag(choice)
-                }
-            } label: {
-                Text(title)
+            // The row opens the app's own choice list rather than a system menu, which a controller cannot reach
+            HStack(spacing: 4) {
+                Text(verbatim: label(selection))
+                    .lineLimit(1)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .accessibilityHidden(true)
             }
-            .pickerStyle(.menu)
-            .labelsHidden()
-            .tint(.secondary)
+            .foregroundStyle(.secondary)
+            .opacity(isEnabled
+                ? 1
+                : 0.5)
         }
         .mobileRowPadding()
         .contentShape(.rect)
+        .onTapGesture(perform: presentChoices)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction {
+            presentChoices()
+        }
         .nativeMenuAnchor(menuAnchor)
         .mobileRowFocus(activate: presentChoices)
         .accessibilityValue(label(selection))

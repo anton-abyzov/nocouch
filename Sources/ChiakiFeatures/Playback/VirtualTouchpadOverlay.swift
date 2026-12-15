@@ -68,6 +68,13 @@ extension Notification.Name {
         ProcessInfo.processInfo.systemUptime
     }
 
+    /// Lets a tap click and a long press hold the click, or makes every contact only touch.
+    ///
+    /// - Parameter clicks: Whether taps click.
+    public func allowClicks(_ clicks: Bool) {
+        pad.clicks = clicks
+    }
+
     /// Shows a hidden touchpad pinned, pins a peeking one, or hides a pinned one.
     public func toggle() {
         guard isEnabled else {
@@ -105,12 +112,13 @@ extension Notification.Name {
     /// - Parameters:
     ///   - x: The horizontal position from 0 to 1 across the whole touchpad.
     ///   - y: The vertical position from 0 to 1.
-    public func pointer(x: Double, y: Double) {
+    ///   - dragging: Whether a touch this starts is a drag from the outset, which never taps or holds the click.
+    public func pointer(x: Double, y: Double, dragging: Bool = false) {
         let time = now
         apply { pad in
             switch pad.gesture {
             case .none, .idle, .clicking:
-                pad.pointerDown(x: x, y: y, at: time)
+                pad.pointerDown(x: x, y: y, at: time, dragging: dragging)
             case .ignoring, .pending, .dragging, .holding, .holdDragging:
                 pad.pointerMoved(x: x, y: y, at: time)
             }

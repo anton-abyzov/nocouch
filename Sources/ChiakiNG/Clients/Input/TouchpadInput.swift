@@ -125,6 +125,13 @@ final class TouchpadInput {
         virtual.enable(onScreen)
     }
 
+    /// Lets taps on the on-screen touchpad click it, or makes them only touch.
+    ///
+    /// - Parameter clicks: Whether taps click.
+    func allowClicks(_ clicks: Bool) {
+        virtual.allowClicks(clicks)
+    }
+
     /// Shows or hides the on-screen touchpad.
     func toggle() {
         virtual.toggle()

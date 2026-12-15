@@ -38,7 +38,9 @@ import MenuFocus
                 } else if visible {
                     VirtualGamepadView(touchpad: touchpad)
                 } else if let touchpad, touchpad.pad.isShown {
-                    VirtualTouchpadEdges(model: touchpad)
+                    VirtualTouchpadScreen(model: touchpad) {
+                        gamepad?.send(.touched)
+                    }
                 }
             }
             .modifier(VirtualGamepadScale())
@@ -196,24 +198,163 @@ import MenuFocus
         }
     }
 
-    private struct VirtualTouchpadEdges: View {
+    /// The whole screen as the console's touchpad, for a controller without one: a touch anywhere lands at the
+    /// same place across the touchpad, and only a dot under the finger shows.
+    ///
+    /// A touch that starts in a strip along the left or right edge, where thumbs rest beside a controller that
+    /// holds the phone, counts only once it moves, so a brush never taps the touchpad while a swipe still does.
+    private struct VirtualTouchpadScreen: View {
+        /// The width of each edge strip as a fraction of the screen's width.
+        static let edgeFraction: CGFloat = 0.12
+        /// How far a touch from an edge strip moves before it counts.
+        static let edgeTravel: CGFloat = 14
+
+        /// Where a touch is in its life on the screen, with where it started, which tells it from the next touch
+        /// when the system cut it off without an end.
+        private enum Finger {
+            /// A touch away from the edges, which taps and swipes.
+            case counting(from: CGPoint)
+            /// A touch from an edge strip that moved far enough to swipe; it never taps.
+            case swipingFromEdge(from: CGPoint)
+            /// A touch from an edge strip that has not moved far enough to count.
+            case heldBack(from: CGPoint)
+
+            var start: CGPoint {
+                switch self {
+                case .counting(let start), .swipingFromEdge(let start), .heldBack(let start):
+                    start
+                }
+            }
+        }
+
         let model: VirtualTouchpadModel
+        /// Wakes the layer from resting, so the dot under the finger shows clearly.
+        let touched: () -> Void
+        @State private var finger: Finger?
+        /// Whether a drag is under way; it resets even when the system cuts the touch off without an end.
+        @GestureState private var tracking = false
+        @Environment(\.scenePhase) private var scenePhase
 
         var body: some View {
             GeometryReader { geometry in
                 let size = geometry.size
-                let height = size.height * VirtualTouchpadModel.heightFraction
-                let width = height * CGFloat(model.pad.surface.aspectRatio) / 2
-                let inset = size.width * VirtualTouchpadModel.edgeInset
+                let output = model.pad.output
                 ZStack {
-                    VirtualTouchpadView(model: model, side: .left)
-                        .frame(width: width, height: height)
-                        .position(x: inset + width / 2, y: size.height / 2)
-                    VirtualTouchpadView(model: model, side: .right)
-                        .frame(width: width, height: height)
-                        .position(x: size.width - inset - width / 2, y: size.height / 2)
+                    Color.clear
+                    if let touch = output.touch {
+                        contact(touch, clicked: output.clicked, in: size)
+                    }
+                }
+                .contentShape(.rect)
+                .gesture(
+                    DragGesture(minimumDistance: 0, coordinateSpace: .local)
+                        .updating($tracking) { _, tracking, _ in
+                            tracking = true
+                        }
+                        .onChanged { value in
+                            changed(to: value.location, from: value.startLocation, in: size)
+                        }
+                        .onEnded { _ in
+                            ended()
+                        }
+                )
+            }
+            .onChange(of: tracking) { _, tracking in
+                guard !tracking, let start = finger?.start else {
+                    return
+                }
+                // A touch that ended normally is already lifted by then; one the system cut off is dropped
+                Task { @MainActor in
+                    await Task.yield()
+                    if finger?.start == start {
+                        drop()
+                    }
                 }
             }
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active {
+                    drop()
+                }
+            }
+            .onDisappear(perform: drop)
+            .accessibilityElement()
+            .accessibilityLabel(.playbackGlyphsTouchpad)
+            .accessibilityAddTraits(.allowsDirectInteraction)
+        }
+
+        private func changed(to location: CGPoint, from start: CGPoint, in size: CGSize) {
+            // A touch the system cut off never ended, so its contact is still down on the console
+            if let finger, finger.start != start {
+                drop()
+            }
+            switch finger {
+            case nil:
+                touched()
+                let edge = size.width * Self.edgeFraction
+                if start.x < edge || start.x > size.width - edge {
+                    finger = .heldBack(from: start)
+                    changed(to: location, from: start, in: size)
+                    return
+                }
+                finger = .counting(from: start)
+                send(location, in: size)
+            case .heldBack(let origin):
+                guard hypot(location.x - origin.x, location.y - origin.y) > Self.edgeTravel else {
+                    return
+                }
+                finger = .swipingFromEdge(from: origin)
+                send(origin, in: size, dragging: true)
+                send(location, in: size)
+            case .counting, .swipingFromEdge:
+                send(location, in: size)
+            }
+        }
+
+        /// Lifts the finger; a touch from an edge strip that never moved far enough is dropped rather than tapped.
+        private func ended() {
+            switch finger {
+            case .counting, .swipingFromEdge:
+                model.release()
+            case .heldBack, nil:
+                break
+            }
+            finger = nil
+        }
+
+        /// Ends a touch without lifting it, so nothing taps.
+        private func drop() {
+            switch finger {
+            case .counting, .swipingFromEdge:
+                model.cancel()
+            case .heldBack, nil:
+                break
+            }
+            finger = nil
+        }
+
+        private func send(_ location: CGPoint, in size: CGSize, dragging: Bool = false) {
+            model.pointer(
+                x: min(1, max(0, location.x / max(1, size.width))),
+                y: min(1, max(0, location.y / max(1, size.height))),
+                dragging: dragging
+            )
+        }
+
+        private func contact(_ touch: ControllerTouch, clicked: Bool, in size: CGSize) -> some View {
+            let surface = model.pad.surface
+            let diameter: CGFloat = clicked
+                ? 34
+                : 24
+            return Circle()
+                .fill(clicked
+                    ? Color.accentColor.opacity(0.7)
+                    : Color.white.opacity(0.35))
+                    .frame(width: diameter, height: diameter)
+                    .position(
+                        x: CGFloat(touch.x) / CGFloat(surface.width) * size.width,
+                        y: CGFloat(touch.y) / CGFloat(surface.height) * size.height
+                    )
+                    .allowsHitTesting(false)
         }
     }
 

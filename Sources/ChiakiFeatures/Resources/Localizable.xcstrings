@@ -13001,6 +13001,40 @@
         }
       }
     },
+    "mobile.controls.touchpadTapClicks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to Click"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点以按下"
+          }
+        }
+      }
+    },
+    "mobile.controls.touchpadTapClicksDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When off, the screen only touches; press the touchpad with a controller button mapped to it instead."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭后，屏幕只作触摸；请改用映射到触摸板的手柄按键来按下。"
+          }
+        }
+      }
+    },
     "mobile.controls.triggerStrength" : {
       "extractionState" : "manual",
       "localizations" : {

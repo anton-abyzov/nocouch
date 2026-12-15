@@ -252,3 +252,32 @@ private func shownPad(_ surface: TouchpadSurface = .ps5) -> VirtualTouchpad {
         "hidden"
     ])
 }
+
+@Test func withoutClicksATapOnlyTouchesAndALongPressNeverHoldsTheClick() {
+    var pad = shownPad()
+    pad.clicks = false
+    pad.pointerDown(x: 0.5, y: 0.5, at: 0)
+    #expect(pad.output.touch != nil)
+    pad.pointerUp(at: 0.1)
+    #expect(pad.gesture == .idle)
+    #expect(pad.output == .none)
+    pad.pointerDown(x: 0.5, y: 0.5, at: 1)
+    pad.tick(at: 5)
+    pad.pointerMoved(x: 0.5, y: 0.5, at: 5)
+    #expect(!pad.output.clicked)
+    pad.pointerMoved(x: 0.9, y: 0.5, at: 5.1)
+    #expect(pad.output.touch != nil)
+    #expect(!pad.output.clicked)
+}
+
+@Test func aContactThatStartsAsADragNeverTapsOrHoldsTheClick() {
+    var pad = shownPad()
+    pad.pointerDown(x: 0.05, y: 0.5, at: 0, dragging: true)
+    #expect(pad.output.touch != nil)
+    pad.tick(at: 5)
+    pad.pointerMoved(x: 0.06, y: 0.5, at: 5)
+    #expect(!pad.output.clicked)
+    pad.pointerUp(at: 5.1)
+    #expect(pad.gesture == .idle)
+    #expect(!pad.output.clicked)
+}

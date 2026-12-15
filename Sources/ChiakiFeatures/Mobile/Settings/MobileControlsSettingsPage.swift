@@ -191,6 +191,12 @@ private struct MobileControlsForm: View {
                 }
                 MobileToggleRow(.mobileControlsOnScreenTouchpad, isOn: edited(\.onScreenTouchpad))
                 MobileToggleRow(
+                    .mobileControlsTouchpadTapClicks,
+                    detail: .mobileControlsTouchpadTapClicksDetail,
+                    isOn: edited(\.touchpadTapClicks)
+                )
+                .disabled(!store.draft.onScreenTouchpad)
+                MobileToggleRow(
                     .mobileControlsMotionControls,
                     detail: .mobileControlsMotionControlsDetail,
                     isOn: edited(\.deviceMotion)
@@ -502,43 +508,9 @@ private struct MobileControlsForm: View {
     }
 
     private var presetMenu: some View {
-        Menu {
-            Picker(selection: presetSelection) {
-                ForEach(store.draft.presets) { preset in
-                    Text(preset.title).tag(preset.id)
-                }
-            } label: {
-                Text(.mobileControlsPreset)
-            }
-            Divider()
-            Button {
-                store.send(.duplicatePreset(store.editingPreset.id, for: store.editing))
-            } label: {
-                Label(.mobileControlsDuplicatePreset, systemImage: "plus.square.on.square")
-            }
-            .disabled(store.draft.presets.count >= ControlsConfiguration.presetLimit)
-            if let touchKeyboard {
-                Button {
-                    touchKeyboard(TouchKeyboardRequest(
-                        title: .mobileControlsPresetName,
-                        prompt: .mobileControlsPresetNamePrompt,
-                        text: presetName
-                    ))
-                } label: {
-                    Label(.mobileControlsRenamePreset, systemImage: "pencil")
-                }
-            }
-            Button {
-                store.send(.resetPresetBindings(store.editingPreset.id))
-            } label: {
-                Label(.mobileControlsResetBindings, systemImage: "arrow.counterclockwise")
-            }
-            FocusButton(role: .destructive) {
-                store.send(.deletePreset(store.editingPreset.id))
-            } label: {
-                Label(.mobileControlsDeletePreset, systemImage: "trash")
-            }
-            .disabled(store.draft.presets.count == 1)
+        // The presets open as the app's own choice list, which a controller can walk, rather than a system menu
+        Button {
+            presentPresetMenu(byTouch: true)
         } label: {
             Label(store.editingPreset.title, systemImage: "chevron.up.chevron.down")
                 .labelStyle(MobileControlsTrailingIconLabel())
@@ -548,7 +520,7 @@ private struct MobileControlsForm: View {
         .buttonStyle(.glass)
         .nativeMenuAnchor(presetMenuAnchor)
         .interactiveGrowth()
-        .modifier(MenuButtonFocus(activate: presentPresetMenu))
+        .modifier(MenuButtonFocus(activate: { presentPresetMenu(byTouch: false) }))
         .controllerKeyboard(
             title: .mobileControlsPresetName,
             text: presetName,
@@ -557,7 +529,11 @@ private struct MobileControlsForm: View {
         )
     }
 
-    private func presentPresetMenu() {
+    /// Opens the presets and their actions as a choice list.
+    ///
+    /// - Parameter byTouch: Whether a tap opened it, so Rename types with the touch keyboard rather than the
+    ///   controller's.
+    private func presentPresetMenu(byTouch: Bool) {
         let presets = store.draft.presets
         var entries: [(title: String, run: () -> Void)] = presets.map { preset in
             (String(localized: preset.title), { presetSelection.wrappedValue = preset.id })
@@ -567,7 +543,17 @@ private struct MobileControlsForm: View {
                 store.send(.duplicatePreset(store.editingPreset.id, for: store.editing))
             }))
         }
-        entries.append((String(localized: .mobileControlsRenamePreset), { presetRenameRequest += 1 }))
+        entries.append((String(localized: .mobileControlsRenamePreset), {
+            if byTouch, let touchKeyboard {
+                touchKeyboard(TouchKeyboardRequest(
+                    title: .mobileControlsPresetName,
+                    prompt: .mobileControlsPresetNamePrompt,
+                    text: presetName
+                ))
+            } else {
+                presetRenameRequest += 1
+            }
+        }))
         entries.append((
             String(localized: .mobileControlsResetBindings),
             { store.send(.resetPresetBindings(store.editingPreset.id)) }

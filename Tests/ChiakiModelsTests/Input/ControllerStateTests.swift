@@ -136,22 +136,32 @@ private func state(_ motion: ControllerMotion?, buttons: UInt32 = 0) -> Controll
 
 @Test func deviceAxesFollowTheScreenOrientation() {
     let topOfDevice = SIMD3<Float>(0, 1, 0)
-    #expect(DeviceOrientation.portrait.controllerAxes(topOfDevice) == SIMD3(0, 1, 0))
-    #expect(DeviceOrientation.portraitUpsideDown.controllerAxes(topOfDevice) == SIMD3(0, -1, 0))
-    #expect(DeviceOrientation.landscapeLeft.controllerAxes(topOfDevice) == SIMD3(1, 0, 0))
-    #expect(DeviceOrientation.landscapeRight.controllerAxes(topOfDevice) == SIMD3(-1, 0, 0))
+    #expect(DeviceOrientation.portrait.screenAxes(topOfDevice) == SIMD3(0, 1, 0))
+    #expect(DeviceOrientation.portraitUpsideDown.screenAxes(topOfDevice) == SIMD3(0, -1, 0))
+    #expect(DeviceOrientation.landscapeLeft.screenAxes(topOfDevice) == SIMD3(1, 0, 0))
+    #expect(DeviceOrientation.landscapeRight.screenAxes(topOfDevice) == SIMD3(-1, 0, 0))
     let rightOfDevice = SIMD3<Float>(1, 0, 0)
-    #expect(DeviceOrientation.landscapeLeft.controllerAxes(rightOfDevice) == SIMD3(0, -1, 0))
-    #expect(DeviceOrientation.landscapeRight.controllerAxes(rightOfDevice) == SIMD3(0, 1, 0))
+    #expect(DeviceOrientation.landscapeLeft.screenAxes(rightOfDevice) == SIMD3(0, -1, 0))
+    #expect(DeviceOrientation.landscapeRight.screenAxes(rightOfDevice) == SIMD3(0, 1, 0))
 }
 
-@Test func anUprightDeviceReadsLikeAControllerResting() {
-    let landscape = DeviceOrientation.landscapeLeft.controllerAcceleration(
-        gravity: SIMD3(1, 0, 0), user: SIMD3()
+@Test func theScreenFacesUpLikeAControllersTopAndItsTopPointsAway() {
+    let outOfScreen = SIMD3<Float>(0, 0, 1)
+    #expect(DeviceOrientation.landscapeLeft.controllerAxes(outOfScreen) == SIMD3(0, 1, 0))
+    let topOfScreen = DeviceOrientation.portrait.controllerAxes(SIMD3(0, 1, 0))
+    #expect(topOfScreen == SIMD3(0, 0, -1))
+}
+
+@Test func aDeviceLyingFlatReadsLikeAControllerResting() {
+    for orientation in [DeviceOrientation.portrait, .portraitUpsideDown, .landscapeLeft, .landscapeRight] {
+        let flat = orientation.controllerAcceleration(gravity: SIMD3(0, 0, -1), user: SIMD3())
+        #expect(flat == SIMD3(0, 1, 0))
+    }
+    let upright = DeviceOrientation.landscapeLeft.controllerAcceleration(
+        gravity: SIMD3(1, 0, 0),
+        user: SIMD3()
     )
-    #expect(landscape == SIMD3(0, 1, 0))
-    let portrait = DeviceOrientation.portrait.controllerAcceleration(gravity: SIMD3(0, -1, 0), user: SIMD3())
-    #expect(portrait == SIMD3(0, 1, 0))
+    #expect(upright == SIMD3(0, 0, -1))
 }
 
 @Test func savedPreferencesWithoutStickGyroUseAutomatic() throws {

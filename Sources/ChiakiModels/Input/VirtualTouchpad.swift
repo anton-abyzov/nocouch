@@ -66,6 +66,10 @@ public struct VirtualTouchpad: Equatable, Sendable {
     /// The current phase.
     public private(set) var phase = Phase.hidden
 
+    /// Whether a tap clicks and a long press holds the click. When off, every contact only touches, for players
+    /// who press the touchpad with a controller button instead.
+    public var clicks = true
+
     private var nextID: UInt8 = 0
 
     /// Creates a hidden touchpad.
@@ -157,7 +161,9 @@ public struct VirtualTouchpad: Equatable, Sendable {
     ///   - x: The horizontal position, 0 to 1.
     ///   - y: The vertical position, 0 to 1.
     ///   - time: The current time.
-    public mutating func pointerDown(x: Double, y: Double, at time: TimeInterval) {
+    ///   - dragging: Whether the contact starts as a drag, which never taps or holds the click, for a touch that
+    ///     already moved before it reached the touchpad.
+    public mutating func pointerDown(x: Double, y: Double, at time: TimeInterval, dragging: Bool = false) {
         guard let gesture else {
             phase = .shown(.ignoring, .peeking(until: time + timing.peek))
             return
@@ -172,7 +178,9 @@ public struct VirtualTouchpad: Equatable, Sendable {
         var touch = surface.point(normalizedX: x, normalizedY: y)
         touch.id = nextID
         nextID = (nextID + 1) & 0x7f
-        become(.pending(touch, origin: touch, since: time))
+        become(dragging
+            ? .dragging(touch)
+            : .pending(touch, origin: touch, since: time))
     }
 
     /// Records pointer movement.
@@ -191,7 +199,7 @@ public struct VirtualTouchpad: Equatable, Sendable {
         case .idle, .ignoring, .clicking:
             return
         case .pending(let touch, let origin, let since):
-            if time - since >= timing.longPress {
+            if clicks, time - since >= timing.longPress {
                 become(.holding(touch, origin: origin))
                 pointerMoved(x: x, y: y, at: time)
             } else if exceedsSlop(origin, position) {
@@ -222,7 +230,9 @@ public struct VirtualTouchpad: Equatable, Sendable {
         extendPeek(at: time)
         switch gesture {
         case .pending(let touch, _, _):
-            become(.clicking(touch, until: time + timing.clickPulse))
+            become(clicks
+                ? .clicking(touch, until: time + timing.clickPulse)
+                : .idle)
         case .ignoring, .dragging, .holding, .holdDragging:
             become(.idle)
         case .idle, .clicking:
@@ -236,7 +246,7 @@ public struct VirtualTouchpad: Equatable, Sendable {
     public mutating func tick(at time: TimeInterval) {
         switch gesture {
         case .pending(let touch, let origin, let since):
-            if time - since >= timing.longPress {
+            if clicks, time - since >= timing.longPress {
                 become(.holding(touch, origin: origin))
             }
         case .clicking(_, let until):

@@ -137,7 +137,7 @@ struct StreamMenuOverlay: View {
             toggle()
         }
         .onMenuCommand([.settings]) { event in
-            guard let window = event.window,
+            guard !hasOtherPresentation, let window = event.window,
                   window === PlaybackWindowControl.keyWindow else {
                 return
             }
@@ -165,7 +165,7 @@ struct StreamMenuOverlay: View {
             open(focusing: .settings)
         }
         .onMenuCommand([.previous]) { event in
-            guard panelPresented,
+            guard panelPresented, !hasOtherPresentation,
                   let window = event.window,
                   window === PlaybackWindowControl.keyWindow else {
                 return
@@ -182,7 +182,7 @@ struct StreamMenuOverlay: View {
             focusTarget = .control(.trophiesFilter)
         }
         .onMenuCommand([.next]) { event in
-            guard panelPresented,
+            guard panelPresented, !hasOtherPresentation,
                   let window = event.window,
                   window === PlaybackWindowControl.keyWindow else {
                 return

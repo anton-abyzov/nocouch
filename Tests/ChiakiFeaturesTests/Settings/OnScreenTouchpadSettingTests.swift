@@ -42,3 +42,29 @@ import Testing
     touchpad.toggle()
     #expect(touchpad.pad.isShown)
 }
+
+@Test func tapsClickByDefaultIncludingSavedSettingsWithoutTheChoice() throws {
+    #expect(ControlsConfiguration().touchpadTapClicks)
+    var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(ControlsConfiguration()))
+        as? [String: Any] ?? [:]
+    saved.removeValue(forKey: "touchpadTapClicks")
+    let legacy = try JSONDecoder().decode(
+        ControlsConfiguration.self,
+        from: JSONSerialization.data(withJSONObject: saved)
+    )
+    #expect(legacy.touchpadTapClicks)
+    var chosen = ControlsConfiguration()
+    chosen.touchpadTapClicks = false
+    let decoded = try JSONDecoder().decode(ControlsConfiguration.self, from: JSONEncoder().encode(chosen))
+    #expect(!decoded.touchpadTapClicks)
+}
+
+@MainActor @Test func aTouchpadWithoutClicksOnlyTouchesOnATap() {
+    let touchpad = VirtualTouchpadModel(surface: .ps5, logger: .disabled)
+    touchpad.pin()
+    touchpad.allowClicks(false)
+    touchpad.pointer(x: 0.5, y: 0.5)
+    touchpad.release()
+    #expect(!touchpad.pad.output.clicked)
+    #expect(touchpad.pad.gesture == .idle)
+}

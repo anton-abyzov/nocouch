@@ -59,6 +59,10 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
     /// Whether the on-screen touchpad can be shown during a stream.
     public var onScreenTouchpad = Self.onScreenTouchpadDefault
 
+    /// Whether a tap on the on-screen touchpad clicks it. When off, the screen only touches, and a controller
+    /// button mapped to the touchpad presses it.
+    public var touchpadTapClicks = true
+
     /// The shortcut that opens the touchpad.
     public var touchpadShortcut = TouchpadShortcut.standard
 
@@ -84,7 +88,8 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
     private enum CodingKeys: String, CodingKey {
         case version, keyboardMode, keyboardEnabled, mouseEnabled, selectedControllerKey, seatControllerKeys,
              selectedPresetID
-        case presets, controllers, remembered, playerPresets, onScreenTouchpad, touchpadShortcut,
+        case presets, controllers, remembered, playerPresets, onScreenTouchpad, touchpadTapClicks,
+             touchpadShortcut,
              streamMenuShortcut, backgroundInput,
              deviceMotion, virtualGamepad, lightbar
     }
@@ -109,6 +114,7 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
             ?? Array(repeating: nil, count: Self.playerCount)
         onScreenTouchpad = try values.decodeIfPresent(Bool.self, forKey: .onScreenTouchpad)
             ?? Self.onScreenTouchpadDefault
+        touchpadTapClicks = try values.decodeIfPresent(Bool.self, forKey: .touchpadTapClicks) ?? true
         touchpadShortcut = try values.decodeIfPresent(TouchpadShortcut.self, forKey: .touchpadShortcut)
             ?? .standard
         streamMenuShortcut = try values.decodeIfPresent(StreamMenuShortcut.self, forKey: .streamMenuShortcut)
@@ -145,6 +151,7 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
         try values.encode(remembered, forKey: .remembered)
         try values.encode(playerPresets, forKey: .playerPresets)
         try values.encode(onScreenTouchpad, forKey: .onScreenTouchpad)
+        try values.encode(touchpadTapClicks, forKey: .touchpadTapClicks)
         try values.encode(touchpadShortcut, forKey: .touchpadShortcut)
         try values.encode(streamMenuShortcut, forKey: .streamMenuShortcut)
         try values.encode(backgroundInput, forKey: .backgroundInput)

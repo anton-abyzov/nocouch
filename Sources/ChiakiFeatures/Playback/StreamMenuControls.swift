@@ -130,6 +130,38 @@ struct StreamMenuDropdown<Option: Hashable>: View {
                 // A touch screen lays the dropdown out as a settings row: the title leading, the value trailing
                 Spacer(minLength: 12)
             }
+            menu
+                .buttonStyle(.plain)
+                .accessibilityLabel(title)
+                .accessibilityValue(optionTitle(selection))
+                .focusable(false)
+        }
+        .frame(maxWidth: layout.touch
+            ? .infinity
+            : nil, alignment: .leading)
+            .nativeMenuAnchor(menuAnchor)
+        if let focus {
+            row
+                .modifier(StreamMenuControlFocus(
+                    focus: focus,
+                    target: target,
+                    focused: focused,
+                    confirm: presentChoices
+                ))
+        } else {
+            row
+        }
+    }
+
+    /// The dropdown: on iOS a button opening the choices as a list a controller can walk, elsewhere a native menu.
+    @ViewBuilder private var menu: some View {
+        #if os(iOS)
+            SwiftUI.Button {
+                _ = presentChoices()
+            } label: {
+                choiceLabel
+            }
+        #else
             Menu {
                 ForEach(options, id: \.self) { option in
                     SwiftUI.Button {
@@ -144,37 +176,22 @@ struct StreamMenuDropdown<Option: Hashable>: View {
                     }
                 }
             } label: {
-                HStack(spacing: 6) {
-                    Text(optionTitle(selection))
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .frame(minHeight: layout.controlSize)
-                .contentShape(Rectangle())
+                choiceLabel
             }
             .menuStyle(.button)
-            .buttonStyle(.plain)
-            .accessibilityLabel(title)
-            .accessibilityValue(optionTitle(selection))
-            .focusable(false)
+        #endif
+    }
+
+    private var choiceLabel: some View {
+        HStack(spacing: 6) {
+            Text(optionTitle(selection))
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.caption)
         }
-        .frame(maxWidth: layout.touch
-            ? .infinity
-            : nil, alignment: .leading)
-        .nativeMenuAnchor(menuAnchor)
-        if let focus {
-            row
-                .modifier(StreamMenuControlFocus(
-                    focus: focus,
-                    target: target,
-                    focused: focused,
-                    confirm: presentChoices
-                ))
-        } else {
-            row
-        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .frame(minHeight: layout.controlSize)
+        .contentShape(Rectangle())
     }
 
     private func presentChoices() -> Bool {

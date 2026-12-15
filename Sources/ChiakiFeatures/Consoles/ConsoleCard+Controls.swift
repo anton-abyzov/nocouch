@@ -205,9 +205,13 @@ extension ConsoleCard {
         perform: @escaping () -> Void
     ) -> some View {
         FocusButton(role: role, action: perform) {
+            // A clear-tinted glass button draws its label in the tint on iOS, so the icon sets its own colour
             Image(systemName: icon)
                 .font(.system(size: 15, weight: .semibold))
-                .frame(width: 20, height: 20)
+                .foregroundStyle(role == .destructive
+                    ? Color.red
+                    : Color.primary)
+                    .frame(width: 20, height: 20)
         }
         .frame(width: iconButtonSide, height: iconButtonSide)
         .glassControlStyle()

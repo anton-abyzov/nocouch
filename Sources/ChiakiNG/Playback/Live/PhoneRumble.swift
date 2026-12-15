@@ -20,8 +20,8 @@
 
         /// A haptic intensity and sharpness derived from the console's heavy and light motor levels.
         struct Level: Equatable {
-            /// How much the light motor counts towards intensity compared with the heavy motor.
-            static let lightMotorWeight = 0.6
+            /// The exponent lifting weak levels so the phone's motor can be felt, leaving full strength unchanged.
+            static let curve = 0.5
 
             /// The haptic intensity from 0 to 1.
             let intensity: Float
@@ -37,7 +37,13 @@
                 let heavy = Double(left) / 255
                 let light = Double(right) / 255
                 let scale = min(1, max(0, strength))
-                intensity = Float(min(1, max(heavy, light * Self.lightMotorWeight)) * scale)
+                // The phone has one motor, so either side drives it fully, and the level is curved up because the
+                // motor cannot be felt at low intensities: a right trigger's light haptics would otherwise never
+                // reach it, while the left's heavier ones did
+                let level = min(1, max(heavy, light))
+                intensity = level > 0
+                    ? Float(pow(level, Self.curve) * scale)
+                    : 0
                 let total = heavy + light
                 sharpness = total > 0
                     ? Float(0.2 + 0.6 * light / total)
@@ -52,6 +58,8 @@
 
         private var phase = Phase.idle
         private var level = Level(left: 0, right: 0, strength: 0)
+        /// The strongest left and right motor levels of the burst playing, logged when it ends.
+        private var burstPeak: (left: UInt8, right: UInt8) = (0, 0)
         /// Whether the player is paused because the level fell silent; the engine keeps running so the next
         /// burst starts without the delay of starting the engine again.
         private var paused = false
@@ -77,8 +85,12 @@
         ///   - strength: The rumble strength setting from 0 to 1.
         func play(left: UInt8, right: UInt8, strength: Double) {
             let next = Level(left: left, right: right, strength: strength)
-            guard open, next != level else {
+            // Silence that stays silent, such as motor levels at zero strength, changes nothing and logs nothing
+            guard open, next != level, !(next.isSilent && level.isSilent) else {
                 return
+            }
+            if !next.isSilent {
+                burstPeak = (max(burstPeak.left, left), max(burstPeak.right, right))
             }
             level = next
             if next.isSilent {
@@ -110,6 +122,13 @@
         /// Silences the rumble while the stream goes on, keeping the haptic engine running for the next burst.
         func quiet() {
             level = Level(left: 0, right: 0, strength: 0)
+            if burstPeak != (0, 0) {
+                Self.log(
+                    .debug,
+                    "Phone rumble burst peaked at left \(burstPeak.left), right \(burstPeak.right)"
+                )
+                burstPeak = (0, 0)
+            }
             guard case .rumbling(_, let player) = phase, !paused else {
                 return
             }
@@ -126,6 +145,7 @@
         func stop() {
             open = false
             level = Level(left: 0, right: 0, strength: 0)
+            burstPeak = (0, 0)
             retryAfter = nil
             loggedStart = false
             loggedFailure = false

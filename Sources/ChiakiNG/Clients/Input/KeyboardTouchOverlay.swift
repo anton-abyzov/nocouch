@@ -51,6 +51,7 @@ final class KeyboardTouchOverlay {
             surface: options.touchpadSurface,
             onScreen: configuration.onScreenTouchpad
         )
+        touchpad.allowClicks(configuration.touchpadTapClicks)
     }
 
     /// The console's touchpad surface.
@@ -122,6 +123,7 @@ final class KeyboardTouchOverlay {
             keyboard.releaseTypedKeys()
         }
         touchpad.enable(configuration.onScreenTouchpad)
+        touchpad.allowClicks(configuration.touchpadTapClicks)
         environment.sendVirtualGamepad(.preferred(configuration.virtualGamepad))
     }
 

@@ -39,72 +39,89 @@ struct ChoiceDropdown<Choice: Hashable, Stop: Hashable>: View {
     }
 
     var body: some View {
-        Menu {
-            ForEach(choices, id: \.self) { choice in
-                SwiftUI.Button {
-                    pick(choice)
-                } label: {
-                    if choice == chosen {
-                        Label(label(choice), systemImage: "checkmark")
-                    } else {
-                        Text(label(choice))
+        menu
+            .buttonStyle(.plain)
+            .focusable(false)
+            .glassEffect(AppGlass.control, in: .capsule)
+            .nativeMenuAnchor(menuAnchor)
+            .menuFocusable()
+            .menuFocusBinding(focus, equals: stop(chosen))
+            .focusEffectDisabled()
+            .onMenuKeyPress(keys: [.return, .space], phases: .down) { _ in
+                present()
+                return .handled
+            }
+            .onMenuKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow], phases: .down) { press in
+                guard let direction = MenuMoveDirection(press.key) else {
+                    return .ignored
+                }
+                move(stop(chosen), direction)
+                return .handled
+            }
+            .interactiveGrowth()
+            .environment(\.menuItemFocused, focused)
+            .environment(\.focusHighlightStyleShape, .capsule)
+            .accessibilityLabel(title)
+            .accessibilityValue(label(chosen))
+            .accessibilityHint(.libraryDropdownHint)
+    }
+
+    /// The dropdown: on iOS a button opening the choices as a list a controller can walk, elsewhere a native menu.
+    @ViewBuilder private var menu: some View {
+        #if os(iOS)
+            SwiftUI.Button {
+                present()
+            } label: {
+                dropdownLabel
+            }
+        #else
+            Menu {
+                ForEach(choices, id: \.self) { choice in
+                    SwiftUI.Button {
+                        pick(choice)
+                    } label: {
+                        if choice == chosen {
+                            Label(label(choice), systemImage: "checkmark")
+                        } else {
+                            Text(label(choice))
+                        }
                     }
                 }
+            } label: {
+                dropdownLabel
             }
-        } label: {
-            HStack(spacing: 6) {
-                if titleShown {
-                    Text(title)
-                        .foregroundStyle(.white)
+            .menuStyle(.button)
+        #endif
+    }
+
+    private var dropdownLabel: some View {
+        HStack(spacing: 6) {
+            if titleShown {
+                Text(title)
+                    .foregroundStyle(.white)
+            }
+            HStack(spacing: 3) {
+                Text(label(chosen))
+                if let direction {
+                    Image(systemName: direction == .reversed
+                        ? "arrow.up"
+                        : "arrow.down")
+                        .font(.system(size: 11, weight: .semibold))
+                        .accessibilityLabel(direction == .reversed
+                            ? .libraryDropdownReversed
+                            : "")
                 }
-                HStack(spacing: 3) {
-                    Text(label(chosen))
-                    if let direction {
-                        Image(systemName: direction == .reversed
-                            ? "arrow.up"
-                            : "arrow.down")
-                            .font(.system(size: 11, weight: .semibold))
-                            .accessibilityLabel(direction == .reversed
-                                ? .libraryDropdownReversed
-                                : "")
-                    }
-                }
-                .foregroundStyle(Palette.accent)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
             }
-            .font(.system(size: 15, weight: .semibold))
-            .lineLimit(1)
-            .padding(.horizontal, 14)
-            .frame(minHeight: layout.controlSize)
-            .contentShape(.capsule)
+            .foregroundStyle(Palette.accent)
+            Image(systemName: "chevron.up.chevron.down")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
         }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .focusable(false)
-        .glassEffect(AppGlass.control, in: .capsule)
-        .nativeMenuAnchor(menuAnchor)
-        .menuFocusable()
-        .menuFocusBinding(focus, equals: stop(chosen))
-        .focusEffectDisabled()
-        .onMenuKeyPress(keys: [.return, .space], phases: .down) { _ in
-            present()
-            return .handled
-        }
-        .onMenuKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow], phases: .down) { press in
-            guard let direction = MenuMoveDirection(press.key) else {
-                return .ignored
-            }
-            move(stop(chosen), direction)
-            return .handled
-        }
-        .interactiveGrowth()
-        .environment(\.menuItemFocused, focused)
-        .environment(\.focusHighlightStyleShape, .capsule)
-        .accessibilityLabel(title)
-        .accessibilityValue(label(chosen))
-        .accessibilityHint(.libraryDropdownHint)
+        .font(.system(size: 15, weight: .semibold))
+        .lineLimit(1)
+        .padding(.horizontal, 14)
+        .frame(minHeight: layout.controlSize)
+        .contentShape(.capsule)
     }
 
     private func pick(_ choice: Choice) {

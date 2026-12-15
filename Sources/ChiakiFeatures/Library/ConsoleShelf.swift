@@ -307,6 +307,8 @@ struct CompactConsoleShelfView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
+            // Room under the last row for its focus outline
+            .padding(.bottom, CompactRecentRow.outlineRoom)
             .onChange(of: artRequests, initial: true) { _, requests in
                 store.send(.requested(.showConsoleArt(requests)))
             }
@@ -315,6 +317,7 @@ struct CompactConsoleShelfView: View {
             }
         }
         .scrollIndicators(.never)
+        .outlinesDrawnPastTheSides()
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
         } action: { width in
@@ -390,6 +393,7 @@ struct CompactConsoleShelfView: View {
             }
         }
         .scrollIndicators(.never)
+        .outlinesDrawnPastTheSides()
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.size.width
         } action: { width in
@@ -564,6 +568,9 @@ private struct CompactRecentRow: View {
         }
     }
 
+    /// How far past the rail its tiles' focus outlines may be drawn.
+    static let outlineRoom: CGFloat = 6
+
     private var rail: some View {
         ScrollView(.horizontal) {
             HStack(alignment: .top, spacing: CompactLibraryBarMetrics.gap) {
@@ -578,6 +585,13 @@ private struct CompactRecentRow: View {
         .scrollPosition($position)
         .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
         .scrollIndicators(.never)
+        // The focus outline is drawn just outside a tile, so the rail draws a little past its edges rather than
+        // cutting the first and last tiles' outlines
+        .scrollClipDisabled()
+        .mask {
+            Rectangle()
+                .padding(-Self.outlineRoom)
+        }
         .onChange(of: focus) { _, target in
             guard case let .recentTitle(console, titleID) = target, console == consoleID else {
                 return
@@ -899,5 +913,17 @@ private struct LibraryConsoleCard: View {
             remoteAvailable: console.remoteDeviceID != nil,
             hardwareID: console.hardwareID
         ))))
+    }
+}
+
+private extension View {
+    /// Lets a vertical shelf draw focus outlines a little past its sides, where its full-width rows put the first
+    /// and last tiles' outlines, while still cutting what scrolls past its top and bottom.
+    func outlinesDrawnPastTheSides() -> some View {
+        scrollClipDisabled()
+            .mask {
+                Rectangle()
+                    .padding(.horizontal, -CompactRecentRow.outlineRoom)
+            }
     }
 }
