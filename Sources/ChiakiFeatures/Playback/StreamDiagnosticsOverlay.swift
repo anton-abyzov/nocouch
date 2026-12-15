@@ -14,6 +14,8 @@ struct StreamDiagnosticsOverlay: View {
     static let wideColumns = 5
     /// How many cards the detailed panel lays side by side when five do not fit.
     static let mediumColumns = 3
+    /// How many cards the detailed panel lays side by side when three do not fit.
+    static let twoColumns = 2
     /// How many cards the detailed panel lays side by side on the narrowest screens.
     static let narrowColumns = 1
     /// The margin between the overlay's surfaces and the screen edge, before the screen's own side inset.
@@ -71,6 +73,9 @@ struct StreamDiagnosticsOverlay: View {
                 columnFittedPanel
             }
             .scrollBounceBehavior(.basedOnSize)
+            // The scroll view takes the screen's width, which the columns are then chosen for, rather than the
+            // narrowest panel's
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
     }
 
@@ -78,6 +83,7 @@ struct StreamDiagnosticsOverlay: View {
         ViewThatFits(in: .horizontal) {
             panel(columns: Self.wideColumns)
             panel(columns: Self.mediumColumns)
+            panel(columns: Self.twoColumns)
             panel(columns: Self.narrowColumns)
         }
     }

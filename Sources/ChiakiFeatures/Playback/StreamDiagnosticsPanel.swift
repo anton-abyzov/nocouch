@@ -173,21 +173,35 @@ struct StreamDiagnosticsPanel: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .center, spacing: 8) {
-                Text(.playbackDiagnosticsTitle)
-                    .font(.headline)
-                Text(report.uptime)
-                    .font(.callout.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 8)
-                controls
-                    .fixedSize()
+            // The controls go under the title when both do not fit on one line, as on a phone
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 8) {
+                    title
+                    Spacer(minLength: 8)
+                    controls
+                        .fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    title
+                    controls
+                        .fixedSize()
+                }
             }
             HStack(spacing: 6) {
                 ForEach(Array(report.headerChips.enumerated()), id: \.offset) { _, chip in
                     StreamDiagnosticsChip(chip: chip)
                 }
             }
+        }
+    }
+
+    private var title: some View {
+        HStack(alignment: .center, spacing: 8) {
+            Text(.playbackDiagnosticsTitle)
+                .font(.headline)
+            Text(report.uptime)
+                .font(.callout.monospacedDigit())
+                .foregroundStyle(.secondary)
         }
     }
 
