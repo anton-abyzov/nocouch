@@ -155,9 +155,15 @@ struct RootNavigationReducer: Reducer {
         case .play(let route):
             guard state.route == .library,
                   let account = state.selectedAccount,
-                  let consoleID = state.selectedConsole?.id
+                  let console = state.selectedConsole,
+                  let consoleID = console.id
             else {
                 return .none
+            }
+            if route == .local, state.discovery.snapshot.match(for: console)?.standby == true {
+                // A resting console is woken first and the stream starts once it answers as awake, rather
+                // than trying while it wakes and showing the tries it turns away
+                return .send(.autoConnect(.start(consoleID, .stream(.local))))
             }
             let target = StreamTarget(account: account, consoleID: consoleID, route: route)
             return RootStreamReducer().startStream(.console(target, reselect: false), state: &state) ?? .none

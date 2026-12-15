@@ -160,6 +160,26 @@ private func libraryState() -> RootFeature.State {
     await store.receive(.stream(.stop))
 }
 
+@MainActor @Test func playingAConsoleRestingAtHomeWakesItBeforeStarting() async {
+    var state = libraryState()
+    state.selectedConsole = console
+    state.discovery.snapshot = DiscoverySnapshot(
+        consoles: [DiscoveredConsole(
+            id: "AABBCCDDEEFF",
+            name: "Living Room",
+            address: "192.0.2.5",
+            kind: .ps5,
+            standby: true
+        )],
+        networkAvailable: true
+    )
+    let store = rootStore(state)
+    store.exhaustivity = .off
+    await store.send(.view(.play(.local)))
+    await store.receive(.autoConnect(.start(consoleID, .stream(.local))))
+    #expect(store.state.route == .library)
+}
+
 @MainActor @Test func startStreamIsRefusedAwayFromTheLibrary() async {
     var away = libraryState()
     away.selectedConsole = console

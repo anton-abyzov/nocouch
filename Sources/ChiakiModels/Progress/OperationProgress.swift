@@ -139,6 +139,16 @@ public struct OperationProgress: Equatable, Sendable, StreamProgressDetail {
         self.migrationPercent = migrationPercent
     }
 
+    /// The same report without its attempt number and the previous attempt's failure, for a start in the first
+    /// seconds of waking a console: the console turns away the first tries while it wakes, so those failures
+    /// are expected and would only suggest something is wrong.
+    public var quietingWakeRetries: Self {
+        var quiet = self
+        quiet.attempt = min(attempt, 1)
+        quiet.previousFailure = nil
+        return quiet
+    }
+
     /// Whether the operation is paused.
     public var isWaiting: Bool {
         wait != nil

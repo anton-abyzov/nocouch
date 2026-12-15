@@ -63,6 +63,10 @@ public struct StreamFeature {
         /// The last progress report from the start or a reconnection.
         public internal(set) var progress: TimedProgress?
 
+        /// When this start began waking the console, so retries in the first seconds of the wake are not shown
+        /// as failures.
+        public internal(set) var wakeStarted: Date?
+
         /// The cloud datacenter the stream connected to.
         public internal(set) var datacenter: CloudDatacenterSelection?
 
@@ -652,6 +656,7 @@ extension StreamFeature {
         state.videoDisabled = false
         state.videoFit = VideoFit()
         state.progress = nil
+        state.wakeStarted = nil
         state.datacenter = nil
         state.bandwidth = nil
         state.access = .idle
@@ -1165,6 +1170,10 @@ extension StreamFeature {
         .cancellable(id: CancelID.datacenterTick, cancelInFlight: true)
     }
 
+    /// How long after a start begins waking the console its failed tries stay hidden: a console in standby
+    /// turns the first tries away while it wakes, which is expected, and later failures still show.
+    static let wakeGrace: TimeInterval = 15
+
     private func report(_ progress: StreamProgress, for id: StreamSessionID,
                         state: inout State) -> Effect<Action> {
         let starting = state.session.isStarting
@@ -1173,7 +1182,15 @@ extension StreamFeature {
             return .none
         }
         if let detail = progress.detail(as: OperationProgress.self) {
-            state.progress = TimedProgress(detail, at: now)
+            if starting, state.wakeStarted == nil,
+               detail.step == .connect(.wakingConsole) || detail.wait?.reason == .consoleWaking {
+                state.wakeStarted = now
+            }
+            let waking = state.wakeStarted.map { now.timeIntervalSince($0) < Self.wakeGrace } ?? false
+            let shown = starting && waking
+                ? detail.quietingWakeRetries
+                : detail
+            state.progress = TimedProgress(shown, at: now)
         }
         if let bandwidth = progress.bandwidth {
             state.bandwidth = bandwidth

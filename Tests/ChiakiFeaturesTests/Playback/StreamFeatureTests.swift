@@ -393,11 +393,46 @@ private func cloudSource() -> StreamSource {
     ))
     #expect(store.state.progress == nil)
     await store.send(.event(firstSession, .progress(StreamProgress(detail: streamRetryWait))))
-    #expect(store.state.progress == TimedProgress(streamRetryWait, at: progressReportedAt))
+    #expect(store.state.progress == TimedProgress(
+        streamRetryWait.quietingWakeRetries,
+        at: progressReportedAt
+    ))
     await store.send(.event(firstSession, .firstFrame))
     #expect(store.state.progress == nil)
     await store.send(.event(firstSession, .progress(StreamProgress(detail: streamRetryWait))))
     #expect(store.state.progress == nil)
+    await store.send(.stop)
+    await store.receive(.stopped(firstSession, .left))
+}
+
+@MainActor @Test func failedTriesInTheFirstSecondsOfAWakeAreNotShown() async {
+    let calls = StreamSessionCalls()
+    let date = LockIsolated(progressReportedAt)
+    let store = calls.store {
+        $0.date = DateGenerator { date.value }
+    }
+    let failure = OperationProgress.Failure(
+        cause: nil,
+        consoleQuit: .sessionRequestConnectionRefused,
+        offline: false
+    )
+    let refused = OperationProgress(step: .connect(.requestingSession), attempt: 3, previousFailure: failure)
+    await store.send(.startConsole(account: account, console: console, route: .local))
+    await store.send(.event(firstSession, .progress(StreamProgress(detail: refused))))
+    #expect(store.state.progress?.progress.attempt == 3)
+    #expect(store.state.progress?.progress.previousFailure == failure)
+    await store.send(.event(firstSession, .progress(StreamProgress(
+        detail: OperationProgress(step: .connect(.wakingConsole), attempt: 1)
+    ))))
+    date.withValue { $0 += 10 }
+    await store.send(.event(firstSession, .progress(StreamProgress(detail: refused))))
+    #expect(store.state.progress?.progress.step == .connect(.requestingSession))
+    #expect(store.state.progress?.progress.attempt == 1)
+    #expect(store.state.progress?.progress.previousFailure == nil)
+    date.withValue { $0 += 10 }
+    await store.send(.event(firstSession, .progress(StreamProgress(detail: refused))))
+    #expect(store.state.progress?.progress.attempt == 3)
+    #expect(store.state.progress?.progress.previousFailure == failure)
     await store.send(.stop)
     await store.receive(.stopped(firstSession, .left))
 }
