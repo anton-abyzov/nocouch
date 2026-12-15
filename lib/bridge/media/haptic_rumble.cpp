@@ -19,7 +19,6 @@ auto HapticRumble::measure(std::span<const std::uint8_t> pcm) noexcept
                   sizeof sample);
       const auto value = static_cast<double>(sample);
       result.power[channel] += value * value;
-      result.magnitude[channel] += std::abs(value);
     }
   }
   return result;
@@ -53,15 +52,16 @@ void HapticRumble::push(std::span<const std::uint8_t> pcm, float gain,
     }
     envelope_[channel] =
         std::max(level, released(envelope_[channel], now_ms, curve_release_ms));
-    auto average =
-        static_cast<float>(measured.magnitude[channel] / frames) / full_scale;
-    if (average > linear_gate) {
-      average *= gain;
+    // RMS rather than the mean magnitude, so short clicks, whose energy sits in
+    // a few samples, rumble as strongly as a steady vibration of the same power
+    auto strength = rms / full_scale;
+    if (strength > linear_gate) {
+      strength *= gain;
     } else {
-      average = 0.0F;
+      strength = 0.0F;
     }
-    average_[channel] = std::max(
-        average, released(average_[channel], now_ms, linear_release_ms));
+    strength_[channel] = std::max(
+        strength, released(strength_[channel], now_ms, linear_release_ms));
   }
   updated_ms_ = std::max(updated_ms_, now_ms);
 }
@@ -74,11 +74,11 @@ auto HapticRumble::curved_motor(float envelope) noexcept -> float {
                            std::pow(std::min(envelope, 1.0F), curve_exponent);
 }
 
-auto HapticRumble::linear_motor(float average) noexcept -> float {
-  if (average < hold) {
+auto HapticRumble::linear_motor(float strength) noexcept -> float {
+  if (strength < hold) {
     return 0.0F;
   }
-  return std::clamp(average, linear_minimum, 1.0F);
+  return std::clamp(strength, linear_minimum, 1.0F);
 }
 
 auto HapticRumble::levels_of(const Levels& levels) noexcept -> RumbleLevels {
@@ -90,15 +90,15 @@ auto HapticRumble::linear(std::uint64_t now_ms, float scale) const noexcept
   if (!std::isfinite(scale) || scale <= 0.0F) {
     return {};
   }
-  Levels average{};
+  Levels strength{};
   for (std::size_t channel = 0; channel < channels; ++channel) {
-    average[channel] =
-        released(average_[channel], now_ms, linear_release_ms) * scale;
+    strength[channel] =
+        released(strength_[channel], now_ms, linear_release_ms) * scale;
   }
   Levels output{};
   for (std::size_t channel = 0; channel < channels; ++channel) {
-    const auto shared = average[channels - 1 - channel] * crossfeed;
-    output[channel] = linear_motor(std::max(average[channel], shared));
+    const auto shared = strength[channels - 1 - channel] * crossfeed;
+    output[channel] = linear_motor(std::max(strength[channel], shared));
   }
   return levels_of(output);
 }

@@ -179,6 +179,8 @@ static int test_sides_keep_each_channel_to_itself(void) {
   return 0;
 }
 
+// The square tones here have the same RMS as mean magnitude, so the levels
+// match upstream's mean-based strength; other shapes now follow their RMS
 static int test_level_follows_upstream_linear_strength(void) {
   HapticRumble rumble;
   uint8_t pcm[256];
@@ -204,6 +206,27 @@ static int test_level_follows_upstream_linear_strength(void) {
   return 0;
 }
 
+static int test_clicks_rumble_like_a_steady_tone_of_the_same_power(void) {
+  // One click in every 16 frames carries the power of a tone at a quarter of
+  // its height
+  uint8_t pcm[256] = {0};
+  for (int frame = 0; frame < 64; frame += 16) {
+    int16_t samples[2] = {16000, 0};
+    memcpy(pcm + frame * 4, samples, sizeof samples);
+  }
+  HapticRumble rumble;
+  rumble.push(std::span<const std::uint8_t>{pcm, sizeof pcm}, 1.0f, 100);
+  RumbleLevels clicks = rumble.linear(100, 1.0f);
+  tone(pcm, 4000, 0);
+  rumble.reset();
+  rumble.push(std::span<const std::uint8_t>{pcm, sizeof pcm}, 1.0f, 100);
+  RumbleLevels steady = rumble.linear(100, 1.0f);
+  if (std::fabs(clicks.left - steady.left) > 0.0001f) {
+    return 100;
+  }
+  return 0;
+}
+
 int main(void) {
   int (*tests[])(void) = {
       test_silence_stays_off,
@@ -214,6 +237,7 @@ int main(void) {
       test_console_scale_reduces_the_motors,
       test_sides_keep_each_channel_to_itself,
       test_level_follows_upstream_linear_strength,
+      test_clicks_rumble_like_a_steady_tone_of_the_same_power,
   };
   for (size_t index = 0; index < sizeof tests / sizeof tests[0]; index++) {
     int result = tests[index]();

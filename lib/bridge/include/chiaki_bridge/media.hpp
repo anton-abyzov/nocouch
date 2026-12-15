@@ -135,21 +135,20 @@ class HapticRumble {
 
   struct Measure {
     std::array<double, channels> power{};
-    std::array<double, channels> magnitude{};
   };
 
   Levels peaks_{};
 
   static auto measure(std::span<const std::uint8_t> pcm) noexcept -> Measure;
   static auto curved_motor(float envelope) noexcept -> float;
-  static auto linear_motor(float average) noexcept -> float;
+  static auto linear_motor(float strength) noexcept -> float;
   static auto levels_of(const Levels& levels) noexcept -> RumbleLevels;
 
   auto released(float level, std::uint64_t now_ms,
                 float release_ms) const noexcept -> float;
 
   Levels envelope_{};
-  Levels average_{};
+  Levels strength_{};
   std::uint64_t updated_ms_{};
 };
 
