@@ -108,6 +108,7 @@ public struct RootView: View {
         #if os(iOS) && DEBUG
             .modifier(VirtualGamepadPreview())
             .modifier(StreamMenuPreview())
+            .modifier(TrophiesPreview())
         #endif
             .background(WindowAccessor { hostWindow = $0 })
             .task {
