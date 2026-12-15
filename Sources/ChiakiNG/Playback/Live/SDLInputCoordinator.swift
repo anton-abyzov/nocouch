@@ -328,6 +328,13 @@ import PlatformUI
         navigation.setRoute(.inactive)
         streamNavigationActive = false
         refreshDevice()
+        #if os(iOS)
+            // A stream left by touch, through its menu, still returns to menus a connected controller drives
+            if controllerAttached, menuNavigator?.inputMode.controllerInput() == true,
+               let window = menuNavigator?.activeWindow {
+                _ = menuNavigator?.restoreFocus(in: window)
+            }
+        #endif
     }
 }
 
@@ -786,8 +793,8 @@ extension SDLInputCoordinator {
 }
 
 extension SDLInputCoordinator {
-    /// Records whether any controller is attached and, when that flips the menu input mode, releases menu
-    /// focus on detach or restores it in the active window on attach.
+    /// Records whether any controller is attached, releasing menu focus when a detach leaves pointer mode and
+    /// restoring it in the active window on attach.
     /// - Parameter attached: Whether at least one controller is now connected.
     func noteControllerAttached(_ attached: Bool) {
         guard attached != controllerAttached else {
@@ -799,7 +806,10 @@ extension SDLInputCoordinator {
             : "No controller is attached"
         @Dependency(\.logger) var logger
         logger.enqueue(.diagnostic(.controller, .debug, message))
-        guard menuNavigator?.inputMode.controllerConnection(attached) == true else {
+        let changed = menuNavigator?.inputMode.controllerConnection(attached) == true
+        // The menus may have started in controller mode with this controller already connected, so focus is
+        // restored on attach even when the mode stays the same
+        guard changed || attached else {
             return
         }
         guard attached else {

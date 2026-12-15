@@ -5,6 +5,7 @@ import ChiakiFeatures
 import ChiakiModels
 import Dependencies
 import Foundation
+import GameController
 import MenuFocus
 
 /// The app's controller services, built once by the composition root.
@@ -71,6 +72,7 @@ final class InputServices: ControllerNavigation {
                 virtualGamepadLink: virtualGamepadLink,
                 sendVirtualGamepad: sendVirtualGamepad
             ),
+            inputMode: InputModeCenter(mode: Self.startingInputMode),
             diagnostics: MenuFocusDiagnostics { message in
                 @Dependency(\.logger) var logger
                 logger.enqueue(.diagnostic(.controller, .debug, message))
@@ -92,6 +94,19 @@ final class InputServices: ControllerNavigation {
         #if os(iOS)
             phoneRumble = PhoneRumble()
             phoneMotion = PhoneMotion(pipeline: pipeline)
+        #endif
+    }
+
+    /// The input mode the menus start in: controller mode on a phone or tablet that already has a controller
+    /// connected, so the screens open in their controller layout rather than switching to it once the controller
+    /// layer finds the controller, and pointer mode otherwise.
+    static var startingInputMode: InputMode {
+        #if os(iOS)
+            GCController.controllers().isEmpty
+                ? .pointer
+                : .controller
+        #else
+            .pointer
         #endif
     }
 
