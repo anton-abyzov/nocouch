@@ -82,7 +82,7 @@ struct StreamMenuTroubleshootControls: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        StreamMenuRows {
             Text(.playbackTipsTitle).font(.headline)
             StreamMenuChoiceRow(
                 options: StreamTroubleshootTopic.allCases,

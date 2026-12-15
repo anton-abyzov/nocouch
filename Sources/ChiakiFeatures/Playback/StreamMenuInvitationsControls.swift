@@ -53,7 +53,7 @@ struct StreamMenuInvitationsControls: View {
     }
 
     private var invitations: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        StreamMenuRows {
             Text(.playbackMenuInvitationsTitle).font(.title2.weight(.semibold))
             content
             FocusButton(action: refresh) {

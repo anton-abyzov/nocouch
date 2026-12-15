@@ -121,24 +121,12 @@ struct StreamMenuDropdown<Option: Hashable>: View {
     let focused: Bool
     @State private var menuAnchor = NativeMenuAnchorReference()
     @Environment(\.screenLayout) private var layout
+    @Environment(\.inputMode) private var inputMode
+    @Environment(\.isEnabled) private var isEnabled
 
     /// The title and current choice, with the choice menu and controller focus.
     var body: some View {
-        let row = HStack(spacing: 8) {
-            Text(title)
-            if layout.touch {
-                // A touch screen lays the dropdown out as a settings row: the title leading, the value trailing
-                Spacer(minLength: 12)
-            }
-            menu
-                .buttonStyle(.plain)
-                .accessibilityLabel(title)
-                .accessibilityValue(optionTitle(selection))
-                .focusable(false)
-        }
-        .frame(maxWidth: layout.touch
-            ? .infinity
-            : nil, alignment: .leading)
+        let row = rowContent
             .nativeMenuAnchor(menuAnchor)
         if let focus {
             row
@@ -146,12 +134,80 @@ struct StreamMenuDropdown<Option: Hashable>: View {
                     focus: focus,
                     target: target,
                     focused: focused,
+                    // A touch row spans the panel, so it draws its own outline inside it, like the switch rows,
+                    // rather than growing past the panel's edges
+                    highlight: !layout.touch,
                     confirm: presentChoices
                 ))
         } else {
             row
         }
     }
+
+    @ViewBuilder private var rowContent: some View {
+        #if os(iOS)
+            if layout.touch {
+                touchRow
+            } else {
+                pointerRow
+            }
+        #else
+            pointerRow
+        #endif
+    }
+
+    /// The title and a button with the current choice.
+    private var pointerRow: some View {
+        HStack(spacing: 8) {
+            Text(title)
+            menu
+                .buttonStyle(.plain)
+                .accessibilityLabel(title)
+                .accessibilityValue(optionTitle(selection))
+                .focusable(false)
+        }
+    }
+
+    #if os(iOS)
+        /// The dropdown as a settings row: one button across the row, the title leading and the current choice
+        /// trailing. It sits inset like the menu's switch rows, so their titles and values line up, with the
+        /// inset's room for the focus outline drawn past the content.
+        private var touchRow: some View {
+            SwiftUI.Button {
+                _ = presentChoices()
+            } label: {
+                HStack(spacing: 8) {
+                    Text(title)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 4) {
+                        Text(optionTitle(selection))
+                        Image(systemName: "chevron.up.chevron.down")
+                            .font(.caption.weight(.semibold))
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                }
+                .padding(.horizontal, StreamMenuRowInset.horizontal)
+                .frame(minHeight: layout.controlSize)
+                .contentShape(.rect)
+                .background {
+                    if inputMode.shows(focused) {
+                        RoundedRectangle(cornerRadius: 12)
+                            .strokeBorder(Palette.accent, lineWidth: 2)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .focusable(false)
+            .padding(.horizontal, -StreamMenuRowInset.horizontal)
+            .opacity(isEnabled
+                ? 1
+                : 0.45)
+                .accessibilityLabel(title)
+                .accessibilityValue(optionTitle(selection))
+        }
+    #endif
 
     /// The dropdown: on iOS a button opening the choices as a list a controller can walk, elsewhere a native menu.
     @ViewBuilder private var menu: some View {
@@ -321,5 +377,33 @@ extension EnvironmentValues {
         set {
             self[StreamMenuSliderAdjustingKey.self] = newValue
         }
+    }
+}
+
+/// How far the stream menu's touch rows pad their content inside their focus outline, and draw past the panel's
+/// content edge to keep titles in line with the panel's other text.
+enum StreamMenuRowInset {
+    static let horizontal: CGFloat = 8
+}
+
+/// A stream menu panel's rows, spaced apart on a pointer screen and closer on a touch screen, where each row is
+/// already a full touch target tall.
+struct StreamMenuRows<Content: View>: View {
+    private let content: Content
+    @Environment(\.screenLayout) private var layout
+
+    /// Stacks the rows.
+    ///
+    /// - Parameter content: The rows.
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: layout.touch
+            ? 8
+            : 18) {
+                content
+            }
     }
 }

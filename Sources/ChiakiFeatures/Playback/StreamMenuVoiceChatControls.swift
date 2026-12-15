@@ -194,7 +194,7 @@ struct StreamMenuVoiceChatControls: View {
 
     private var details: some View {
         let phase = store.voice.phase
-        return VStack(alignment: .leading, spacing: 18) {
+        return StreamMenuRows {
             Text(.playbackMenuPanelVoiceChat).font(.title2.weight(.semibold))
             VStack(alignment: .leading, spacing: 6) {
                 Text(PSNAlertsPanel.voiceNote(phase))

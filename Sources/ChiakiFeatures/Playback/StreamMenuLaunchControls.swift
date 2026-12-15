@@ -16,7 +16,7 @@ struct StreamMenuLaunchControls: View {
     var focusedControl: StreamMenuControl?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        StreamMenuRows {
             Text(.playbackMenuStreamTitle).font(.title2.weight(.semibold))
             if options.heights.count > 1 {
                 dropdown(.playbackMenuStreamResolution, options: options.heights,

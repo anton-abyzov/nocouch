@@ -362,7 +362,7 @@ struct StreamMenuPanelContent: View {
     }
 
     private var picturePanel: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        StreamMenuRows {
             panelTitle(.playbackMenuPanelPicture)
             focused(
                 Toggle(
@@ -416,7 +416,7 @@ struct StreamMenuPanelContent: View {
     }
 
     private var statisticsPanel: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        StreamMenuRows {
             panelTitle(.playbackMenuStatisticsTitle)
             if let datacenter {
                 LabeledContent(.playbackMenuStatisticsDatacenter) {
@@ -598,7 +598,7 @@ private struct StreamMenuSessionControls: View {
     var focusedControl: StreamMenuControl?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        StreamMenuRows {
             Text(.playbackMenuSessionTitle).font(.title2.weight(.semibold))
             if let goHome {
                 FocusButton(action: goHome) {
@@ -739,7 +739,7 @@ private struct StreamMenuSoundControls: View {
     var focusedControl: StreamMenuControl?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        StreamMenuRows {
             Text(.playbackMenuSoundTitle).font(.title2.weight(.semibold))
             LabeledContent(.playbackMenuSoundVolume) {
                 Text(volume, format: .percent.precision(.fractionLength(0))).monospacedDigit()
@@ -1079,7 +1079,7 @@ private struct StreamMenuSwitchRow: View {
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, StreamMenuRowInset.horizontal)
             .padding(.vertical, 4)
             .contentShape(.rect)
             .background {
@@ -1091,6 +1091,8 @@ private struct StreamMenuSwitchRow: View {
         }
         .buttonStyle(.plain)
         .focusable(false)
+        // The title lines up with the panel's other text; the inset is room for the focus outline
+        .padding(.horizontal, -StreamMenuRowInset.horizontal)
         .opacity(dimmedOpacity)
         .accessibilityRepresentation {
             Toggle(isOn: configuration.$isOn) {

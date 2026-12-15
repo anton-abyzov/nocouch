@@ -19,7 +19,7 @@ struct StreamPlayersPanel: View {
     var focusedControl: StreamMenuControl?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        StreamMenuRows {
             HStack(alignment: .firstTextBaseline) {
                 Text(.playbackCouchPlayersTitle).font(.title2.weight(.semibold))
                 Spacer(minLength: 12)

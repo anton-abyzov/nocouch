@@ -33,7 +33,7 @@ struct StreamMenuTrophiesControls: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        StreamMenuRows {
             HStack {
                 Text(.playbackMenuTrophiesTitle).font(.title2.weight(.semibold))
                 Spacer(minLength: 8)
