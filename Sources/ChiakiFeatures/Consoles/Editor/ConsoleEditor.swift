@@ -43,21 +43,34 @@ public struct ConsoleEditor: View {
     public let delete: () -> Void
 
     @Environment(\.screenLayout) private var screenLayout
+    @Environment(\.inputMode) private var inputMode
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @ViewBuilder private var layout: some View {
         if screenLayout.isCompact {
             VStack(alignment: .leading, spacing: 14) {
                 heading
-                ScrollView(.vertical) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        identity
-                        connections
-                        launch
-                        streaming
-                        details
+                ScrollViewReader { proxy in
+                    ScrollView(.vertical) {
+                        VStack(alignment: .leading, spacing: 16) {
+                            identity
+                            connections
+                            launch
+                            streaming
+                            details
+                        }
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    // A controller's moves bring the focused row into view
+                    .onChange(of: focusedField) { _, field in
+                        guard inputMode == .controller, let field, column.contains(field) else {
+                            return
+                        }
+                        withAnimation(AppMotion.animation(reduced: reduceMotion)) {
+                            proxy.scrollTo(field, anchor: .center)
+                        }
                     }
                 }
-                .scrollBounceBehavior(.basedOnSize)
                 actions
             }
             .padding(18)
@@ -270,6 +283,13 @@ public struct ConsoleEditor: View {
             )
         }
         .padding(12)
+        .overlay {
+            if inputMode.shows(focusedField == focusTarget) {
+                RoundedRectangle(cornerRadius: 14)
+                    .strokeBorder(Palette.accent, lineWidth: 2)
+            }
+        }
+        .id(focusTarget)
     }
 
     /// The width a field asks for beside its label, so the row stacks only when the card is narrower than
@@ -464,6 +484,7 @@ extension ConsoleEditor {
                         return .handled
                     }
                     .environment(\.menuItemFocused, focusedField == .connectAtLaunch)
+                    .id(Field.connectAtLaunch)
                     Text(.consolesEditorConnectAtLaunchDetail)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -481,6 +502,7 @@ extension ConsoleEditor {
                         .glassControlStyle()
                         .controlSize(.small)
                         .menuFocused($focusedField, equals: .forgetLoginPIN)
+                        .id(Field.forgetLoginPIN)
                         .accessibilityHint(.consolesEditorForgetPINHint)
                     }
                 }
@@ -533,6 +555,7 @@ extension ConsoleEditor {
                     .fixedSize()
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .menuFocusable()
+                    .focusEffectDisabled()
                     .menuFocusBinding($focusedField, equals: .takionVersion)
                     .onMenuKeyPress(keys: [.return, .space], phases: .down) { _ in
                         let next = Self.takionVersion(after: draft.takionVersion, forward: true)
@@ -542,6 +565,7 @@ extension ConsoleEditor {
                         return .handled
                     }
                     .environment(\.menuItemFocused, focusedField == .takionVersion)
+                    .id(Field.takionVersion)
                 }
                 Text(.consolesEditorTakionVersionDetail)
                     .font(.caption)
@@ -549,6 +573,12 @@ extension ConsoleEditor {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(12)
+            .overlay {
+                if inputMode.shows(focusedField == .takionVersion) {
+                    RoundedRectangle(cornerRadius: 14)
+                        .strokeBorder(Palette.accent, lineWidth: 2)
+                }
+            }
         }
     }
 
