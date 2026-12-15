@@ -290,6 +290,48 @@
             }
         }
 
+        /// Moves focus to the nearest stop in a direction among the stops inside a region, such as one pane of a
+        /// split layout, so the move never leaves it.
+        ///
+        /// - Parameters:
+        ///   - direction: The direction pressed.
+        ///   - window: The window to move focus in.
+        ///   - region: The global rectangle the target's centre must lie in.
+        ///   - allowUnaligned: Whether a vertical move may reach stops out of line with the focused one.
+        ///   - keepsColumn: Whether a vertical move reaches stops out of line only when none in line lies that way.
+        /// - Returns: Whether focus moved.
+        @discardableResult
+        public func moveGeometric(
+            _ direction: MenuMoveDirection,
+            in window: PlatformWindow,
+            within region: CGRect,
+            allowUnaligned: Bool = false,
+            keepsColumn: Bool = false
+        ) -> Bool {
+            let target = focusStops.geometric(
+                direction,
+                in: window,
+                belowGlobalY: nil,
+                allowUnaligned: allowUnaligned,
+                keepsColumn: keepsColumn,
+                horizontalWeight: 0.1,
+                within: region
+            )
+            return target.map(focus) ?? false
+        }
+
+        /// Focuses the first control-sized stop, in reading order, inside a region of the window, such as one
+        /// pane of a split layout.
+        ///
+        /// - Parameters:
+        ///   - region: The global rectangle the stop's centre must lie in.
+        ///   - window: The window to move focus in.
+        /// - Returns: Whether a stop took focus.
+        @discardableResult
+        public func focusEntry(within region: CGRect, in window: PlatformWindow) -> Bool {
+            focusStops.entry(within: region, in: window).map(focus) ?? false
+        }
+
         /// Focuses the stop nearest to a rectangle.
         ///
         /// - Parameters:
@@ -544,7 +586,8 @@
             belowGlobalY: CGFloat?,
             allowUnaligned: Bool,
             keepsColumn: Bool,
-            horizontalWeight: CGFloat
+            horizontalWeight: CGFloat,
+            within region: CGRect? = nil
         ) -> MenuFocusStop? {
             guard let current = focusedStop(in: window) else {
                 return nil
@@ -555,6 +598,7 @@
                     && FocusGeometry.isStopSized(stop.frame)
                     && !FocusGeometry.isSameControl(stop.frame, origin)
                     && (belowGlobalY.map { geometry.isBelow(stop.frame, limit: $0) } ?? true)
+                    && (region.map { $0.contains(CGPoint(x: stop.frame.midX, y: stop.frame.midY)) } ?? true)
             }
             let index = geometry.target(
                 toward: direction,
@@ -577,6 +621,23 @@
             stops(in: window)
                 .filter { stop in
                     stop.frame.height < 120 && geometry.isBelow(stop.frame, limit: globalY)
+                }
+                .min { first, second in
+                    geometry.precedes(first.frame, second.frame)
+                }
+        }
+
+        /// The first control-sized stop, in reading order, whose centre lies inside a region.
+        ///
+        /// - Parameters:
+        ///   - region: The global rectangle.
+        ///   - window: The window.
+        /// - Returns: The stop, or `nil` when none lies inside.
+        func entry(within region: CGRect, in window: UIWindow) -> MenuFocusStop? {
+            stops(in: window)
+                .filter { stop in
+                    FocusGeometry.isStopSized(stop.frame)
+                        && region.contains(CGPoint(x: stop.frame.midX, y: stop.frame.midY))
                 }
                 .min { first, second in
                     geometry.precedes(first.frame, second.frame)

@@ -3,42 +3,37 @@ import DesignSystem
 import MenuFocus
 import SwiftUI
 
-/// A touch settings page: its groups in two columns on a wide screen and one column otherwise, scrolling as one.
+/// A touch settings page, like a page of the system Settings app: its groups in one column at a readable width,
+/// scrolling as one.
 struct MobileSettingsForm<Leading: View, Trailing: View>: View {
     /// The groups of the first column.
     @ViewBuilder let leading: Leading
 
-    /// The groups of the second column, which follow the first on a narrow screen.
+    /// The groups that follow the first ones.
     @ViewBuilder let trailing: Trailing
 
     @Environment(\.screenLayout) private var layout
 
     var body: some View {
         ScrollView {
-            Group {
-                if !layout.isCompact || layout.isShort {
-                    HStack(alignment: .top, spacing: 20) {
-                        VStack(alignment: .leading, spacing: 20) {
-                            leading
-                        }
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        VStack(alignment: .leading, spacing: 20) {
-                            trailing
-                        }
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                    }
-                } else {
-                    VStack(alignment: .leading, spacing: 20) {
-                        leading
-                        trailing
-                    }
-                }
+            VStack(alignment: .leading, spacing: 20) {
+                leading
+                trailing
             }
+            .frame(maxWidth: Self.readableWidth)
+            .frame(maxWidth: .infinity)
             .padding(.top, MobilePageTitle.topPadding(layout))
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
         .tint(Palette.accent)
+    }
+}
+
+extension MobileSettingsForm {
+    /// The widest a page's groups grow, so rows stay easy to read on a wide screen.
+    static var readableWidth: CGFloat {
+        680
     }
 }
 

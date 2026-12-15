@@ -230,6 +230,9 @@ struct MobileRow<Icon: View>: View {
     /// Whether the row opens a page.
     var chevron = false
 
+    /// Whether the row is the chosen one in a sidebar.
+    var selected = false
+
     /// The leading icon.
     @ViewBuilder let icon: Icon
 
@@ -250,6 +253,7 @@ struct MobileRow<Icon: View>: View {
         value: LocalizedStringResource? = nil,
         tint: Color? = nil,
         chevron: Bool = false,
+        selected: Bool = false,
         @ViewBuilder icon: () -> Icon,
         action: @escaping () -> Void
     ) {
@@ -261,6 +265,7 @@ struct MobileRow<Icon: View>: View {
             icon: icon(),
             action: action
         )
+        self.selected = selected
     }
 
     /// Creates a row whose title is shown as it is, such as a name.
@@ -326,9 +331,20 @@ struct MobileRow<Icon: View>: View {
             .font(.body)
             .padding(.horizontal, 16)
             .frame(minHeight: 50)
+            .background {
+                if selected {
+                    // Inset so its corners stay inside the group's rounded card
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(Palette.accent.opacity(0.22))
+                        .padding(4)
+                }
+            }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selected
+            ? .isSelected
+            : [])
         .focusWithoutGrowth()
         .focusHighlightShape(MobileRowFocus.shape)
     }

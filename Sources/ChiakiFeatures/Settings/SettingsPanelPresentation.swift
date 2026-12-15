@@ -510,13 +510,13 @@ extension SettingsPanelPresentation {
             : narrowestPage
     }
 
-    /// Returns whether Settings opens as the phone's full-screen categories and pages instead of the wide panel,
-    /// which happens on compact touch screens such as an iPhone.
+    /// Returns whether Settings opens as the touch panel laid out like the system Settings app instead of the
+    /// wide panel with tabs, which happens on every touch screen: phones and iPads.
     ///
     /// - Parameter layout: The screen's layout.
-    /// - Returns: `true` on a compact touch screen.
+    /// - Returns: `true` on a touch screen.
     static func showsPhoneSettings(on layout: ScreenLayout) -> Bool {
-        layout.touch && layout.isCompact
+        layout.touch
     }
 
     /// Returns whether closing the panel should move focus to the stream controls, which happens when the
