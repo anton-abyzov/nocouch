@@ -164,9 +164,66 @@
                 move(direction, in: window)
             } else if command == .confirm {
                 confirm(in: window)
-            } else if !handlers.back(in: window) {
-                send(.escape, in: window)
+            } else if !handlers.back(in: window), !send(.escape, in: window), !inputGate.isPrompting {
+                // Back first ends typing in a field, as the keyboard's own dismissal does, and cancels the screen next
+                if let stop = focusedStop(in: window), stop.isEditing() {
+                    stop.edit(false)
+                } else {
+                    _ = performCancelShortcut(in: window)
+                }
             }
+        }
+
+        /// Runs the Escape key command of the topmost screen, which SwiftUI makes from a button's
+        /// `keyboardShortcut(.cancelAction)`, so a controller's Back cancels a screen that offers no Back handler
+        /// of its own, as Escape does on a keyboard.
+        ///
+        /// - Parameter window: The window whose topmost screen is searched.
+        /// - Returns: Whether a cancel command ran.
+        /// Whether the responder UIKit picked for a controller's key command acts for that controller, not for a
+        /// parent screen further up the responder chain, which would run the command against a screen underneath.
+        ///
+        /// - Parameters:
+        ///   - target: The responder.
+        ///   - controller: The controller whose key command it is.
+        /// - Returns: Whether the target is the controller, a view in its view, or a helper of its own, such as
+        ///   SwiftUI's shortcut bridge.
+        private static func belongs(_ target: Any, to controller: UIViewController) -> Bool {
+            switch target {
+            case let other as UIViewController:
+                other === controller
+            case let view as UIView:
+                controller.viewIfLoaded.map(view.isDescendant(of:)) ?? false
+            default:
+                true
+            }
+        }
+
+        private func performCancelShortcut(in window: UIWindow) -> Bool {
+            guard var screen = window.rootViewController else {
+                return false
+            }
+            while let presented = screen.presentedViewController {
+                // Back during a dismissal goes nowhere, so a quick second press does not close what is underneath
+                guard !presented.isBeingDismissed else {
+                    return false
+                }
+                screen = presented
+            }
+            // SwiftUI keeps a screen's shortcuts on its hosting controller, which may be a child of the screen
+            var controllers = [screen]
+            while !controllers.isEmpty {
+                let controller = controllers.removeFirst()
+                // The command goes to the responder UIKit finds can perform it, as a key press would
+                let escape = controller.keyCommands?.first { $0.input == UIKeyCommand.inputEscape }
+                if let escape, let action = escape.action,
+                   let target = controller.viewIfLoaded?.target(forAction: action, withSender: escape),
+                   Self.belongs(target, to: controller) {
+                    return UIApplication.shared.sendAction(action, to: target, from: escape, for: nil)
+                }
+                controllers.append(contentsOf: controller.children)
+            }
+            return false
         }
 
         private func move(_ direction: MenuMoveDirection, in window: PlatformWindow) {

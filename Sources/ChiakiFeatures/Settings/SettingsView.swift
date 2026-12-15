@@ -329,8 +329,9 @@ private struct SettingsFocusDriver {
         if cancelSliderAdjustment() {
             return true
         }
+        // A control being set up or a field being typed in keeps Back for itself, so nothing else closes the panel
         guard store.controls.mode == .idle, !(navigator?.isEditingText(in: window) ?? false) else {
-            return false
+            return store.controls.mode != .idle
         }
         openingFocus.wrappedValue = .settled
         if focusedTab.wrappedValue != nil || closeFocus?.wrappedValue == true {
