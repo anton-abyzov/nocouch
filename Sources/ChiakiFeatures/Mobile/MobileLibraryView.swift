@@ -33,6 +33,10 @@ struct MobileLibraryView: View {
             .onChange(of: scenePhase, initial: true) { _, phase in
                 scenePhaseChanged(phase)
             }
+            // Disappearing stops the library, and the scene phase does not change when the view comes back
+            .onAppear {
+                scenePhaseChanged(scenePhase)
+            }
             .onChange(of: inSettings) { _, shown in
                 settingsShown(shown)
             }

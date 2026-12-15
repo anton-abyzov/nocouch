@@ -68,11 +68,11 @@ struct LibraryView: View {
             await store.send(.task).finish()
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
-            store.send(.scenePhaseChanged(
-                phase == .active
-                    ? .active
-                    : .inactive
-            ))
+            scenePhaseChanged(phase)
+        }
+        // Disappearing stops the library, and the scene phase does not change when the view comes back
+        .onAppear {
+            scenePhaseChanged(scenePhase)
         }
         .onDisappear {
             store.send(.disappeared)
@@ -178,6 +178,14 @@ struct LibraryView: View {
             recentOrigin: focusMemory.recentOrigin,
             tabCenters: tabCenters
         )
+    }
+
+    private func scenePhaseChanged(_ phase: ScenePhase) {
+        store.send(.scenePhaseChanged(
+            phase == .active
+                ? .active
+                : .inactive
+        ))
     }
 
     private func applyFocusRequest() {
