@@ -249,7 +249,6 @@ struct MobileDeveloperSettingsPage: View {
     #endif
 }
 
-
 #if canImport(UIKit)
     /// The system share sheet for the error report, which closes itself once the report is shared or the sheet
     /// is cancelled.

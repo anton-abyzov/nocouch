@@ -139,9 +139,10 @@ struct CouchControlsOverlay: View {
     }
 
     private func deviceLine(pad: UInt8, device: ControllerDevice) -> Text {
-        guard let account = store.state.accountName(for: pad).map({ StreamerMode.identifier($0, enabled: streamerMode) }) else {
+        guard let name = store.state.accountName(for: pad) else {
             return Text(device.name)
         }
+        let account = StreamerMode.identifier(name, enabled: streamerMode)
         return Text(.playbackCouchControlsAccountOnDevice(account: account, device: device.name))
     }
 

@@ -37,6 +37,8 @@ struct MobileSettingsPanel: View {
     @State private var headerBottom: CGFloat = 0
     @State private var detailFrame: CGRect = .zero
     @State private var panelWidth: CGFloat = 0
+    /// The header's Back and Close buttons, kept out of moves through the page so Up walks every row first.
+    @State private var headerControls: [HeaderControl: CGRect] = [:]
     /// Whether the controller moved since the layout last became split, so settling does not take focus back.
     @State private var movedSinceSplit = false
     @MenuFocusState private var focusedCategory: SettingsRoute?
@@ -84,7 +86,7 @@ struct MobileSettingsPanel: View {
         )
         .onAppear {
             if split, page == nil {
-                page = startPage
+                showPage(startPage)
             }
             if let start = page ?? startPage {
                 restoreCategoryFocus(start)
@@ -94,7 +96,8 @@ struct MobileSettingsPanel: View {
             // Opening on a wide screen settles into the split a moment after the panel appears, and focus can
             // land in the page as the sidebar is built; the chosen category takes it once the layout is still,
             // unless the controller moved meanwhile
-            guard split, (try? await Task.sleep(for: .milliseconds(400))) != nil, split, !movedSinceSplit else {
+            guard split, (try? await Task.sleep(for: .milliseconds(400))) != nil, split,
+                  !movedSinceSplit else {
                 return
             }
             if let page, headerFocus == nil, focusedCategory == nil {
@@ -106,7 +109,7 @@ struct MobileSettingsPanel: View {
             // The width is measured after the panel appears, so the sidebar usually arrives just after it; the
             // rebuilt rows take the focus back
             if isSplit, page == nil {
-                page = startPage
+                showPage(startPage)
             }
             if isSplit, let page, headerFocus == nil {
                 restoreCategoryFocus(page)
@@ -115,9 +118,11 @@ struct MobileSettingsPanel: View {
         .onChange(of: settings.tabs) { _, tabs in
             // A category that left the list, such as a PSN-only one after signing out, gives way to the first
             if let page, !tabs.contains(page) {
-                self.page = split
-                    ? startPage
-                    : nil
+                if split {
+                    showPage(startPage)
+                } else {
+                    self.page = nil
+                }
                 if split, let start = startPage {
                     restoreCategoryFocus(start)
                 }
@@ -168,11 +173,26 @@ struct MobileSettingsPanel: View {
     /// Steps the chosen category with the shoulder buttons in a split panel.
     private func stepCategory(by offset: Int, event: MenuCommandEvent) {
         let order = MobileSettingsCategories.order(settings.tabs)
-        guard split, event.window === owner, let page, let index = order.firstIndex(of: page) else {
+        // Not while typing, which the page change would cut off, nor under a confirmation such as clearing a cache
+        guard split, let window = owner, event.window === window, let page,
+              let index = order.firstIndex(of: page), let navigator,
+              !navigator.isEditingText(in: window), !navigator.inputGate.isPrompting
+        else {
             return
         }
         movedSinceSplit = true
         open(order[(index + offset + order.count) % order.count])
+    }
+
+    /// Shows a category's page beside the sidebar and makes it the chosen settings route, as opening it does.
+    private func showPage(_ route: SettingsRoute?) {
+        guard let route else {
+            return
+        }
+        if settings.route != route {
+            settings.send(.select(route))
+        }
+        page = route
     }
 
     /// The sidebar's width beside the page.
@@ -234,6 +254,12 @@ struct MobileSettingsPanel: View {
                 .glassControlStyle()
                 .focusBorderShape(.circle)
                 .menuFocused($headerFocus, equals: .back)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                    headerControls[.back] = frame
+                }
+                .onDisappear {
+                    headerControls[.back] = nil
+                }
                 .accessibilityLabel(Text(.commonBack))
                 .transition(.opacity)
             }
@@ -249,6 +275,9 @@ struct MobileSettingsPanel: View {
             .glassControlStyle()
             .focusBorderShape(.circle)
             .menuFocused($headerFocus, equals: .close)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                headerControls[.close] = frame
+            }
             .accessibilityLabel(Text(.mobileSettingsCloseSettings))
         }
         .padding(.top, layout.topChromeInset)
@@ -358,17 +387,34 @@ struct MobileSettingsPanel: View {
         #if os(iOS)
             if split {
                 moveInSplit(direction, in: window, navigator: navigator)
-                return true
+            } else {
+                moveInPage(direction, in: window, navigator: navigator)
             }
+            return true
+        #else
+            moveOnMac(direction, in: window, navigator: navigator)
+            return true
         #endif
+    }
+
+    /// Whether a stop is one of the header's buttons, which moves through the page pass over.
+    private func isHeaderControl(_ frame: CGRect) -> Bool {
+        headerControls.values.contains { FocusGeometry.isSameControl($0, frame) }
+    }
+
+    /// The touch panel never shows on a Mac; its moves there follow the page by position.
+    private func moveOnMac(
+        _ direction: MenuMoveDirection,
+        in window: PlatformWindow,
+        navigator: PlatformMenuNavigator
+    ) {
         switch direction {
         case .up:
             let moved = navigator.moveGeometric(
                 .up,
                 in: window,
                 belowGlobalY: headerBottom,
-                allowUnaligned: true,
-                keepsColumn: true
+                allowUnaligned: true
             )
             if !moved {
                 headerFocus = page == nil || split
@@ -376,21 +422,48 @@ struct MobileSettingsPanel: View {
                     : .back
             }
         case .down:
-            // Down keeps to the focused column of controls before crossing to another
             navigator.moveGeometric(
                 .down,
                 in: window,
                 belowGlobalY: headerBottom,
-                allowUnaligned: true,
-                keepsColumn: true
+                allowUnaligned: true
             )
         case .left, .right:
             navigator.moveGeometric(direction, in: window, belowGlobalY: headerBottom)
         @unknown default:
             break
         }
-        return true
     }
+
+    #if os(iOS)
+        /// Moves through a page shown on its own, as on a phone: Up and Down keep to the focused column, reach rows
+        /// scrolled under the header and pass over the header's buttons, which Up reaches once no row lies above.
+        private func moveInPage(
+            _ direction: MenuMoveDirection,
+            in window: PlatformWindow,
+            navigator: PlatformMenuNavigator
+        ) {
+            switch direction {
+            case .up:
+                let moved = navigator.moveGeometric(.up, in: window, reach: .keepingColumn) { frame in
+                    !isHeaderControl(frame)
+                }
+                if !moved {
+                    headerFocus = page == nil
+                        ? .close
+                        : .back
+                }
+            case .down:
+                navigator.moveGeometric(.down, in: window, reach: .keepingColumn) { frame in
+                    frame.midY > headerBottom && !isHeaderControl(frame)
+                }
+            case .left, .right:
+                navigator.moveGeometric(direction, in: window, belowGlobalY: headerBottom)
+            @unknown default:
+                break
+            }
+        }
+    #endif
 
     /// Focuses the page's first control beside the sidebar, below the header.
     private func enterDetail(in window: PlatformWindow) {
@@ -401,7 +474,10 @@ struct MobileSettingsPanel: View {
                 width: detailFrame.width,
                 height: 100_000
             )
-            navigator?.focusEntry(within: page, in: window)
+            if navigator?.focusEntry(within: page, in: window) != true {
+                // A page with nothing to focus, such as one still loading, leaves Close as the way on
+                headerFocus = .close
+            }
         #endif
     }
 
@@ -414,11 +490,11 @@ struct MobileSettingsPanel: View {
             navigator: PlatformMenuNavigator
         ) {
             let inSidebar = focusedCategory != nil
-            // Each pane's column below the header, open downwards so rows scrolled out of sight still count; a
-            // move only ever considers the stops of the pane it starts in
+            // Each pane's column, open upwards and downwards so rows scrolled out of sight either way still count;
+            // a move only ever considers the stops of the pane it starts in
             let reach: CGFloat = 100_000
-            let page = CGRect(x: detailFrame.minX, y: headerBottom, width: detailFrame.width, height: reach)
-            let sidebar = CGRect(x: 0, y: headerBottom, width: max(0, detailFrame.minX), height: reach)
+            let page = CGRect(x: detailFrame.minX, y: -reach, width: detailFrame.width, height: 2 * reach)
+            let sidebar = CGRect(x: 0, y: -reach, width: max(0, detailFrame.minX), height: 2 * reach)
             let pane = inSidebar
                 ? sidebar
                 : page
@@ -439,13 +515,11 @@ struct MobileSettingsPanel: View {
                     navigator.moveGeometric(.right, in: window, within: page)
                 }
             case .up, .down:
-                let moved = navigator.moveGeometric(
-                    direction,
-                    in: window,
-                    within: pane,
-                    allowUnaligned: true,
-                    keepsColumn: true
-                )
+                // Only the pane's own stops count, without the header's Close button, so Up walks every row of
+                // the page before reaching Close
+                let moved = navigator.moveGeometric(direction, in: window, reach: .keepingColumn) { frame in
+                    pane.contains(CGPoint(x: frame.midX, y: frame.midY)) && !isHeaderControl(frame)
+                }
                 if direction == .up, !moved, !inSidebar {
                     headerFocus = .close
                 }

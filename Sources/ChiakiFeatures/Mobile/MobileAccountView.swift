@@ -43,9 +43,12 @@ struct MobileAccountView: View {
         VStack(alignment: .leading, spacing: 20) {
             if let selected = store.selectedProfile {
                 HStack(spacing: 14) {
-                    AccountAvatar(data: selected.avatarData, name: StreamerMode.identifier(selected.name, enabled: streamerMode))
-                        .frame(width: 52, height: 52)
-                        .clipShape(.circle)
+                    AccountAvatar(
+                        data: selected.avatarData,
+                        name: StreamerMode.identifier(selected.name, enabled: streamerMode)
+                    )
+                    .frame(width: 52, height: 52)
+                    .clipShape(.circle)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: StreamerMode.identifier(selected.name, enabled: streamerMode))
                             .font(.title3.weight(.semibold))
@@ -70,9 +73,12 @@ struct MobileAccountView: View {
                             ? .mobileAccountCurrent
                             : nil
                     ) {
-                        AccountAvatar(data: profile.avatarData, name: StreamerMode.identifier(profile.name, enabled: streamerMode))
-                            .frame(width: 29, height: 29)
-                            .clipShape(.circle)
+                        AccountAvatar(
+                            data: profile.avatarData,
+                            name: StreamerMode.identifier(profile.name, enabled: streamerMode)
+                        )
+                        .frame(width: 29, height: 29)
+                        .clipShape(.circle)
                     } action: {
                         store.send(.requested(.selectAccount(profile.id)))
                     }
@@ -342,11 +348,15 @@ struct MobileRow<Icon: View>: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(selected
-            ? .isSelected
-            : [])
+        .accessibilityAddTraits(selectedTraits)
         .focusWithoutGrowth()
         .focusHighlightShape(MobileRowFocus.shape)
+    }
+
+    private var selectedTraits: AccessibilityTraits {
+        selected
+            ? .isSelected
+            : []
     }
 }
 

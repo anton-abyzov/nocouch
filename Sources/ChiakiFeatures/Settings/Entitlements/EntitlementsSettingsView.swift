@@ -61,7 +61,8 @@ public struct EntitlementsSettingsView: View {
                     Text(.settingsEntitlementsNoSavedAccounts).tag(UUID?.none)
                 }
                 ForEach(store.accounts) { account in
-                    Text(verbatim: StreamerMode.identifier(account.name, enabled: streamerMode)).tag(UUID?.some(account.id))
+                    Text(verbatim: StreamerMode.identifier(account.name, enabled: streamerMode))
+                        .tag(UUID?.some(account.id))
                 }
             } label: {
                 Text(.settingsEntitlementsAccount)

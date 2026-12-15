@@ -450,14 +450,7 @@ actor RumbleEngine {
             return sent
         }
         #if os(iOS)
-            // A controller that holds the phone, or that iOS reports no rumble for, rumbles on the phone's own
-            // vibration motor, which is in the player's hands and stronger than iOS's own handheld haptics
-            if device.holdsPhone || (!device.rumble && device.id != ControllerDevice.keyboardID) {
-                if phoneRumbleDevice != device.id {
-                    phoneRumbleDevice = device.id
-                    Self.logPhoneRumble(for: device)
-                }
-                playPhoneRumble(left: UInt8(level.low >> 8), right: UInt8(level.high >> 8), strength: 1)
+            if rumblesOnPhone(device, level: level) {
                 return sent + 1
             }
         #endif
@@ -482,6 +475,28 @@ actor RumbleEngine {
     }
 
     #if os(iOS)
+        /// Plays a level on the phone's own vibration motor when the controller holds the phone, or iOS reports no
+        /// rumble for it: the phone is then in the player's hands, and stronger than iOS's own handheld haptics.
+        ///
+        /// - Parameters:
+        ///   - device: Player one's controller.
+        ///   - level: The mixed rumble level.
+        /// - Returns: Whether the phone played it.
+        private func rumblesOnPhone(_ device: ControllerDevice, level: RumbleLevel) -> Bool {
+            guard device.holdsPhone || (!device.rumble && device.id != ControllerDevice.keyboardID) else {
+                return false
+            }
+            if phoneRumbleDevice != device.id {
+                phoneRumbleDevice = device.id
+                Self.logPhoneRumble(for: device)
+            }
+            playPhoneRumble(left: UInt8(level.low >> 8), right: UInt8(level.high >> 8), strength: 1)
+            return true
+        }
+
+        /// Logs that a controller's rumble plays on the phone's own haptics, and why.
+        ///
+        /// - Parameter device: The controller whose rumble moved to the phone.
         private nonisolated static func logPhoneRumble(for device: ControllerDevice) {
             @Dependency(\.logger) var logger
             logger.enqueue(.controllerDiagnostic(

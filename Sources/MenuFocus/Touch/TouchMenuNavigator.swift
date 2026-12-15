@@ -227,7 +227,6 @@
         ///   - window: The window to move focus in.
         ///   - belowGlobalY: Only stops below this global y position count, when given.
         ///   - allowUnaligned: Whether a vertical move may reach stops out of line with the focused one.
-        ///   - keepsColumn: Whether a vertical move reaches stops out of line only when none in line lies that way.
         ///   - horizontalWeight: How much sideways distance counts against a vertical move.
         /// - Returns: Whether focus moved.
         @discardableResult
@@ -236,17 +235,19 @@
             in window: PlatformWindow,
             belowGlobalY: CGFloat? = nil,
             allowUnaligned: Bool = false,
-            keepsColumn: Bool = false,
             horizontalWeight: CGFloat = 0.1
         ) -> Bool {
+            let geometry = focusStops.geometry
             let target = focusStops.geometric(
                 direction,
                 in: window,
-                belowGlobalY: belowGlobalY,
-                allowUnaligned: allowUnaligned,
-                keepsColumn: keepsColumn,
+                reach: allowUnaligned
+                    ? .unaligned
+                    : .aligned,
                 horizontalWeight: horizontalWeight
-            )
+            ) { frame in
+                belowGlobalY.map { geometry.isBelow(frame, limit: $0) } ?? true
+            }
             return target.map(focus) ?? false
         }
 
@@ -297,25 +298,44 @@
         ///   - direction: The direction pressed.
         ///   - window: The window to move focus in.
         ///   - region: The global rectangle the target's centre must lie in.
-        ///   - allowUnaligned: Whether a vertical move may reach stops out of line with the focused one.
-        ///   - keepsColumn: Whether a vertical move reaches stops out of line only when none in line lies that way.
+        ///   - reach: How far a vertical move may reach beyond the stops in line with the focused one.
         /// - Returns: Whether focus moved.
         @discardableResult
         public func moveGeometric(
             _ direction: MenuMoveDirection,
             in window: PlatformWindow,
             within region: CGRect,
-            allowUnaligned: Bool = false,
-            keepsColumn: Bool = false
+            reach: FocusGeometry.Reach = .aligned
+        ) -> Bool {
+            let target = focusStops
+                .geometric(direction, in: window, reach: reach, horizontalWeight: 0.1) { frame in
+                    region.contains(CGPoint(x: frame.midX, y: frame.midY))
+                }
+            return target.map(focus) ?? false
+        }
+
+        /// Moves focus to the nearest stop in a direction among the stops a filter accepts, such as those below a
+        /// header and not the header's own buttons.
+        ///
+        /// - Parameters:
+        ///   - direction: The direction pressed.
+        ///   - window: The window to move focus in.
+        ///   - reach: How far a vertical move may reach beyond the stops in line with the focused one.
+        ///   - accepts: Whether a stop's global frame may be chosen.
+        /// - Returns: Whether focus moved.
+        @discardableResult
+        public func moveGeometric(
+            _ direction: MenuMoveDirection,
+            in window: PlatformWindow,
+            reach: FocusGeometry.Reach,
+            accepts: (CGRect) -> Bool
         ) -> Bool {
             let target = focusStops.geometric(
                 direction,
                 in: window,
-                belowGlobalY: nil,
-                allowUnaligned: allowUnaligned,
-                keepsColumn: keepsColumn,
+                reach: reach,
                 horizontalWeight: 0.1,
-                within: region
+                accepts: accepts
             )
             return target.map(focus) ?? false
         }
@@ -484,7 +504,8 @@
         /// Every registered stop, in registration order.
         private(set) var registered = [MenuFocusStop]()
 
-        private let geometry = FocusGeometry.touch
+        /// The geometry moves are measured in.
+        let geometry = FocusGeometry.touch
         private var focused = [ObjectIdentifier?: MenuFocusStop]()
 
         /// Registers a focus stop.
@@ -575,19 +596,16 @@
         /// - Parameters:
         ///   - direction: The direction pressed.
         ///   - window: The window.
-        ///   - belowGlobalY: Only stops below this global y position count, when given.
-        ///   - allowUnaligned: Whether a vertical move may reach stops out of line with the focused one.
-        ///   - keepsColumn: Whether a vertical move reaches stops out of line only when none in line lies that way.
+        ///   - reach: How far a vertical move may reach beyond the stops in line with the focused one.
         ///   - horizontalWeight: How much sideways distance counts against a vertical move.
+        ///   - accepts: Whether a stop's global frame may be chosen, such as lying below the header or in a pane.
         /// - Returns: The stop, or `nil` when nothing has focus or no stop lies that way.
         func geometric(
             _ direction: MenuMoveDirection,
             in window: UIWindow,
-            belowGlobalY: CGFloat?,
-            allowUnaligned: Bool,
-            keepsColumn: Bool,
+            reach: FocusGeometry.Reach,
             horizontalWeight: CGFloat,
-            within region: CGRect? = nil
+            accepts: (CGRect) -> Bool
         ) -> MenuFocusStop? {
             guard let current = focusedStop(in: window) else {
                 return nil
@@ -597,15 +615,13 @@
                 stop !== current
                     && FocusGeometry.isStopSized(stop.frame)
                     && !FocusGeometry.isSameControl(stop.frame, origin)
-                    && (belowGlobalY.map { geometry.isBelow(stop.frame, limit: $0) } ?? true)
-                    && (region.map { $0.contains(CGPoint(x: stop.frame.midX, y: stop.frame.midY)) } ?? true)
+                    && accepts(stop.frame)
             }
             let index = geometry.target(
                 toward: direction,
                 from: origin,
                 among: candidates.map(\.frame),
-                allowUnaligned: allowUnaligned,
-                keepsColumn: keepsColumn,
+                reach: reach,
                 horizontalWeight: horizontalWeight
             )
             return index.map { candidates[$0] }
@@ -658,12 +674,12 @@
         }
     }
 
-    /// Scrolls the innermost scroll view under the focused stop so the stop is not cut off.
+    /// Scrolls the innermost scroll view holding the focused stop, and the scroll views enclosing it, so the stop
+    /// is not cut off.
     ///
-    /// Only scroll views that can scroll, hold the stop in their content, are not text views and do not manage their own
-    /// focus scrolling (``SelfManagedFocusScrolling``) are moved. The stop is kept
-    /// ``FocusGeometry/revealMargin`` points from the edge, and the scroll animates unless Reduce Motion is
-    /// on.
+    /// Only scroll views that can scroll, hold the stop in their content, are not text views and do not manage
+    /// their own focus scrolling (``SelfManagedFocusScrolling``) are moved. The stop is kept
+    /// ``FocusGeometry/revealMargin`` points from the edge, and the scroll animates unless Reduce Motion is on.
     @MainActor
     enum TouchScrollReveal {
         /// Reveals a focused stop's frame in a window.
@@ -677,16 +693,75 @@
             }
             var candidates = [(scrollView: UIScrollView, depth: Int)]()
             collectScrollViews(in: window, depth: 0, containing: frame, into: &candidates)
-            // Innermost first, then each enclosing scroll view, so a stop in a shelf below the fold is brought
-            // into view on both axes; every target is worked out before any scroll moves the stop
+            // The innermost scroll view holding the stop, then only the scroll views that enclose it, so a stop in
+            // a shelf below the fold is brought into view on both axes while a scroll view elsewhere, such as the
+            // library behind Settings, is left alone; every target is worked out before any scroll moves the stop
+            let chain = revealChain(among: candidates.map(\.scrollView), depths: candidates.map(\.depth),
+                                    toward: frame, in: window)
             let margin = FocusGeometry.revealMargin
-            let targets = candidates.sorted { $0.depth > $1.depth }.map { candidate in
-                (candidate.scrollView, candidate.scrollView.convert(frame, from: nil)
-                    .insetBy(dx: -margin, dy: -margin))
+            let targets = chain.map { scrollView in
+                (scrollView, scrollView.convert(frame, from: nil).insetBy(dx: -margin, dy: -margin))
             }
             for (scrollView, target) in targets {
                 scrollView.scrollRectToVisible(target, animated: !UIAccessibility.isReduceMotionEnabled)
             }
+        }
+
+        /// The scroll views to move, innermost first: the deepest one inside the tree that is in front where the
+        /// stop shows, and the scroll views enclosing it. When no tree can be told in front, every scroll view
+        /// holding the stop moves, as one alone could be the wrong one.
+        ///
+        /// - Parameters:
+        ///   - scrollViews: The scroll views holding the stop.
+        ///   - depths: Each one's depth in the window.
+        ///   - frame: The stop's frame in global coordinates.
+        ///   - window: The window.
+        /// - Returns: The scroll views, innermost first.
+        private static func revealChain(
+            among scrollViews: [UIScrollView],
+            depths: [Int],
+            toward frame: CGRect,
+            in window: UIWindow
+        ) -> [UIScrollView] {
+            let byDepth = zip(scrollViews, depths).sorted { $0.1 > $1.1 }.map(\.0)
+            // Only the outermost scroll views are tested, so an overlay at a nested shelf's edge cannot rule it out
+            let outermost = scrollViews.filter { scrollView in
+                !scrollViews.contains { $0 !== scrollView && scrollView.isDescendant(of: $0) }
+            }
+            let inFront = outermost.filter { isInFront($0, toward: frame, in: window) }
+            guard let innermost = byDepth.first(where: { scrollView in
+                inFront.contains { scrollView.isDescendant(of: $0) }
+            }) else {
+                return byDepth
+            }
+            return byDepth.filter { innermost.isDescendant(of: $0) }
+        }
+
+        /// Whether a scroll view is the one in front where the stop shows or will show, so a scroll view covered
+        /// by another, such as the library behind the Settings panel, is not taken for the stop's own.
+        ///
+        /// - Parameters:
+        ///   - scrollView: The scroll view.
+        ///   - frame: The stop's frame in global coordinates.
+        ///   - window: The window.
+        /// - Returns: `true` when a touch at the stop's centre, brought inside the scroll view's visible area,
+        ///   lands in the scroll view.
+        private static func isInFront(_ scrollView: UIScrollView, toward frame: CGRect,
+                                      in window: UIWindow) -> Bool {
+            let visible = scrollView.convert(
+                scrollView.bounds.inset(by: scrollView.adjustedContentInset),
+                to: nil
+            )
+            .intersection(window.bounds)
+            .insetBy(dx: 1, dy: 1)
+            guard !visible.isNull, !visible.isEmpty else {
+                return false
+            }
+            let point = CGPoint(
+                x: min(max(frame.midX, visible.minX), visible.maxX),
+                y: min(max(frame.midY, visible.minY), visible.maxY)
+            )
+            return window.hitTest(point, with: nil)?.isDescendant(of: scrollView) ?? false
         }
 
         private static func collectScrollViews(
@@ -718,8 +793,11 @@
             // On screen, the scroll view must cover the stop across the axis it cannot scroll along, which rules
             // out unrelated scroll views elsewhere on screen whose content happens to extend under the stop
             let visible = scrollView.convert(scrollView.bounds, to: nil)
-            let scrollsVertically = scrollView.contentSize.height > scrollView.bounds.height
-            let scrollsHorizontally = scrollView.contentSize.width > scrollView.bounds.width
+            let inset = scrollView.adjustedContentInset
+            let scrollsVertically = scrollView.contentSize.height + inset.top + inset.bottom
+                > scrollView.bounds.height
+            let scrollsHorizontally = scrollView.contentSize.width + inset.left + inset.right
+                > scrollView.bounds.width
             guard scrollsVertically || scrollsHorizontally else {
                 return false
             }
@@ -730,12 +808,12 @@
                 return false
             }
             let local = scrollView.convert(frame, from: nil)
-            let inset = scrollView.adjustedContentInset
             let content = CGRect(
                 x: -inset.left,
                 y: -inset.top,
                 width: max(scrollView.contentSize.width, scrollView.bounds.width) + inset.left + inset.right,
-                height: max(scrollView.contentSize.height, scrollView.bounds.height) + inset.top + inset.bottom
+                height: max(scrollView.contentSize.height, scrollView.bounds.height)
+                    + inset.top + inset.bottom
             )
             return content.intersects(local)
         }

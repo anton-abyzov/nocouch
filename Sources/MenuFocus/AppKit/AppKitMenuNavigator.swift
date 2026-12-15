@@ -320,7 +320,6 @@
         ///   - window: The window to move focus in.
         ///   - belowGlobalY: Only stops below this SwiftUI global y position count, when given.
         ///   - allowUnaligned: Whether a vertical move may reach stops out of line with the focused one.
-        ///   - keepsColumn: Whether a vertical move reaches stops out of line only when none in line lies that way.
         ///   - horizontalWeight: How much sideways distance counts against a vertical move.
         /// - Returns: Whether focus moved.
         @discardableResult
@@ -329,7 +328,6 @@
             in window: PlatformWindow,
             belowGlobalY: CGFloat? = nil,
             allowUnaligned: Bool = false,
-            keepsColumn: Bool = false,
             horizontalWeight: CGFloat = 0.1
         ) -> Bool {
             let moved = mover.moveGeometric(
@@ -337,7 +335,6 @@
                 in: window,
                 belowGlobalY: belowGlobalY,
                 allowUnaligned: allowUnaligned,
-                keepsColumn: keepsColumn,
                 horizontalWeight: horizontalWeight
             )
             if moved {

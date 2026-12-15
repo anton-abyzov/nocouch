@@ -99,6 +99,27 @@ import Testing
         }
     }
 
+    @Test func aShareStartedBeforeThePageClosedIsDroppedWhenItOpensAgain() async {
+        var state = DeveloperSettingsFeature.State()
+        state.report = .building(operation(9))
+        state.buildingShare = true
+        let store = TestStore(initialState: state) {
+            DeveloperSettingsFeature()
+        } withDependencies: {
+            $0.uuid = .incrementing
+            $0.logSettings.health = {
+                true
+            }
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.appeared) {
+            $0.report = .idle
+            $0.buildingShare = false
+        }
+        await store.send(.reportShareReady(operation(9), URL(fileURLWithPath: "/tmp/report.txt")))
+        #expect(store.state.sharedReport == nil)
+    }
+
     @Test func takionVersionTitlesNameTheDefaultsAndTheBuildPin() {
         #expect(String(localized: DeveloperSettings.versionTitle(for: 0, build: 0)) == "Automatic")
         #expect(String(localized: DeveloperSettings.versionTitle(for: 0, build: 12)) == "Automatic (v12)")

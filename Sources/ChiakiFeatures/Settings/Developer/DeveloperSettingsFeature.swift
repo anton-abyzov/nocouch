@@ -143,8 +143,12 @@ public struct DeveloperSettingsFeature {
             case .takion, .delegate:
                 return .none
             case .appeared:
-                // A share finished after the page closed is not shown when the page opens again
+                // A share started before the page closed is not shown when the page opens again
                 state.sharedReport = nil
+                if state.buildingShare {
+                    state.report = .idle
+                    state.buildingShare = false
+                }
                 let id = OperationID(uuid: uuid())
                 state.logHealth = .checking(id)
                 state.buildTakionVersions = Dictionary(

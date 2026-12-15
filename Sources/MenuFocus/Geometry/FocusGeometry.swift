@@ -154,6 +154,18 @@ public struct FocusGeometry: Sendable {
         return abs(frame.midX - origin.midX) + 0.25 * abs(frame.midY - origin.midY)
     }
 
+    /// How far a vertical move may reach beyond the frames in line with the focused one.
+    public enum Reach: Sendable {
+        /// Only frames in line with the focused one.
+        case aligned
+        /// Any frame that way, the closest winning.
+        case unaligned
+        /// Frames in line first, so a page laid out in columns fills one column before crossing to the next; the
+        /// column spans the focused frame and those in line with it, so a grid's narrower items in a partly
+        /// filled last row still count. Frames out of line count only when none in line lies that way.
+        case keepingColumn
+    }
+
     /// Chooses the frame focus should move to.
     ///
     /// Only frames beyond the origin in the direction count. Of those, frames in line with the origin win;
@@ -165,8 +177,6 @@ public struct FocusGeometry: Sendable {
     ///   - origin: The focused control's frame.
     ///   - frames: The candidate frames, already filtered to focus stops other than the origin.
     ///   - allowUnaligned: Whether a vertical move may reach frames out of line with the origin.
-    ///   - keepsColumn: Whether a vertical move reaches frames out of line only when none in line lies that way,
-    ///     so a page laid out in columns fills one column before crossing to the next.
     ///   - horizontalWeight: How much sideways distance counts against a vertical move.
     /// - Returns: The index in `frames` of the chosen frame, or `nil` when no frame lies that way.
     public func target(
@@ -174,7 +184,36 @@ public struct FocusGeometry: Sendable {
         from origin: CGRect,
         among frames: [CGRect],
         allowUnaligned: Bool = false,
-        keepsColumn: Bool = false,
+        horizontalWeight: CGFloat = 0.1
+    ) -> Int? {
+        target(
+            toward: direction,
+            from: origin,
+            among: frames,
+            reach: allowUnaligned
+                ? .unaligned
+                : .aligned,
+            horizontalWeight: horizontalWeight
+        )
+    }
+
+    /// Chooses the frame focus should move to, reaching as far as `reach` allows.
+    ///
+    /// Only frames beyond the origin in the direction count. Horizontal moves only ever reach frames in line.
+    /// The closest by ``score(_:from:toward:horizontalWeight:)`` is chosen.
+    ///
+    /// - Parameters:
+    ///   - direction: The direction pressed.
+    ///   - origin: The focused control's frame.
+    ///   - frames: The candidate frames, already filtered to focus stops other than the origin.
+    ///   - reach: How far a vertical move may reach beyond the frames in line.
+    ///   - horizontalWeight: How much sideways distance counts against a vertical move.
+    /// - Returns: The index in `frames` of the chosen frame, or `nil` when no frame lies that way.
+    public func target(
+        toward direction: MenuMoveDirection,
+        from origin: CGRect,
+        among frames: [CGRect],
+        reach: Reach,
         horizontalWeight: CGFloat = 0.1
     ) -> Int? {
         let ahead = frames.indices.filter { index in
@@ -184,17 +223,16 @@ public struct FocusGeometry: Sendable {
             Self.isAligned(frames[index], with: origin, toward: direction)
         }
         let eligible: [Int]
-        if keepsColumn, allowUnaligned, direction.isVertical, !aligned.isEmpty {
-            // The column spans the origin and everything in line with it ahead, so a grid's narrower items in a
-            // partly filled last row still count while the other column, clear of that span, does not
+        switch (reach, direction.isVertical) {
+        case (.keepingColumn, true) where !aligned.isEmpty:
             let minX = aligned.map { frames[$0].minX }.reduce(origin.minX, min)
             let maxX = aligned.map { frames[$0].maxX }.reduce(origin.maxX, max)
             eligible = ahead.filter { index in
                 min(frames[index].maxX, maxX) - max(frames[index].minX, minX) > 0
             }
-        } else if allowUnaligned, direction.isVertical {
+        case (.unaligned, true), (.keepingColumn, true):
             eligible = ahead
-        } else {
+        default:
             eligible = aligned
         }
         return eligible.min { first, second in

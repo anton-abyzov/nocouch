@@ -146,10 +146,10 @@ struct FocusEngineTests {
             toward: .down, from: origin, among: [otherColumn, sameColumn], allowUnaligned: true
         ) == 0)
         #expect(FocusGeometry.touch.target(
-            toward: .down, from: origin, among: [otherColumn, sameColumn], allowUnaligned: true, keepsColumn: true
+            toward: .down, from: origin, among: [otherColumn, sameColumn], reach: .keepingColumn
         ) == 1)
         #expect(FocusGeometry.touch.target(
-            toward: .down, from: origin, among: [otherColumn], allowUnaligned: true, keepsColumn: true
+            toward: .down, from: origin, among: [otherColumn], reach: .keepingColumn
         ) == 0)
     }
 
@@ -162,7 +162,7 @@ struct FocusEngineTests {
         let otherColumn = CGRect(x: 420, y: 150, width: 360, height: 50)
         #expect(FocusGeometry.touch.target(
             toward: .down, from: origin, among: [fullWidthRow, lastRowSwatch, otherColumn],
-            allowUnaligned: true, keepsColumn: true
+            reach: .keepingColumn
         ) == 1)
     }
 

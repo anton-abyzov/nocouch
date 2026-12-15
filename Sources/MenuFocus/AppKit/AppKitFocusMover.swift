@@ -47,7 +47,6 @@
         ///   - window: The window to move focus in.
         ///   - belowGlobalY: Only stops below this SwiftUI global y position count, when given.
         ///   - allowUnaligned: Whether a vertical move may reach stops out of line with the focused one.
-        ///   - keepsColumn: Whether a vertical move reaches stops out of line only when none in line lies that way.
         ///   - horizontalWeight: How much sideways distance counts against a vertical move.
         /// - Returns: Whether focus moved.
         func moveGeometric(
@@ -55,7 +54,6 @@
             in window: PlatformWindow,
             belowGlobalY: CGFloat?,
             allowUnaligned: Bool,
-            keepsColumn: Bool,
             horizontalWeight: CGFloat
         ) -> Bool {
             let limit = belowGlobalY.flatMap { globalY in
@@ -78,7 +76,6 @@
                 from: origin,
                 among: candidates.map(\.frame),
                 allowUnaligned: allowUnaligned,
-                keepsColumn: keepsColumn,
                 horizontalWeight: horizontalWeight
             ) else {
                 return false

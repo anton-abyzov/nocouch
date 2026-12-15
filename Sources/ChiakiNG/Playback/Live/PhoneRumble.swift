@@ -57,8 +57,9 @@
         private var paused = false
         /// When a failed start may be tried again, so a failing engine is not rebuilt for every level.
         private var retryAfter: ContinuousClock.Instant?
-        /// Whether this stream already logged that the engine started or could not start.
+        /// Whether this stream already logged that the engine started.
         private var loggedStart = false
+        /// Whether this stream already logged that the engine could not start.
         private var loggedFailure = false
         /// Whether a stream is playing. Rumble reaches the phone on main-actor tasks that can arrive after the
         /// stream ended, so levels are ignored from ``stop()`` until the next ``begin()``, rather than starting an
@@ -158,7 +159,10 @@
         private func start() -> CHHapticAdvancedPatternPlayer? {
             guard CHHapticEngine.capabilitiesForHardware().supportsHaptics else {
                 phase = .unsupported
-                Self.log(.warning, "Phone rumble: this device reports no haptics, so rumble cannot play on it")
+                Self.log(
+                    .warning,
+                    "Phone rumble: this device reports no haptics, so rumble cannot play on it"
+                )
                 return nil
             }
             var started: CHHapticEngine?
@@ -215,6 +219,11 @@
             }
         }
 
+        /// Writes a controller log line about the phone's haptics.
+        ///
+        /// - Parameters:
+        ///   - level: The line's level.
+        ///   - message: The line.
         private static func log(_ level: LogLevel, _ message: String) {
             @Dependency(\.logger) var logger
             logger.enqueue(.diagnostic(.controller, level, message))

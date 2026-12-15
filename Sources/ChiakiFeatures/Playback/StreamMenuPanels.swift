@@ -1057,6 +1057,7 @@ private struct StreamMenuSwitchToggleStyle: ToggleStyle {
 /// The row a ``StreamMenuSwitchToggleStyle`` draws, outlined while the controller focuses it and dimmed when the
 /// toggle is disabled.
 private struct StreamMenuSwitchRow: View {
+    /// The toggle's label and state.
     let configuration: ToggleStyleConfiguration
 
     @Environment(\.menuItemFocused) private var focused
@@ -1090,13 +1091,17 @@ private struct StreamMenuSwitchRow: View {
         }
         .buttonStyle(.plain)
         .focusable(false)
-        .opacity(isEnabled
-            ? 1
-            : 0.45)
+        .opacity(dimmedOpacity)
         .accessibilityRepresentation {
             Toggle(isOn: configuration.$isOn) {
                 configuration.label
             }
         }
+    }
+
+    private var dimmedOpacity: Double {
+        isEnabled
+            ? 1
+            : 0.45
     }
 }

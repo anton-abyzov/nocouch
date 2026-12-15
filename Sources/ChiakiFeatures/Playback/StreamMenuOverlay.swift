@@ -433,21 +433,15 @@ extension StreamMenuOverlay {
                     : .infinity) {
                         fittedPanelContent
                     }
-                    .frame(maxWidth: layout.touch
-                        ? 560
-                        : 700, alignment: layout.touch
-                        ? .leading
-                        : .center)
-                    .padding(layout.isCompact
-                        ? 14
-                        : 24)
-                        .tint(Palette.accent)
-                        .glassPanel(.large)
-                        .shadow(color: .black.opacity(0.25), radius: 28, y: 12)
-                        .overlay {
-                            FocusHighlightOverlay()
-                                .allowsHitTesting(false)
-                        }
+                    .frame(maxWidth: panelMaxWidth, alignment: panelAlignment)
+                    .padding(panelPadding)
+                    .tint(Palette.accent)
+                    .glassPanel(.large)
+                    .shadow(color: .black.opacity(0.25), radius: 28, y: 12)
+                    .overlay {
+                        FocusHighlightOverlay()
+                            .allowsHitTesting(false)
+                    }
                 rail
             }
             .menuFocusSection()
@@ -525,6 +519,24 @@ extension StreamMenuOverlay {
             }
             .frame(maxWidth: .infinity, minHeight: 180)
         }
+    }
+
+    private var panelMaxWidth: CGFloat {
+        layout.touch
+            ? 560
+            : 700
+    }
+
+    private var panelAlignment: Alignment {
+        layout.touch
+            ? .leading
+            : .center
+    }
+
+    private var panelPadding: CGFloat {
+        layout.isCompact
+            ? 14
+            : 24
     }
 
     private var rail: some View {
@@ -960,7 +972,11 @@ private struct CappedHeight: Layout {
     let cap: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let offered = ProposedViewSize(width: proposal.width, height: min(proposal.height ?? cap, cap))
+        // An unspecified height stays unspecified without a cap, so nothing is told it has endless room
+        let height = proposal.height.map { min($0, cap) } ?? (cap.isFinite
+            ? cap
+            : nil)
+        let offered = ProposedViewSize(width: proposal.width, height: height)
         return subviews.first?.sizeThatFits(offered) ?? .zero
     }
 

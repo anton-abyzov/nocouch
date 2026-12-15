@@ -62,7 +62,6 @@ public protocol MenuNavigator: AnyObject {
     ///   - window: The window to move focus in.
     ///   - belowGlobalY: Only controls below this SwiftUI global y position count, when given.
     ///   - allowUnaligned: Whether a vertical move may reach controls out of line with the focused one.
-    ///   - keepsColumn: Whether a vertical move reaches controls out of line only when none in line lies that way.
     ///   - horizontalWeight: How much sideways distance counts against a vertical move.
     /// - Returns: Whether focus moved.
     @discardableResult
@@ -71,7 +70,6 @@ public protocol MenuNavigator: AnyObject {
         in window: PlatformWindow,
         belowGlobalY: CGFloat?,
         allowUnaligned: Bool,
-        keepsColumn: Bool,
         horizontalWeight: CGFloat
     ) -> Bool
 
