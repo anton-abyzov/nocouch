@@ -238,20 +238,38 @@
         }
 
         private func confirm(in window: PlatformWindow) {
-            if handlers.activateModal(in: window) || handlers.activate(in: window) {
+            if handlers.activateModal(in: window) {
+                diagnostics.log("Confirm: taken by a modal")
+                return
+            }
+            if handlers.activate(in: window) {
+                diagnostics.log("Confirm: taken by the screen")
                 return
             }
             guard let stop = focusedStop(in: window) else {
+                diagnostics.log("Confirm: nothing has focus")
                 return
             }
+            let owner = switch stop.window {
+            case .none:
+                "no window"
+            case .some(let held) where held === window:
+                "this window"
+            case .some:
+                "another window"
+            }
+            let place = "\(stop.frame.integral), \(owner)"
             if stop.isEditing() {
+                diagnostics.log("Confirm: ends text entry at \(place)")
                 send(.return, in: window)
                 return
             }
             if send(.space, in: window) {
+                diagnostics.log("Confirm: pressed the control at \(place)")
                 return
             }
             if !handlers.activateText(in: window) {
+                diagnostics.log("Confirm: no handler at \(place), starts text entry")
                 stop.edit(true)
             }
         }
@@ -588,9 +606,16 @@
         /// - Parameter stop: The stop.
         func gained(_ stop: MenuFocusStop) {
             let window = stop.window.map(ObjectIdentifier.init)
-            let previous = focused[window]
+            // Any other stop holding focus in the same window, including one filed under no window because it
+            // took focus before its window was known, so only one stop answers for each window
+            let others = focused.filter { key, held in
+                held !== stop && (key == window || (stop.window != nil && held.window === stop.window))
+            }
+            for key in others.keys {
+                focused[key] = nil
+            }
             focused[window] = stop
-            if let previous, previous !== stop {
+            for previous in others.values {
                 previous.edit(false)
                 previous.release()
             }
@@ -621,11 +646,26 @@
         /// - Parameter window: The window.
         /// - Returns: The stop, if one has focus.
         func focusedStop(in window: UIWindow?) -> MenuFocusStop? {
+            forgetDeparted()
+            // By the window the stop is in now: a stop can take focus before its window is known, as when the
+            // library comes back after a stream, and is then filed under no window
+            if let window, let stop = focused.values.first(where: { $0.window === window }) {
+                return stop
+            }
             if let stop = focused[window.map(ObjectIdentifier.init)] {
                 return stop
             }
             return focused.values.first { stop in
                 stop.window == nil || window == nil
+            }
+        }
+
+        /// Forgets focus held in a window that has gone, such as a stream's: its stops never disappear
+        /// normally, and one left behind would otherwise answer for a window that has no focused stop of
+        /// its own.
+        private func forgetDeparted() {
+            for (window, stop) in focused where window != nil && stop.window == nil {
+                focused[window] = nil
             }
         }
 
