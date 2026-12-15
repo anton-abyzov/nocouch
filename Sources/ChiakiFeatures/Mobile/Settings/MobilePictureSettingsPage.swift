@@ -61,6 +61,15 @@ private struct MobileConsolePictureForm: View {
 
     @State private var routeChoice = PictureSettingsView.RouteChoice.home
 
+    /// The full screen streaming switch, which only a Mac has: an iPhone or iPad always streams full screen.
+    private var fullScreenStreams: Binding<Bool>? {
+        #if os(macOS)
+            $store.draft.fullScreenStreams
+        #else
+            nil
+        #endif
+    }
+
     var body: some View {
         MobileSettingsForm {
             MobileSettingsGroup(
@@ -104,7 +113,7 @@ private struct MobileConsolePictureForm: View {
                     route: routeChoice.route,
                     displaySupportsHDR: DisplayDynamicRange.supportsHDR
                 ) == .hevcHDR,
-                fullScreen: $store.draft.fullScreenStreams
+                fullScreen: fullScreenStreams
             )
             .disabled(!store.isEditable)
             MobilePictureColourGroup(

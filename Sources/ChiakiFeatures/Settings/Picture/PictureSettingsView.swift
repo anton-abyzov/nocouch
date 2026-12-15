@@ -39,6 +39,15 @@ struct PictureSettingsView: View {
     @Bindable var store: StoreOf<PersistedSettingFeature<PictureSettings>>
     @State private var routeChoice = RouteChoice.home
 
+    /// The full screen streaming switch, which only a Mac has: an iPhone or iPad always streams full screen.
+    private var fullScreenStreams: Binding<Bool>? {
+        #if os(macOS)
+            $store.draft.fullScreenStreams
+        #else
+            nil
+        #endif
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             HStack {
@@ -84,7 +93,7 @@ struct PictureSettingsView: View {
                     route: routeChoice.route,
                     displaySupportsHDR: DisplayDynamicRange.supportsHDR
                 ) == .hevcHDR,
-                fullScreen: $store.draft.fullScreenStreams
+                fullScreen: fullScreenStreams
             )
             PictureColourGroup(
                 adjustments: $store.draft.adjustments,
