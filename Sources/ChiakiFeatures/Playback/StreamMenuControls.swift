@@ -126,6 +126,10 @@ struct StreamMenuDropdown<Option: Hashable>: View {
     var body: some View {
         let row = HStack(spacing: 8) {
             Text(title)
+            if layout.touch {
+                // A touch screen lays the dropdown out as a settings row: the title leading, the value trailing
+                Spacer(minLength: 12)
+            }
             Menu {
                 ForEach(options, id: \.self) { option in
                     SwiftUI.Button {
@@ -156,6 +160,9 @@ struct StreamMenuDropdown<Option: Hashable>: View {
             .accessibilityValue(optionTitle(selection))
             .focusable(false)
         }
+        .frame(maxWidth: layout.touch
+            ? .infinity
+            : nil, alignment: .leading)
         .nativeMenuAnchor(menuAnchor)
         if let focus {
             row

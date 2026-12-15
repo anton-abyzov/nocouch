@@ -107,6 +107,7 @@ public struct RootView: View {
         .ignoresSafeArea(.container, edges: [.top, .horizontal])
         #if os(iOS) && DEBUG
             .modifier(VirtualGamepadPreview())
+            .modifier(StreamMenuPreview())
         #endif
             .background(WindowAccessor { hostWindow = $0 })
             .task {

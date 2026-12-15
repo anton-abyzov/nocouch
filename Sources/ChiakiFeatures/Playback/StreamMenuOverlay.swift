@@ -393,9 +393,27 @@ extension StreamMenuOverlay {
             : DynamicTypeSize.xSmall...DynamicTypeSize.accessibility5
     }
 
+    /// The tallest a panel grows on a touch screen: the room above the dock, so it scrolls rather than running
+    /// off the screen.
+    private var touchPanelHeight: CGFloat {
+        guard overlayHeight > 0 else {
+            // Not measured yet: the parent's room bounds the panel until it is
+            return .infinity
+        }
+        let dock: CGFloat = layout.isCompact
+            ? 72
+            : 96
+        let padding: CGFloat = layout.isCompact
+            ? 28
+            : 48
+        return max(120, overlayHeight - layout.topChromeInset - bottomMargin - dock - padding - 16)
+    }
+
     private var fittedPanelContent: some View {
         ViewThatFits(in: .vertical) {
+            // At its own height, so a short panel stays short under a height limit rather than filling it
             panelContent
+                .fixedSize(horizontal: false, vertical: true)
             ScrollView(.vertical) {
                 panelContent
                     .padding(Self.focusGrowthRoom)
@@ -410,8 +428,16 @@ extension StreamMenuOverlay {
         VStack(spacing: layout.isCompact
             ? 8
             : 14) {
-                fittedPanelContent
-                    .frame(maxWidth: 700)
+                CappedHeight(cap: layout.touch
+                    ? touchPanelHeight
+                    : .infinity) {
+                        fittedPanelContent
+                    }
+                    .frame(maxWidth: layout.touch
+                        ? 560
+                        : 700, alignment: layout.touch
+                        ? .leading
+                        : .center)
                     .padding(layout.isCompact
                         ? 14
                         : 24)
@@ -924,5 +950,21 @@ struct StreamBrightnessMeasureCard: View {
         case .down:
             .down
         }
+    }
+}
+
+/// Offers its content no more than a height, keeping the content's own height when it is shorter, so a short
+/// panel stays short while a tall one is told to scroll.
+private struct CappedHeight: Layout {
+    /// The most height offered.
+    let cap: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let offered = ProposedViewSize(width: proposal.width, height: min(proposal.height ?? cap, cap))
+        return subviews.first?.sizeThatFits(offered) ?? .zero
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
     }
 }

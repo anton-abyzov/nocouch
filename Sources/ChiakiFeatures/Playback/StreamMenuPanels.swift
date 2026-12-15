@@ -358,7 +358,7 @@ struct StreamMenuPanelContent: View {
                 sessionPanel
             }
         }
-        .toggleStyle(AccentCheckboxToggleStyle(focusable: focus == nil))
+        .modifier(StreamMenuToggleStyle(focusable: focus == nil))
     }
 
     private var picturePanel: some View {
@@ -1026,6 +1026,77 @@ struct StreamMenuMicrophoneControl: View {
             Text(.playbackMenuMicrophoneConsoleRejected)
         case .captureUnavailable(let detail), .interrupted(let detail):
             Text(detail)
+        }
+    }
+}
+
+/// The stream menu's toggles: iOS switches trailing a full-width row on a touch screen, as in the system Settings
+/// app, and accent checkboxes elsewhere.
+private struct StreamMenuToggleStyle: ViewModifier {
+    /// Whether a checkbox takes keyboard focus itself, when the menu has no controller focus of its own.
+    let focusable: Bool
+
+    @Environment(\.screenLayout) private var layout
+
+    func body(content: Content) -> some View {
+        if layout.touch {
+            content.toggleStyle(StreamMenuSwitchToggleStyle())
+        } else {
+            content.toggleStyle(AccentCheckboxToggleStyle(focusable: focusable))
+        }
+    }
+}
+
+/// A toggle as a settings row: its label leading and a switch trailing, the whole row one button that toggles it.
+private struct StreamMenuSwitchToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        StreamMenuSwitchRow(configuration: configuration)
+    }
+}
+
+/// The row a ``StreamMenuSwitchToggleStyle`` draws, outlined while the controller focuses it and dimmed when the
+/// toggle is disabled.
+private struct StreamMenuSwitchRow: View {
+    let configuration: ToggleStyleConfiguration
+
+    @Environment(\.menuItemFocused) private var focused
+    @Environment(\.inputMode) private var inputMode
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        SwiftUI.Button {
+            configuration.isOn.toggle()
+        } label: {
+            HStack(spacing: 12) {
+                configuration.label
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                // Drawn only: the row's button toggles, so a tap on the switch cannot toggle twice
+                Toggle("", isOn: .constant(configuration.isOn))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .tint(Palette.accent)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .contentShape(.rect)
+            .background {
+                if inputMode.shows(focused) {
+                    RoundedRectangle(cornerRadius: 12)
+                        .strokeBorder(Palette.accent, lineWidth: 2)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .focusable(false)
+        .opacity(isEnabled
+            ? 1
+            : 0.45)
+        .accessibilityRepresentation {
+            Toggle(isOn: configuration.$isOn) {
+                configuration.label
+            }
         }
     }
 }
