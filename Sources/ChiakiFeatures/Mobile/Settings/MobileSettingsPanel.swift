@@ -330,13 +330,60 @@ struct MobileSettingsPanel: View {
             return
         }
         let target = owner
-        navigator?.ensureFocus(in: target) {} apply: { [navigator, headerBottom] in
-            guard let target else {
-                return
+        #if os(iOS)
+            // The chosen row keeps focus as it slides away with the categories, so the page takes it whenever
+            // nothing on screen below the header has it, until the categories are gone
+            focusedCategory = nil
+            Task { @MainActor [navigator, headerBottom] in
+                for delay in [80, 170, 200, 250] {
+                    try? await Task.sleep(for: .milliseconds(delay))
+                    // Focus the user moved to the header since stays there, while a category row that took focus
+                    // as it fades away, with Reduce Motion on, gives it up
+                    guard let navigator, let target, page == route, headerFocus == nil,
+                          focusedCategory != nil || !Self.holdsPageFocus(
+                              navigator.focusFrame(in: target),
+                              below: headerBottom,
+                              in: target
+                          )
+                    else {
+                        continue
+                    }
+                    // Only rows on screen, as the categories' rows are still registered while they slide away
+                    let rows = CGRect(
+                        x: 0,
+                        y: headerBottom,
+                        width: target.bounds.width,
+                        height: max(0, target.bounds.height - headerBottom)
+                    )
+                    _ = navigator.focusEntry(within: rows, in: target)
+                }
             }
-            navigator?.focusEntry(belowGlobalY: headerBottom, in: target)
-        }
+        #else
+            navigator?.ensureFocus(in: target) {} apply: { [navigator, headerBottom] in
+                guard let target else {
+                    return
+                }
+                navigator?.focusEntry(belowGlobalY: headerBottom, in: target)
+            }
+        #endif
     }
+
+    #if os(iOS)
+        /// Whether focus is on a page row: on screen and below the header.
+        ///
+        /// - Parameters:
+        ///   - frame: The focused control's global frame, if any.
+        ///   - headerBottom: The header's bottom edge in global coordinates.
+        ///   - window: The window.
+        /// - Returns: `true` when a row on screen below the header has focus.
+        static func holdsPageFocus(_ frame: CGRect?, below headerBottom: CGFloat,
+                                   in window: UIWindow) -> Bool {
+            guard let frame else {
+                return false
+            }
+            return frame.midY > headerBottom && window.bounds.contains(CGPoint(x: frame.midX, y: frame.midY))
+        }
+    #endif
 
     private func leave(_ route: SettingsRoute) {
         navigator?.endEditing()
