@@ -355,7 +355,10 @@ struct StreamDiagnosticsControls: View {
 
     private var levelSwitcher: some View {
         HStack(spacing: 2) {
-            ForEach(StreamDiagnosticsAppearance.Level.allCases.filter(\.visible), id: \.self) { level in
+            ForEach(
+                StreamDiagnosticsAppearance.Level.offered(fullFits: !layout.isShort).filter(\.visible),
+                id: \.self
+            ) { level in
                 Button {
                     selectLevel(level)
                 } label: {

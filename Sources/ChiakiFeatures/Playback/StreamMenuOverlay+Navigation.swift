@@ -228,7 +228,7 @@ extension StreamMenuOverlay {
     /// brightness while the HDR heatmap shows, and the connection tips topics.
     var statisticsRows: [[StreamMenuControl]] {
         [
-            StreamDiagnosticsAppearance.Level.allCases.map {
+            StreamDiagnosticsAppearance.Level.offered(fullFits: !layout.isShort).map {
                 .statisticsOverlay($0.rawValue)
             },
             StreamDiagnosticsAppearance.Glass.allCases.map {

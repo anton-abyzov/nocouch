@@ -37,6 +37,39 @@ public struct StreamDiagnosticsAppearance: Codable, Equatable, Sendable {
             self != .off
         }
 
+        /// The levels to offer: all of them, or all but ``full`` on a screen too short for it, where it could
+        /// only scroll.
+        ///
+        /// - Parameter fullFits: Whether the screen is tall enough for ``full``.
+        /// - Returns: The levels in order.
+        public static func offered(fullFits: Bool) -> [Level] {
+            fullFits
+                ? allCases
+                : allCases.filter { $0 != .full }
+        }
+
+        /// The level to show for this choice: ``standard`` for ``full`` on a screen too short for it, so the
+        /// choice comes back on a taller one.
+        ///
+        /// - Parameter fullFits: Whether the screen is tall enough for ``full``.
+        /// - Returns: The level to show.
+        public func shown(fullFits: Bool) -> Level {
+            !fullFits && self == .full
+                ? .standard
+                : self
+        }
+
+        /// The level a toggle moves to from the level shown, skipping ``full`` on a screen too short for it.
+        ///
+        /// - Parameter fullFits: Whether the screen is tall enough for ``full``.
+        /// - Returns: The next level.
+        public func nextShown(fullFits: Bool) -> Level {
+            let next = shown(fullFits: fullFits).nextShown
+            return !fullFits && next == .full
+                ? .off
+                : next
+        }
+
         /// The level a toggle moves to, cycling back to ``off`` after ``full``.
         public var nextShown: Level {
             switch self {

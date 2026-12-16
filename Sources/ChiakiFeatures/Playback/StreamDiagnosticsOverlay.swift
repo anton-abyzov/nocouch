@@ -20,8 +20,12 @@ struct StreamDiagnosticsOverlay: View {
     static let narrowColumns = 1
     /// The margin between the overlay's surfaces and the screen edge, before the screen's own side inset.
     static let edgeMargin: CGFloat = 28
+    /// The margin on a compact screen, narrow enough for a phone in landscape to fit every card in one row.
+    static let compactEdgeMargin: CGFloat = 16
     /// The height of the stream's top controls row below the top chrome inset, which the panel starts under.
     static let topControlsRow: CGFloat = 56
+    /// How far the detailed panel fades out at the bottom of the screen when it scrolls.
+    static let scrollFade: CGFloat = 28
 
     /// Report the panel shows.
     let report: StreamDiagnosticsReport
@@ -42,13 +46,13 @@ struct StreamDiagnosticsOverlay: View {
 
     var body: some View {
         ZStack {
-            if appearance.level.visible {
+            if shown.level.visible {
                 fittedPanel
                     .environment(\.colorScheme, .dark)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .padding(.horizontal, Self.edgeMargin + layout.sideInset)
+                    .padding(.horizontal, edgeMargin + layout.sideInset)
                     .padding(.top, layout.topChromeInset + Self.topControlsRow)
-                    .padding(.bottom, Self.edgeMargin)
+                    .padding(.bottom, edgeMargin)
                     .offset(
                         x: settledOffset.width + dragOffset.width,
                         y: settledOffset.height + dragOffset.height
@@ -57,11 +61,11 @@ struct StreamDiagnosticsOverlay: View {
             if analysisMode != .off {
                 StreamVideoAnalysisLegend(mode: analysisMode, report: report)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                    .padding(.leading, Self.edgeMargin + layout.sideInset)
-                    .padding(.bottom, Self.edgeMargin)
+                    .padding(.leading, edgeMargin + layout.sideInset)
+                    .padding(.bottom, edgeMargin)
             }
         }
-        .allowsHitTesting(appearance.level.visible)
+        .allowsHitTesting(shown.level.visible)
     }
 
     private var fittedPanel: some View {
@@ -73,6 +77,17 @@ struct StreamDiagnosticsOverlay: View {
                 columnFittedPanel
             }
             .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicatorsFlash(onAppear: true)
+            // The panel fades out at the bottom edge, so it reads as continuing below rather than cut off, and
+            // ends that far above it, so its last row scrolls clear of the fade
+            .contentMargins(.bottom, Self.scrollFade, for: .scrollContent)
+            .mask {
+                VStack(spacing: 0) {
+                    Rectangle()
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: Self.scrollFade)
+                }
+            }
             // The scroll view takes the screen's width, which the columns are then chosen for, rather than the
             // narrowest panel's
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -88,6 +103,20 @@ struct StreamDiagnosticsOverlay: View {
         }
     }
 
+    /// The appearance drawn: the chosen one, with ``Level/full`` shown as ``Level/standard`` on a screen too
+    /// short for it.
+    private var shown: StreamDiagnosticsAppearance {
+        var shown = appearance
+        shown.level = appearance.level.shown(fullFits: !layout.isShort)
+        return shown
+    }
+
+    private var edgeMargin: CGFloat {
+        layout.isCompact
+            ? Self.compactEdgeMargin
+            : Self.edgeMargin
+    }
+
     /// Glass style to draw with, forced to solid when Reduce Transparency is on.
     var glass: Glass {
         if reduceTransparency {
@@ -97,22 +126,22 @@ struct StreamDiagnosticsOverlay: View {
     }
 
     @ViewBuilder private func panel(columns: Int) -> some View {
-        let floating = appearance.layout == .floating && appearance.level != .compact
+        let floating = shown.layout == .floating && shown.level != .compact
         let content = StreamDiagnosticsPanel(
             report: report,
-            level: appearance.level,
+            level: shown.level,
             floating: floating
                 ? glass
                 : nil,
             controls: StreamDiagnosticsControls(
-                appearance: appearance,
+                appearance: shown,
                 selectLevel: selectLevel,
                 selectGlass: selectGlass,
                 selectLayout: selectLayout
             ),
             columns: columns
         )
-        switch appearance.level {
+        switch shown.level {
         case .off:
             EmptyView()
         case .compact:

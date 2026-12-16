@@ -78,8 +78,9 @@ import Foundation
         case selectGlass(StreamDiagnosticsAppearance.Glass)
         /// Sets the sheet or floating layout and saves the appearance.
         case selectLayout(StreamDiagnosticsAppearance.Layout)
-        /// Advances to the next shown detail level and saves the appearance.
-        case cycleLevel
+        /// Advances from the detail level shown to the next one and saves the appearance, skipping full detail on a
+        /// screen too short for it.
+        case cycleLevel(fullFits: Bool)
         /// Advances to the next glass style and saves the appearance.
         case cycleGlass
         /// Applies a video analysis mode to the player when it differs from the current one.
@@ -148,9 +149,9 @@ import Foundation
                 return update(&state) {
                     $0.layout = layout
                 }
-            case .cycleLevel:
+            case let .cycleLevel(fullFits):
                 return update(&state) {
-                    $0.level = $0.level.nextShown
+                    $0.level = $0.level.nextShown(fullFits: fullFits)
                 }
             case .cycleGlass:
                 return update(&state) {

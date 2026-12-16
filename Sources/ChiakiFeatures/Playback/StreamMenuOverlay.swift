@@ -41,7 +41,7 @@ struct StreamMenuOverlay: View {
     var trophies: StoreOf<StreamTrophiesFeature>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.screenLayout) private var layout
+    @Environment(\.screenLayout) var layout
     /// Whether the live developer log is turned on, which adds its item to the dock.
     @Environment(\.liveLogButtonShown) var liveLogButtonShown
     /// The chrome corners currently visible, which decide whether the dock's handle shows.
@@ -220,6 +220,14 @@ struct StreamMenuOverlay: View {
                     return
                 }
                 focusTarget = .control(first)
+        }
+        .onChange(of: layout.isShort) { _, short in
+            // Full leaves the Statistics panel's choices on a short screen, so focus on it moves to Standard
+            let full = StreamMenuControl.statisticsOverlay(StreamDiagnosticsAppearance.Level.full.rawValue)
+            guard short, case .control(full) = focusTarget else {
+                return
+            }
+            focusTarget = .control(.statisticsOverlay(StreamDiagnosticsAppearance.Level.standard.rawValue))
         }
         .task(id: store.context) {
             store.send(.load)
@@ -453,7 +461,14 @@ extension StreamMenuOverlay {
                 panel: panel,
                 configuration: streamConfiguration,
                 statistics: store.diagnostics.telemetry.statistics,
-                diagnosticsLevel: diagnosticsBinding(\.level) { .selectLevel($0) },
+                diagnosticsLevel: Binding(
+                    get: {
+                        store.diagnostics.appearance.level.shown(fullFits: !layout.isShort)
+                    },
+                    set: { level in
+                        store.send(.diagnostics(.selectLevel(level)))
+                    }
+                ),
                 diagnosticsGlass: diagnosticsBinding(\.glass) { .selectGlass($0) },
                 diagnosticsLayout: diagnosticsBinding(\.layout) { .selectLayout($0) },
                 videoAnalysis: Binding(
@@ -725,6 +740,7 @@ extension StreamMenuOverlay {
 
 private struct StreamDiagnosticsLifecycle: ViewModifier {
     let store: StoreOf<StreamMenuReducer>
+    @Environment(\.screenLayout) private var layout
 
     func body(content: Content) -> some View {
         content
@@ -736,7 +752,7 @@ private struct StreamDiagnosticsLifecycle: ViewModifier {
                     guard targetsKeyWindow(notification) else {
                         return
                     }
-                    store.send(.diagnostics(.cycleLevel))
+                    store.send(.diagnostics(.cycleLevel(fullFits: !layout.isShort)))
             }
             .onReceive(NotificationCenter.default
                 .publisher(for: .cycleStreamDiagnosticsGlass)) { notification in

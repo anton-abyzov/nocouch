@@ -247,6 +247,7 @@ struct StreamMenuPanelContent: View {
     @Binding var configuration: StreamTuningConfiguration
     /// The renderer counters shown in the Statistics panel.
     let statistics: RenderStatistics
+    @Environment(\.screenLayout) private var layout
     /// The diagnostics overlay level chosen in the Statistics panel.
     @Binding var diagnosticsLevel: StreamDiagnosticsAppearance.Level
     /// The diagnostics overlay glass style chosen in the Statistics panel.
@@ -429,7 +430,7 @@ struct StreamMenuPanelContent: View {
                 }
             }
             StreamMenuChoiceRow(
-                options: StreamDiagnosticsAppearance.Level.allCases,
+                options: StreamDiagnosticsAppearance.Level.offered(fullFits: !layout.isShort),
                 title: { $0.title },
                 selection: $diagnosticsLevel,
                 focus: focus,

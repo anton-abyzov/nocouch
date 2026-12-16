@@ -99,10 +99,16 @@ private func sample(_ step: Int, lost: Int = 0) -> StreamStatisticsSample {
     store.exhaustivity = .off
     var levels = [StreamDiagnosticsAppearance.Level]()
     for _ in 0..<4 {
-        await store.send(.cycleLevel)
+        await store.send(.cycleLevel(fullFits: true))
         levels.append(store.state.appearance.level)
     }
     #expect(levels == [.compact, .standard, .full, .off])
+    var short = [StreamDiagnosticsAppearance.Level]()
+    for _ in 0..<3 {
+        await store.send(.cycleLevel(fullFits: false))
+        short.append(store.state.appearance.level)
+    }
+    #expect(short == [.compact, .standard, .off])
     var glasses = [StreamDiagnosticsAppearance.Glass]()
     for _ in 0..<5 {
         await store.send(.cycleGlass)
