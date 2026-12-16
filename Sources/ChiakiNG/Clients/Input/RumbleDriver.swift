@@ -272,6 +272,7 @@ actor RumbleEngine {
         private let pipeline: GameInputPipeline
         /// The haptic burst the phone is playing, measured for the log.
         private var hapticBurst: HapticBurst?
+        private var phoneBurst: PhoneRumbleBurst?
     #endif
     private var mix = RumbleMix()
     private var seatMixes: [UInt8: RumbleMix] = [:]
@@ -350,6 +351,7 @@ actor RumbleEngine {
         handoff = .haptics
         mix.silence()
         #if os(iOS)
+            logPhoneBurst()
             // The phone plays a looping pattern that only a zero ends, which a silenced mix never sends
             let phoneRumble = phoneRumble
             Task { @MainActor in
@@ -459,7 +461,7 @@ actor RumbleEngine {
             return sent
         }
         #if os(iOS)
-            if rumblesOnPhone(device, level: level) {
+            if rumblesOnPhone(device, level: level, at: now) {
                 return sent + 1
             }
         #endif
@@ -490,15 +492,19 @@ actor RumbleEngine {
         /// - Parameters:
         ///   - device: Player one's controller.
         ///   - level: The mixed rumble level.
+        ///   - now: The current time.
         /// - Returns: Whether the phone played it.
-        private func rumblesOnPhone(_ device: ControllerDevice, level: RumbleLevel) -> Bool {
+        private func rumblesOnPhone(_ device: ControllerDevice, level: RumbleLevel,
+                                    at now: TimeInterval) -> Bool {
             guard device.holdsPhone || (!device.rumble && device.id != ControllerDevice.keyboardID) else {
+                logPhoneBurst()
                 return false
             }
             if phoneRumbleDevice != device.id {
                 phoneRumbleDevice = device.id
                 Self.logPhoneRumble(for: device)
             }
+            notePhoneBurst(level, at: now)
             playPhoneRumble(left: UInt8(level.low >> 8), right: UInt8(level.high >> 8), strength: 1)
             return true
         }
@@ -538,6 +544,38 @@ actor RumbleEngine {
                 @Dependency(\.logger) var logger
                 logger.enqueue(.diagnostic(.controller, .debug, burst.description))
             }
+        }
+
+        /// Measures each burst of rumble the phone plays: the strongest level on each motor, the console's own
+        /// rumble within it and how far each trigger was pressed, logged when the phone stops, to show where the
+        /// rumble felt for each trigger comes from.
+        ///
+        /// - Parameters:
+        ///   - level: The level the phone plays.
+        ///   - now: The current time.
+        private func notePhoneBurst(_ level: RumbleLevel, at now: TimeInterval) {
+            guard level != .off else {
+                logPhoneBurst()
+                return
+            }
+            let state = pipeline.lastSent(pad: 0)
+            var burst = phoneBurst ?? PhoneRumbleBurst()
+            burst.take(
+                played: level,
+                console: mix.console(at: now, strength: 1),
+                triggers: (state.leftTrigger, state.rightTrigger)
+            )
+            phoneBurst = burst
+        }
+
+        /// Logs the burst of phone rumble that just ended, if one was playing, and starts the next afresh.
+        private func logPhoneBurst() {
+            guard let burst = phoneBurst else {
+                return
+            }
+            phoneBurst = nil
+            @Dependency(\.logger) var logger
+            logger.enqueue(.diagnostic(.controller, .debug, burst.description))
         }
 
         /// Logs that a controller's rumble plays on the phone's own haptics, and why.
@@ -704,6 +742,35 @@ enum WaveformHandoff: Equatable {
             let percent = { (value: Float) in String(format: "%.2f%%", value * 100) }
             return "Haptic burst: signal left \(percent(signal.left)), right \(percent(signal.right)); "
                 + "rumble left \(percent(rumble.left)), right \(percent(rumble.right)); "
+                + "L2 \(triggers.left), R2 \(triggers.right)"
+        }
+    }
+
+    /// One burst of rumble played on the phone, from start to stop, for the log.
+    struct PhoneRumbleBurst: CustomStringConvertible {
+        /// The strongest level played on each motor.
+        var played = RumbleLevel.off
+        /// The strongest rumble the console asked for itself, apart from its haptics.
+        var console = RumbleLevel.off
+        /// The furthest each trigger was pressed during the burst, from 0 to 255.
+        var triggers: (left: UInt8, right: UInt8) = (0, 0)
+
+        mutating func take(
+            played level: RumbleLevel,
+            console asked: RumbleLevel,
+            triggers pressed: (UInt8, UInt8)
+        ) {
+            played = RumbleLevel(low: max(played.low, level.low), high: max(played.high, level.high))
+            console = RumbleLevel(low: max(console.low, asked.low), high: max(console.high, asked.high))
+            triggers = (max(triggers.left, pressed.0), max(triggers.right, pressed.1))
+        }
+
+        var description: String {
+            let percent = { (value: UInt16) in String(format: "%.2f%%", Double(value) / 655.35) }
+            // Played includes the rumble strength setting and the console's intensity; the console's own
+            // rumble is as it asked
+            return "Phone rumble burst: played left \(percent(played.low)), right \(percent(played.high)); "
+                + "console rumble left \(percent(console.low)), right \(percent(console.high)); "
                 + "L2 \(triggers.left), R2 \(triggers.right)"
         }
     }
