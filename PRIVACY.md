@@ -1,6 +1,6 @@
 # chiaki-ng Privacy Policy
 
-Effective 2 November 2026.
+Effective 16 December 2026.
 
 chiaki-ng is an independent, unofficial, open-source Remote Play client for PlayStation consoles. It is not affiliated with or endorsed by Sony Interactive Entertainment. This policy covers the chiaki-ng app on macOS and iOS, including the version distributed through the App Store and TestFlight.
 
@@ -22,13 +22,13 @@ This data is kept in the app's own storage on your device. The account and conso
 
 - **PlayStation Network (Sony).** Your sign-in tokens and the requests needed for the features you use: finding and waking your consoles, remote play, cloud streaming, your game library, trophies, friends, messages, notifications and parties. These go directly from your device to Sony's servers and are handled under [Sony's privacy policy](https://www.playstation.com/legal/privacy-policy/).
 - **Your consoles.** Your controller input, and your microphone audio when you use voice chat, are sent to the PlayStation console you are streaming from. The console's video and audio are sent back to your device.
-- **People you message.** Messages you send go through PlayStation Network to the friends you send them to.
+- **People you play or talk with.** Messages you send go through PlayStation Network to the friends you send them to. When you use voice chat in a party, your voice goes to the other party members, either directly or through PlayStation's voice servers. A direct connection can show your network address to those members; turning on **Hide my IP address in party voice chat** in the Network settings sends your voice only through PlayStation's servers.
 
 None of this passes through servers run by chiaki-ng's developers. The app does not sell or share your data with anyone else.
 
 ## Permissions the app asks for
 
-- **Microphone:** for voice chat through the console you are streaming from. Used only while the microphone is on in a stream.
+- **Microphone:** for voice chat through your console and with party members. Used only while voice chat is on.
 - **Local network:** to find and stream from consoles on your network.
 - **Bluetooth and USB devices:** for game controllers, including DualSense haptics and adaptive triggers.
 - **Photos:** only to add the cloud screenshots and clips you choose to save.
