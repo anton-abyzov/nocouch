@@ -452,10 +452,17 @@
         public func scheduleFocusReveal(in window: PlatformWindow) {
             Task { @MainActor in
                 await Task.yield()
-                TouchScrollReveal.reveal(focusFrame(in: window), in: window)
+                reveal(in: window)
                 try? await Task.sleep(for: .milliseconds(140))
-                TouchScrollReveal.reveal(focusFrame(in: window), in: window)
+                reveal(in: window)
             }
+        }
+
+        private func reveal(in window: PlatformWindow) {
+            let others = stops(in: window).filter { stop in
+                stop.enabled && FocusGeometry.isStopSized(stop.frame)
+            }
+            TouchScrollReveal.reveal(focusFrame(in: window), in: window, others: others.map(\.frame))
         }
 
         /// Hides the controller focus because the user touched the screen, remembering the focused stop.
@@ -777,6 +784,9 @@
     /// Only scroll views that can scroll, hold the stop in their content, are not text views and do not manage
     /// their own focus scrolling (``SelfManagedFocusScrolling``) are moved. The stop is kept
     /// ``FocusGeometry/revealMargin`` points from the edge, and the scroll animates unless Reduce Motion is on.
+    /// When no other stop in a scroll view lies above the focused one, the reveal reaches the top of its content,
+    /// and likewise the bottom, so titles and cards that take no focus above the first stop or below the last are
+    /// shown too.
     @MainActor
     enum TouchScrollReveal {
         /// Reveals a focused stop's frame in a window.
@@ -784,7 +794,8 @@
         /// - Parameters:
         ///   - frame: The focused stop's frame in global coordinates, or `nil` when nothing has focus.
         ///   - window: The window.
-        static func reveal(_ frame: CGRect?, in window: UIWindow) {
+        ///   - others: The global frames of the window's stops, which may include the focused one.
+        static func reveal(_ frame: CGRect?, in window: UIWindow, others: [CGRect] = []) {
             guard let frame, frame.height < window.bounds.height else {
                 return
             }
@@ -797,11 +808,77 @@
                                     toward: frame, in: window)
             let margin = FocusGeometry.revealMargin
             let targets = chain.map { scrollView in
-                (scrollView, scrollView.convert(frame, from: nil).insetBy(dx: -margin, dy: -margin))
+                let target = scrollView.convert(frame, from: nil).insetBy(dx: -margin, dy: -margin)
+                return (scrollView, reachingEnds(target, of: frame, in: scrollView, others: others))
             }
             for (scrollView, target) in targets {
                 scrollView.scrollRectToVisible(target, animated: !UIAccessibility.isReduceMotionEnabled)
             }
+        }
+
+        /// A reveal target stretched to the top of a scroll view's content when no other stop in it lies above the
+        /// stop, and to the bottom when none lies below, as far as the stretched target still fits the visible area.
+        ///
+        /// - Parameters:
+        ///   - target: The stop's frame with its margin, in the scroll view's coordinates.
+        ///   - frame: The stop's frame in global coordinates.
+        ///   - scrollView: The scroll view.
+        ///   - others: The global frames of the window's stops.
+        /// - Returns: The target to reveal.
+        private static func reachingEnds(
+            _ target: CGRect,
+            of frame: CGRect,
+            in scrollView: UIScrollView,
+            others: [CGRect]
+        ) -> CGRect {
+            let inside = others.filter { other in
+                other != frame && holds(other, in: scrollView) && isScrolled(other, in: scrollView)
+            }
+            let inset = scrollView.adjustedContentInset
+            let visibleHeight = scrollView.bounds.height - inset.top - inset.bottom
+            guard scrollView.contentSize.height > visibleHeight else {
+                // A scroll view that only scrolls sideways, such as a shelf, has no top or bottom to reach
+                return target
+            }
+            var result = target
+            if !inside.contains(where: { $0.maxY <= frame.minY }) {
+                let top = target.union(CGRect(x: target.minX, y: 0, width: target.width, height: 0))
+                if top.height <= visibleHeight {
+                    result = result.union(top)
+                }
+            }
+            if !inside.contains(where: { $0.minY >= frame.maxY }) {
+                let end = max(scrollView.contentSize.height, target.maxY)
+                let bottom = target.union(CGRect(x: target.minX, y: end, width: target.width, height: 0))
+                if bottom.height <= visibleHeight, result.union(bottom).height <= visibleHeight {
+                    result = result.union(bottom)
+                }
+            }
+            return result
+        }
+
+        /// Whether a stop scrolls with a scroll view rather than standing beside it, such as a header above a page
+        /// or a toolbar below it, whose frame can fall within the content scrolled out of sight.
+        ///
+        /// - Parameters:
+        ///   - frame: The stop's frame in global coordinates.
+        ///   - scrollView: The scroll view.
+        /// - Returns: `true` when the stop shows in the scroll view, is scrolled off screen, or a touch at its
+        ///   centre lands in the scroll view.
+        private static func isScrolled(_ frame: CGRect, in scrollView: UIScrollView) -> Bool {
+            guard let window = scrollView.window else {
+                return false
+            }
+            // The area the content shows in, without the insets a bar the scroll view runs under covers
+            let visible = scrollView.convert(
+                scrollView.bounds.inset(by: scrollView.adjustedContentInset),
+                to: nil
+            )
+            let center = CGPoint(x: frame.midX, y: frame.midY)
+            if visible.intersects(frame) || !window.bounds.contains(center) {
+                return true
+            }
+            return window.hitTest(center, with: nil)?.isDescendant(of: scrollView) ?? false
         }
 
         /// The scroll views to move, innermost first: the deepest one inside the tree that is in front where the
