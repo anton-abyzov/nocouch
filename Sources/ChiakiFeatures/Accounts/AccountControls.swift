@@ -77,6 +77,8 @@ struct AccountControls: View {
 
     /// Every focus target id from left to right, used to find a neighbour when one disappears.
     static let targetOrder = ["account", "switch", "add", "refresh", "signin", "delete"]
+    /// How far above and below the action strip a focused action's outline may draw.
+    static let outlineRoom: CGFloat = 12
 
     /// The focus target ids available now, leaving out actions that are disabled.
     var focusTargets: [String] {
@@ -110,8 +112,12 @@ struct AccountControls: View {
                                     choosingAccount = false
                                 } label: {
                                     VStack(spacing: 8) {
-                                        AccountAvatar(data: account.avatarData, name: StreamerMode.identifier(account.name, enabled: streamerMode))
-                                        Text(StreamerMode.identifier(account.name, enabled: streamerMode)).font(.caption).lineLimit(1)
+                                        AccountAvatar(
+                                            data: account.avatarData,
+                                            name: StreamerMode.identifier(account.name, enabled: streamerMode)
+                                        )
+                                        Text(StreamerMode.identifier(account.name, enabled: streamerMode))
+                                            .font(.caption).lineLimit(1)
                                         if account.id == selected?.id {
                                             AppIcon.selected.image.font(.caption)
                                         }
@@ -176,7 +182,12 @@ struct AccountControls: View {
                     ? 1
                     : 0
             )
-            .clipped()
+            // Cut at the sides as the strip slides open and shut, but not above or below, where the focused
+            // action's outline draws past the bar
+            .mask {
+                Rectangle()
+                    .padding(.vertical, -Self.outlineRoom)
+            }
             .allowsHitTesting(expanded)
             .accessibilityHidden(!expanded)
             FocusButton {
@@ -185,10 +196,14 @@ struct AccountControls: View {
             } label: {
                 HStack(spacing: 10) {
                     if let selected {
-                        AccountAvatar(data: selected.avatarData, name: StreamerMode.identifier(selected.name, enabled: streamerMode))
+                        AccountAvatar(
+                            data: selected.avatarData,
+                            name: StreamerMode.identifier(selected.name, enabled: streamerMode)
+                        )
                         if !layout.isCompact {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(StreamerMode.identifier(selected.name, enabled: streamerMode)).font(.headline).lineLimit(1)
+                                Text(StreamerMode.identifier(selected.name, enabled: streamerMode))
+                                    .font(.headline).lineLimit(1)
                                 Text(cloudText)
                                     .font(.caption2).foregroundStyle(cloudColor)
                                     .lineLimit(1)
