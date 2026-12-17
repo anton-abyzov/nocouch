@@ -28009,6 +28009,23 @@
         }
       }
     },
+    "playback.menu.measureDetailTouch" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch the picture to move the marker, glide it with the left stick, or nudge it with the D-pad. The heatmap legend shows its nits."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "触摸画面移动标记，用左摇杆滑动标记，或用十字键微调。热图图例显示其 nits 数值。"
+          }
+        }
+      }
+    },
     "playback.menu.measureLeft" : {
       "extractionState" : "manual",
       "localizations" : {

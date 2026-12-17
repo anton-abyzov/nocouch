@@ -82,6 +82,9 @@ public struct StreamSessionClient: Sendable {
     /// Places the brightness marker.
     public var placeMarker: @Sendable @MainActor (_ point: BrightnessMarker) -> Void
 
+    /// Places the brightness marker under a touch, given in window coordinates.
+    public var pointMarker: @Sendable @MainActor (_ windowPoint: CGPoint) -> Void
+
     /// Moves the brightness marker one step, unless the stick is gliding it.
     public var nudgeMarker: @Sendable @MainActor (_ nudge: BrightnessMarker.Nudge) -> Void
 
@@ -215,6 +218,7 @@ public struct StreamSessionClient: Sendable {
     ///   - measureLight: Switches light measurement; by default nothing.
     ///   - showMarker: Shows or hides the brightness marker; by default nothing.
     ///   - placeMarker: Places the brightness marker; by default nothing.
+    ///   - pointMarker: Places the brightness marker under a touch; by default nothing.
     ///   - nudgeMarker: Moves the brightness marker one step; by default nothing.
     ///   - glideMarker: Glides the brightness marker; by default nothing.
     ///   - coverStreamWithMenu: Tells PS5 cloud whether the menu covers the stream; by default nothing.
@@ -308,6 +312,8 @@ public struct StreamSessionClient: Sendable {
         showMarker: @escaping @Sendable @MainActor (Bool) -> Void = { _ in
         },
         placeMarker: @escaping @Sendable @MainActor (BrightnessMarker) -> Void = { _ in
+        },
+        pointMarker: @escaping @Sendable @MainActor (CGPoint) -> Void = { _ in
         },
         nudgeMarker: @escaping @Sendable @MainActor (BrightnessMarker.Nudge) -> Void = { _ in
         },
@@ -415,6 +421,7 @@ public struct StreamSessionClient: Sendable {
         self.measureLight = measureLight
         self.showMarker = showMarker
         self.placeMarker = placeMarker
+        self.pointMarker = pointMarker
         self.nudgeMarker = nudgeMarker
         self.glideMarker = glideMarker
         self.coverStreamWithMenu = coverStreamWithMenu

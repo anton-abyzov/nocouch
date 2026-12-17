@@ -466,6 +466,24 @@ using TextureCache = Owned<CVMetalTextureCacheRef>;
   _markerFollowsPointer = NO;
 }
 
+- (void)setLightMarkerAtWindowPoint:(CGPoint)point {
+#if TARGET_OS_OSX
+  NSPoint local = [self convertPoint:point fromView:nil];
+#else
+  CGPoint local = [self convertPoint:point fromView:nil];
+#endif
+  CGSize size = self.bounds.size;
+  if (size.width <= 0 || size.height <= 0) {
+    return;
+  }
+#if TARGET_OS_OSX
+  double y = self.isFlipped ? local.y / size.height : 1 - local.y / size.height;
+#else
+  double y = local.y / size.height;
+#endif
+  [self setLightMarkerX:local.x / size.width y:y];
+}
+
 #if TARGET_OS_OSX
 - (void)viewDidMoveToWindow {
   [super viewDidMoveToWindow];

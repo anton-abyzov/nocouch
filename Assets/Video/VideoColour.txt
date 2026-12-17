@@ -182,12 +182,14 @@ float3 markLight(float3 colour, uint2 position, uint2 size, constant ColourConfi
         return colour;
     }
     float2 centre = float2(config.markerX, config.markerY) * float2(size);
-    float radius = max(float(size.y) / 90.0f, 6.0f);
+    // Scaled with the picture so the ring still reads once a phone shrinks a 1080p frame to its screen
+    float radius = max(float(size.y) / 54.0f, 8.0f);
+    float stroke = max(float(size.y) / 540.0f, 1.0f);
     float ring = abs(length(float2(position) + 0.5f - centre) - radius);
-    if (ring < 1.0f) {
+    if (ring < stroke) {
         return float3(1.0f);
     }
-    if (ring < 2.5f) {
+    if (ring < stroke * 2.5f) {
         return float3(0.0f);
     }
     return colour;

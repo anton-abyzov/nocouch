@@ -107,6 +107,16 @@ final class StreamPlayerControls {
         player?.native.setLightMarkerX(point.x, y: point.y)
     }
 
+    /// Places the brightness marker under a touch.
+    ///
+    /// - Parameter windowPoint: The touch, in window coordinates.
+    func pointMarker(at windowPoint: CGPoint) {
+        player?.native.setLightMarkerAtWindowPoint(windowPoint)
+        if let point = player?.native.lightMarker {
+            marker = BrightnessMarker(x: point.x, y: point.y)
+        }
+    }
+
     /// Moves the brightness marker one step, unless the stick is gliding it.
     ///
     /// - Parameter nudge: The direction.
@@ -305,6 +315,9 @@ extension StreamSessionClient {
         }
         client.placeMarker = { point in
             controls.placeMarker(point)
+        }
+        client.pointMarker = { point in
+            controls.pointMarker(at: point)
         }
         client.nudgeMarker = { nudge in
             controls.nudgeMarker(nudge)

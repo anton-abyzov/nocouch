@@ -36,6 +36,8 @@ typedef struct {
 @property(nonatomic) BOOL lightMarkerShown;
 @property(nonatomic) BOOL measuresLight;
 - (void)setLightMarkerX:(double)x y:(double)y;
+/// Places the brightness marker under a point in window coordinates, clamped to the picture.
+- (void)setLightMarkerAtWindowPoint:(CGPoint)point;
 - (nullable instancetype)initWithShader:(NSString *)shader fsrcnnWeights:(NSData *)fsrcnnWeights;
 - (void)offer:(CVPixelBufferRef)surface generated:(BOOL)generated;
 - (void)presentWithoutVideo;

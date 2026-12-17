@@ -162,6 +162,8 @@ import Foundation
         case finishMeasuring
         /// Moves the brightness marker one step while measuring.
         case nudgeMarker(BrightnessMarker.Nudge)
+        /// Places the brightness marker under a touch, in window coordinates, while measuring.
+        case pointMarker(CGPoint)
         /// The menu left the screen; saves while navigation was active.
         case disappeared
         /// A request for the hosting stream.
@@ -236,6 +238,13 @@ import Foundation
                     }
                     return .run { [playerControls] _ in
                         await playerControls.nudgeMarker(nudge)
+                    }
+                case .pointMarker(let point):
+                    guard state.navigation.level == .measuring else {
+                        return .none
+                    }
+                    return .run { [playerControls] _ in
+                        await playerControls.pointMarker(point)
                     }
                 case .disappeared:
                     let leaving = Effect<Action>.merge(

@@ -96,6 +96,7 @@ struct StreamMenuOverlay: View {
                 AppMotion.animation(reduced: reduceMotion),
                 value: store.diagnostics.lossWarning.visiblePercent == nil
             )
+            measuringTouchLayer
             measuringCard
             if panelPresented {
                 Dimming.standard.color
@@ -272,6 +273,22 @@ extension StreamMenuOverlay {
     /// Whether the menu holds controller navigation.
     var navigationActive: Bool {
         store.navigation.isActive
+    }
+
+    /// On a touch screen, while the marker is measured, a touch or drag anywhere on the picture puts the marker
+    /// under the finger, as the pointer does on a Mac.
+    @ViewBuilder private var measuringTouchLayer: some View {
+        #if os(iOS)
+            if navigationLevel == .measuring {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global).onChanged { drag in
+                        store.send(.pointMarker(drag.location))
+                    })
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
+            }
+        #endif
     }
 
     @ViewBuilder private var measuringCard: some View {
@@ -922,7 +939,7 @@ struct StreamBrightnessMeasureCard: View {
         VStack(spacing: 10) {
             Text(.playbackMenuMeasureTitle)
                 .font(.headline)
-            Text(.playbackMenuMeasureDetail)
+            Text(Self.detail)
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -942,6 +959,15 @@ struct StreamBrightnessMeasureCard: View {
         .padding(16)
         .frame(width: 380)
         .glassPanel(.medium)
+    }
+
+    /// How to move the marker: by touch as well on a touch screen, by arrow keys as well on a Mac.
+    static var detail: LocalizedStringResource {
+        #if os(iOS)
+            .playbackMenuMeasureDetailTouch
+        #else
+            .playbackMenuMeasureDetail
+        #endif
     }
 
     /// The side of the arrow buttons, a finger's target.

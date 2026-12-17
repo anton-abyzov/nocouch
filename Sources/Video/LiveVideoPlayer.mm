@@ -686,6 +686,9 @@ static const uint32_t CNRumblePending = 1u << 16;
 - (void)setLightMarkerX:(double)x y:(double)y {
   [_surface setLightMarkerX:x y:y];
 }
+- (void)setLightMarkerAtWindowPoint:(CGPoint)point {
+  [_surface setLightMarkerAtWindowPoint:point];
+}
 - (CGPoint)lightMarker {
   return _surface.lightMarker;
 }

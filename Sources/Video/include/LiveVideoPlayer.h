@@ -149,6 +149,8 @@ typedef struct {
 @property(nonatomic) BOOL frameGenerationEnabled;
 @property(nonatomic) CNVideoDiagnosticMode videoDiagnosticMode;
 - (void)setLightMarkerX:(double)x y:(double)y;
+/// Places the brightness marker under a point in window coordinates, clamped to the picture.
+- (void)setLightMarkerAtWindowPoint:(CGPoint)point;
 @property(nonatomic) BOOL lightMarkerShown;
 @property(nonatomic, readonly) CGPoint lightMarker;
 @property(nonatomic) BOOL measuresLight;
