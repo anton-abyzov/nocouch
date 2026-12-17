@@ -115,6 +115,9 @@ class HapticRumble {
   // to a sine's peak (about 0 to 1), before gain, gates and crossfeed, for
   // diagnostics.
   auto take_peaks() noexcept -> RumbleLevels;
+  // Records the raw level on each channel for take_peaks alone, for haptics
+  // that play on the controller rather than as rumble.
+  void note_peaks(std::span<const std::uint8_t> pcm) noexcept;
   void reset() noexcept;
 
  private:

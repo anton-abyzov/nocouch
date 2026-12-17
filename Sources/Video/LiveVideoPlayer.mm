@@ -21,6 +21,7 @@
 #include <mutex>
 #include <optional>
 #include "Exclusive.hpp"
+#include "HapticCapture.hpp"
 #include "chiaki_bridge/media.hpp"
 #include "chiaki_bridge/play.hpp"
 #include "chiaki_bridge/stream.hpp"
@@ -411,6 +412,10 @@ static const uint32_t CNRumblePending = 1u << 16;
   dispatch_queue_t _hapticAudioQueue;
   CNHapticReportHandler _hapticReports;
   chiaki_bridge::HapticRumble _hapticRumble;
+  // Guarded by _hapticRumbleLock: the raw haptic signal recorded for diagnostics when the HapticCapture
+  // default is on, and whether this stream already tried to start a file
+  video::HapticCapture _hapticCapture;
+  BOOL _hapticCaptureTried;
   os_unfair_lock _hapticRumbleLock;
   std::atomic<long> _publishedHapticRoute;
   std::shared_ptr<const CNHapticPath> _hapticPath;
@@ -1336,6 +1341,44 @@ static const uint32_t CNRumblePending = 1u << 16;
   *low = levels.left;
   *high = levels.right;
 }
+/// Records the raw haptic signal to a WAV file in the app's logs folder while the HapticCapture default is on,
+/// one file per stream named for the UTC time it started.
+- (void)captureHapticPCM:(const uint8_t *)pcm {
+  const uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+  os_unfair_lock_lock(&_hapticRumbleLock);
+  const BOOL first = !_hapticCaptureTried;
+  _hapticCaptureTried = YES;
+  os_unfair_lock_unlock(&_hapticRumbleLock);
+  // The file's path is worked out outside the lock, which the rumble drain also takes
+  std::string path;
+  if (first) {
+    @autoreleasepool {
+      if ([NSUserDefaults.standardUserDefaults boolForKey:@"HapticCapture"]) {
+        NSString *library =
+            NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES).firstObject;
+        NSString *folder = [[library stringByAppendingPathComponent:@"Logs"]
+            stringByAppendingPathComponent:NSBundle.mainBundle.bundleIdentifier ?: @"chiaki-ng"];
+        [NSFileManager.defaultManager createDirectoryAtPath:folder
+                                withIntermediateDirectories:YES
+                                                 attributes:nil
+                                                      error:nil];
+        NSISO8601DateFormatter *format = [NSISO8601DateFormatter new];
+        NSString *stamp = [[format stringFromDate:[NSDate date]] stringByReplacingOccurrencesOfString:@":"
+                                                                                         withString:@"-"];
+        path = [folder stringByAppendingPathComponent:[NSString stringWithFormat:@"haptics-%@.wav", stamp]]
+                   .fileSystemRepresentation;
+      }
+    }
+  }
+  os_unfair_lock_lock(&_hapticRumbleLock);
+  if (!path.empty()) {
+    _hapticCapture.open(path, now);
+  }
+  if (_hapticCapture.active()) {
+    _hapticCapture.write(std::span<const uint8_t>{pcm, chiaki_bridge::HapticAudio::block_size}, now);
+  }
+  os_unfair_lock_unlock(&_hapticRumbleLock);
+}
 - (void)takeHapticPeakLeft:(float *)left right:(float *)right {
   os_unfair_lock_lock(&_hapticRumbleLock);
   const auto peaks = _hapticRumble.take_peaks();
@@ -1535,11 +1578,18 @@ static const uint32_t CNRumblePending = 1u << 16;
 }
 - (void)sendHapticPCM:(const uint8_t *)pcm intensity:(uint8_t)intensity {
   _hapticBuffersReceived.fetch_add(1, std::memory_order_relaxed);
+  [self captureHapticPCM:pcm];
   if (_publishedHapticRoute.load(std::memory_order_relaxed) == CNHapticRouteNone) {
     return;
   }
   const std::shared_ptr<const CNHapticPath> path = [self hapticPath];
   const float gain = path->gain * chiaki_bridge::ConsoleFeedback::scale_of(intensity);
+  if (path->route != CNHapticRouteRumble) {
+    // Measured on every route, so the log shows each side's level on a controller that plays haptics too
+    os_unfair_lock_lock(&_hapticRumbleLock);
+    _hapticRumble.note_peaks(std::span<const uint8_t>{pcm, chiaki_bridge::HapticAudio::block_size});
+    os_unfair_lock_unlock(&_hapticRumbleLock);
+  }
   switch (path->route) {
     case CNHapticRouteNone:
       return;
@@ -1956,6 +2006,8 @@ static const uint32_t CNRumblePending = 1u << 16;
   [self publishHapticPathLocked];
   os_unfair_lock_lock(&_hapticRumbleLock);
   _hapticRumble.reset();
+  _hapticCapture.close();
+  _hapticCaptureTried = NO;
   os_unfair_lock_unlock(&_hapticRumbleLock);
   _lock.unlock();
   CNPlayerPhase running = CNPlayerRunning;
