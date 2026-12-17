@@ -22,6 +22,12 @@ Native tests cover PCM signs and gain, packet offsets, trigger ordering, unsuppo
 
 To validate on hardware, select the intended DualSense, connect it over Bluetooth, enable native haptics under Controls / Controllers / Haptics, save and start a new PS5 stream. Check waveform feedback, intensity/off settings, triggers, focus loss, disconnection and reconnection. Over USB the app does not use this patch for haptics: it plays the waveform through the controller's USB audio channels (`lib/bridge/haptic_audio.c`), and this patch only carries adaptive triggers and standard effects there.
 
+# SDL3 rumble restart on iOS
+
+`sdl3-mfi-rumble-restart.patch` is a project-local change to SDL 3.4.16's Apple controller driver, applied the same way as the DualSense extension. SDL plays rumble on iOS through a Core Haptics engine per handle, made the first time a controller rumbles. iOS stops those engines when the app leaves the foreground or its audio session changes, and SDL's stopped handler dropped the engine, so every later rumble failed until the controller reconnected. Opening a controller already silences it, so the engines are made before a stream starts and the stream's audio session could stop them, leaving an Xbox controller with no rumble for the whole stream.
+
+With the patch the stopped handler keeps the engine and marks it stopped, and the next non-zero rumble starts it again before playing. Starting blocks the input thread and fails while the app is in the background, so after a failed start the motor waits a second before trying again. A reset clears the player and restarts the engine, as before. Rumble to zero on a stopped engine succeeds without starting it.
+
 # WebRTC dependency patches
 
 Party voice connects to a voice bridge and to other members through libdatachannel 0.24.6, which uses libjuice 1.7.4 for ICE. Two project-local patches change these libraries; neither is an upstream feature, and both libraries keep their Mozilla Public License 2.0 and copyright notices. `Tools/Dependencies/build.py` applies them to the pinned release archives right after extracting them. It skips a patch that is already present and stops with an error when one no longer applies, so a changed upstream integration point fails the dependency build instead of producing an unpatched library. Each patch's SHA-256 is part of the dependency cache key, so changing a patch rebuilds the cache; the build records the patch digests in the library's `share/licenses/<name>/SOURCE.txt` and in `build-manifest.json`.

@@ -1,0 +1,57 @@
+--- a/src/joystick/apple/SDL_mfijoystick.m
++++ b/src/joystick/apple/SDL_mfijoystick.m
+@@ -1247,6 +1247,8 @@
+ @property(nonatomic, strong) CHHapticEngine *engine API_AVAILABLE(macos(11.0), ios(13.0), tvos(14.0));
+ @property(nonatomic, strong) id<CHHapticPatternPlayer> player API_AVAILABLE(macos(11.0), ios(13.0), tvos(14.0));
+ @property bool active;
++@property bool stopped;
++@property Uint64 restartAfter;
+ @end
+ 
+ @implementation SDL3_RumbleMotor
+@@ -1278,6 +1280,22 @@
+ 
+             if (self.engine == nil) {
+                 return SDL_SetError("Haptics engine was stopped");
++            }
++
++            if (self.stopped) {
++                if (intensity == 0.0f) {
++                    return true;
++                }
++                // Starting blocks, and fails while the app is in the background, so a failed start waits a
++                // second before the next try rather than stalling every rumble update
++                if (SDL_GetTicks() < self.restartAfter) {
++                    return SDL_SetError("Haptics engine is stopped");
++                }
++                if (![self.engine startAndReturnError:&error] || error != nil) {
++                    self.restartAfter = SDL_GetTicks() + 1000;
++                    return SDL_SetError("Couldn't restart haptics engine");
++                }
++                self.stopped = false;
+             }
+ 
+             if (intensity == 0.0f) {
+@@ -1345,8 +1363,11 @@
+               return;
+           }
+ 
++          // iOS stops the engine when the app leaves the foreground or its audio session changes; keep it so the
++          // next rumble starts it again, rather than leaving the controller silent until it reconnects
+           _this.player = nil;
+-          _this.engine = nil;
++          _this.active = false;
++          _this.stopped = true;
+         };
+         self.engine.resetHandler = ^{
+           SDL3_RumbleMotor *_this = weakSelf;
+@@ -1355,7 +1376,8 @@
+           }
+ 
+           _this.player = nil;
+-          [_this.engine startAndReturnError:nil];
++          _this.active = false;
++          _this.stopped = ![_this.engine startAndReturnError:nil];
+         };
+ 
+         return self;
