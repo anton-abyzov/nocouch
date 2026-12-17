@@ -13,6 +13,9 @@ struct StreamDiagnosticsPanel: View {
     static let stageSpacing: CGFloat = 6
     /// Padding around the detailed panel when it is drawn on a sheet.
     static let panelPadding: CGFloat = 12
+    /// The padding inside each floating block, and around a solid panel, on a short screen: a phone in landscape
+    /// fits the standard panel without scrolling only this much tighter.
+    static let shortPadding: CGFloat = 7
     /// Width of the detailed panel, sized to fit five stage cards.
     static let panelWidth = stageWidth * 5 + stageSpacing * 4 + panelPadding * 2
     /// Width of each card of the full statistics.
@@ -140,14 +143,18 @@ struct StreamDiagnosticsPanel: View {
 
     private var stackSpacing: CGFloat {
         if floating == nil {
-            return 8
+            return layout.isShort
+                ? Self.stageSpacing
+                : 8
         }
         return Self.stageSpacing
     }
 
     private var outerPadding: CGFloat {
         if floating == nil {
-            return Self.panelPadding
+            return layout.isShort
+                ? Self.shortPadding
+                : Self.panelPadding
         }
         return 0
     }
@@ -156,7 +163,9 @@ struct StreamDiagnosticsPanel: View {
         if floating == nil {
             return 0
         }
-        return 10
+        return layout.isShort
+            ? Self.shortPadding
+            : 10
     }
 
     private var hdrLine: some View {

@@ -12,9 +12,16 @@
             ProcessInfo.processInfo.environment["CHIAKI_STREAM_MENU_PREVIEW"] != nil
         }
 
-        /// Whether the full statistics preview was asked for, with `CHIAKI_STATS_PREVIEW`.
+        /// Whether the statistics preview was asked for, with `CHIAKI_STATS_PREVIEW`.
         static var statisticsRequested: Bool {
-            ProcessInfo.processInfo.environment["CHIAKI_STATS_PREVIEW"] != nil
+            statisticsOptions != nil
+        }
+
+        /// The statistics preview's options: `compact` or `standard` for that level instead of full, `hdr` for
+        /// an HDR stream with its light measured and the brightness heatmap on, `floating` for the floating
+        /// layout, and `right` for the panel dragged past the right edge.
+        static var statisticsOptions: String? {
+            ProcessInfo.processInfo.environment["CHIAKI_STATS_PREVIEW"]
         }
 
         func body(content: Content) -> some View {
@@ -32,8 +39,23 @@
         }
     }
 
-    /// The stand-in picture with the full statistics over it, from made-up figures.
+    /// The stand-in picture with the statistics over it, from made-up figures.
     private struct StatisticsPreviewScreen: View {
+        private let options = StreamMenuPreview.statisticsOptions ?? ""
+
+        private var level: StreamDiagnosticsAppearance.Level {
+            if options.contains("compact") {
+                return .compact
+            }
+            return options.contains("standard")
+                ? .standard
+                : .full
+        }
+
+        private var hdr: Bool {
+            options.contains("hdr")
+        }
+
         var body: some View {
             ZStack {
                 LinearGradient(
@@ -44,14 +66,27 @@
                 .ignoresSafeArea()
                 StreamDiagnosticsOverlay(
                     report: StreamDiagnosticsReport(telemetry: StreamTelemetry(
-                        statistics: Self.statistics,
+                        statistics: hdr
+                            ? Self.hdrStatistics
+                            : Self.statistics,
                         sourceFPS: 59.9,
                         presentedFPS: 59.9,
                         bitrateMbps: 14.2,
                         lossPercent: 0.1
                     )),
-                    appearance: StreamDiagnosticsAppearance(level: .full),
-                    analysisMode: .off
+                    appearance: StreamDiagnosticsAppearance(
+                        level: level,
+                        layout: options.contains("floating")
+                            ? .floating
+                            : .sheet
+                    ),
+                    analysisMode: hdr
+                        ? .hdrHeatmap
+                        : .off
+                    ,
+                    previewOffset: options.contains("right")
+                        ? CGSize(width: 5000, height: 0)
+                        : .zero
                 )
             }
             // Laid out over the whole screen and measured from it, as the stream is
@@ -66,7 +101,10 @@
             statistics.surfaces = 2400
             statistics.completed = 2398
             statistics.rttPresent = true
-            statistics.rttSmoothedMicroseconds = 9000
+            statistics.rttSmoothedMicroseconds = 3000
+            statistics.rttVariationMicroseconds = 1000
+            statistics.rttRecentMaxMicroseconds = 7200
+            statistics.rttP99Microseconds = 8800
             statistics.requestedHeight = 1080
             statistics.requestedFPS = 60
             statistics.requestedBitrate = 15000
@@ -82,6 +120,20 @@
             statistics.audioSampleRate = 48000
             statistics.audioReceivedChannels = 2
             statistics.audioReceivedSampleRate = 48000
+            return statistics
+        }
+
+        static var hdrStatistics: RenderStatistics {
+            var statistics = statistics
+            statistics.requestedHDR = true
+            statistics.perceptualQuantizer = true
+            statistics.light.measurements = 600
+            statistics.light.seconds = 10
+            statistics.light.peakNits = 812
+            statistics.light.averageNits = 96
+            statistics.light.abovePercent = 4.2
+            statistics.light.maxCLL = 1000
+            statistics.light.maxFALL = 220
             return statistics
         }
     }

@@ -39,33 +39,69 @@ struct StreamDiagnosticsOverlay: View {
     var selectGlass: (Glass) -> Void = { _ in }
     /// Called when a layout is picked.
     var selectLayout: (StreamDiagnosticsAppearance.Layout) -> Void = { _ in }
-    @State private var dragOffset = CGSize.zero
+    #if DEBUG
+        /// Where the preview starts the panel, as if dragged there, to check it stays on screen.
+        var previewOffset = CGSize.zero
+    #endif
+    /// How far the panel is being dragged, reset when a drag ends or is cancelled.
+    @GestureState private var dragOffset = CGSize.zero
     @State private var settledOffset = CGSize.zero
+    /// The room the panel moves in, after the screen edges' margins.
+    @State private var room = CGSize.zero
+    /// The panel's size, so it is never dragged, or grown by a new level, past the screen's edges.
+    @State private var panelSize = CGSize.zero
     @Environment(\.screenLayout) private var layout
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         ZStack {
             if shown.level.visible {
+                let offset = clamped(CGSize(
+                    width: settledOffset.width + dragOffset.width,
+                    height: settledOffset.height + dragOffset.height
+                ))
                 fittedPanel
                     .environment(\.colorScheme, .dark)
+                    .onGeometryChange(for: CGSize.self, of: \.size) {
+                        panelSize = $0
+                        // A panel grown by a new level stays where it shows, so the next drag starts from there
+                        settledOffset = clamped(settledOffset)
+                    }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .onGeometryChange(for: CGSize.self, of: \.size) {
+                        room = $0
+                        settledOffset = clamped(settledOffset)
+                    }
                     .padding(.horizontal, edgeMargin + layout.sideInset)
                     .padding(.top, layout.topChromeInset + Self.topControlsRow)
                     .padding(.bottom, edgeMargin)
-                    .offset(
-                        x: settledOffset.width + dragOffset.width,
-                        y: settledOffset.height + dragOffset.height
-                    )
+                    .offset(offset)
             }
             if analysisMode != .off {
-                StreamVideoAnalysisLegend(mode: analysisMode, report: report)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-                    .padding(.leading, edgeMargin + layout.sideInset)
-                    .padding(.bottom, edgeMargin)
+                ViewThatFits(in: .vertical) {
+                    StreamVideoAnalysisLegend(mode: analysisMode, report: report)
+                    // On a screen too short for the legend it scrolls rather than running off the top
+                    ScrollView(.vertical) {
+                        StreamVideoAnalysisLegend(mode: analysisMode, report: report)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .scrollIndicatorsFlash(onAppear: true)
+                    .frame(maxWidth: StreamVideoAnalysisLegend.maximumWidth)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                .padding(.leading, edgeMargin + layout.sideInset)
+                .padding(.trailing, edgeMargin + layout.sideInset)
+                .padding(.top, layout.topChromeInset + edgeMargin)
+                .padding(.bottom, edgeMargin)
             }
         }
-        .allowsHitTesting(shown.level.visible)
+        #if DEBUG
+        .onAppear {
+            if previewOffset != .zero {
+                settledOffset = previewOffset
+            }
+        }
+        #endif
     }
 
     private var fittedPanel: some View {
@@ -165,19 +201,37 @@ struct StreamDiagnosticsOverlay: View {
 
     private var dragGesture: some Gesture {
         DragGesture(minimumDistance: 4, coordinateSpace: .global)
-            .onChanged {
-                dragOffset = $0.translation
+            .updating($dragOffset) { value, offset, _ in
+                offset = value.translation
             }
             .onEnded {
-                settledOffset.width += $0.translation.width
-                settledOffset.height += $0.translation.height
-                dragOffset = .zero
+                settledOffset = clamped(CGSize(
+                    width: settledOffset.width + $0.translation.width,
+                    height: settledOffset.height + $0.translation.height
+                ))
             }
+    }
+
+    /// An offset held so the whole panel stays on screen: it may rise into the top controls row, but goes no
+    /// further past any edge, and a panel larger than the room stays at the top leading corner.
+    ///
+    /// - Parameter offset: The offset asked for.
+    /// - Returns: The offset that keeps the panel on screen.
+    private func clamped(_ offset: CGSize) -> CGSize {
+        let maximumX = max(0, room.width - panelSize.width)
+        let maximumY = max(0, room.height - panelSize.height)
+        return CGSize(
+            width: min(max(offset.width, 0), maximumX),
+            height: min(max(offset.height, -Self.topControlsRow), maximumY)
+        )
     }
 }
 
 /// Legend for the active video analysis mode, with the HDR state and colour description of the stream.
 struct StreamVideoAnalysisLegend: View {
+    /// The widest the legend grows.
+    static let maximumWidth: CGFloat = 430
+
     /// Analysis mode the legend explains.
     let mode: StreamVideoAnalysisMode
     /// Report supplying the HDR label and colour description.
@@ -254,7 +308,7 @@ struct StreamVideoAnalysisLegend: View {
                 .foregroundStyle(.secondary)
         }
         .padding(14)
-        .frame(maxWidth: 430)
+        .frame(maxWidth: Self.maximumWidth)
         .glassPanel(.medium)
     }
 
