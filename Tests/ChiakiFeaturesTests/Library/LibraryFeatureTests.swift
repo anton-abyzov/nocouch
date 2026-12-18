@@ -242,3 +242,68 @@ import Testing
         detail: "Den didn't answer in time. Try again."
     ))))
 }
+
+@MainActor @Test func theLibraryListsTheConsoleOnTheNetworkFirstAndKeepsPairingOrderOtherwise() async {
+    let account = UUID()
+    func console(_ name: String, _ hardwareID: String) -> RegistrationFlow.ConsoleTarget {
+        RegistrationFlow.ConsoleTarget(
+            address: "192.168.1.\(name.count)", kind: .ps5, id: UUID(), name: name, hardwareID: hardwareID
+        )
+    }
+    let away = console("Away", "0123456789ab")
+    let other = console("Other", "0123456789ac")
+    let home = console("Home", "aabbccddeeff")
+    @Shared(.accounts) var accounts
+    @Shared(.selectedAccount) var selected
+    @Shared(.consoleCatalog) var catalog
+    $accounts.withLock {
+        $0 = [.init(id: account, name: "PSN", kind: .npsso, accountID: nil)]
+    }
+    $selected.withLock {
+        $0 = account
+    }
+    $catalog.withLock {
+        $0 = [away, other, home].map { RegistrationFlow.Registration(profileID: account, console: $0) }
+    }
+    let store = TestStore(initialState: LibraryFeature.State(section: .consoles)) {
+        LibraryFeature()
+    }
+    store.exhaustivity = .off
+    #expect(store.state.listedConsoles.map(\.name) == ["Away", "Other", "Home"])
+    await store.send(.scenePhaseChanged(.active))
+    let found = DiscoveredConsole(
+        id: "AABBCCDDEEFF", name: "Home", address: "192.168.1.4", kind: .ps5, standby: false
+    )
+    await store.send(.discoveryUpdated(DiscoverySnapshot(consoles: [found], networkAvailable: true)))
+    #expect(store.state.listedConsoles.map(\.name) == ["Home", "Away", "Other"])
+    await store.skipInFlightEffects(strict: false)
+}
+
+@MainActor @Test func theLibraryDropsQueuedCardArtWhenItGoesAwayButNotWhenInactive() async {
+    let cleared = LockIsolated(0)
+    let store = TestStore(initialState: LibraryFeature.State(section: .consoles)) {
+        CombineReducers {
+            LibraryFeature()
+            Reduce<LibraryFeature.State, LibraryFeature.Action> { _, action in
+                if action == .delegate(.requested(.showConsoleArt([]))) {
+                    cleared.withValue { $0 += 1 }
+                }
+                return .none
+            }
+        }
+    }
+    store.exhaustivity = .off
+    await store.send(.scenePhaseChanged(.active))
+    await store.send(.scenePhaseChanged(.inactive))
+    await store.receive(.delegate(.releaseDiscovery))
+    await store.skipReceivedActions(strict: false)
+    #expect(store.state.discovery == .idle)
+    #expect(cleared.value == 0)
+    await store.send(.scenePhaseChanged(.active))
+    await store.skipReceivedActions(strict: false)
+    #expect(cleared.value == 0)
+    await store.send(.disappeared)
+    await store.receive(.delegate(.requested(.showConsoleArt([]))))
+    await store.skipInFlightEffects(strict: false)
+    #expect(cleared.value == 1)
+}

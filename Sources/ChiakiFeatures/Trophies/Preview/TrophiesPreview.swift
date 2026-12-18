@@ -32,6 +32,7 @@
 
         var body: some View {
             LibraryView(store: store)
+                .modifier(LibraryLifecycle(store: store))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.black)
                 .ignoresSafeArea(.container)

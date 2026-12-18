@@ -87,6 +87,12 @@ import MenuFocus
             consoleCatalog.filter { $0.profileID == selectedAccount }.map(\.console)
         }
 
+        /// The linked consoles in the order the library lists them: the ones that can play now first, then
+        /// resting, then reachable over the internet, then the rest, each group in pairing order.
+        public var listedConsoles: [RegistrationFlow.ConsoleTarget] {
+            MobileConsoleStatus.all(in: self).map(\.console)
+        }
+
         /// The selected account's PS5s that can join a party through PSN, as the Notifications panel offers them;
         /// none when the account may not reach its consoles through PSN.
         public var partyConsoles: [PSNAlertsFeature.PartyConsole] {
@@ -224,7 +230,7 @@ import MenuFocus
         /// - Parameter continuing: The consoles whose card already shows their last title.
         /// - Returns: The rows with titles, in console order.
         func recentRows(continuing: Set<UUID>) -> [RecentlyPlayedSection.Row] {
-            RecentlyPlayedSection.rows(recentlyPlayed, consoles: linkedConsoles, continuing: continuing)
+            RecentlyPlayedSection.rows(recentlyPlayed, consoles: listedConsoles, continuing: continuing)
                 .filter {
                     $0.titles?.isEmpty == false
                 }
@@ -408,7 +414,10 @@ import MenuFocus
                         : stop(&state)
                 case .disappeared:
                     state.scenePhase = .inactive
-                    return stop(&state)
+                    // Stops fetching card art once the library is gone, not when the app is only inactive, as
+                    // the shelves ask again only when they appear; they leave the queue alone themselves, as one
+                    // layout's shelf disappears only after the next one asked for its art
+                    return .merge(stop(&state), .send(.delegate(.requested(.showConsoleArt([])))))
                 case .selectedAccountChanged:
                     return followAccount(&state)
                 case .catalogChanged:

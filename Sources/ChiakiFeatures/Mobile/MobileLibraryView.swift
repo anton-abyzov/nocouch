@@ -16,7 +16,6 @@ struct MobileLibraryView: View {
     /// The settings, which Account and Settings shows.
     let settings: StoreOf<SettingsFeature>
 
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.screenLayout) private var layout
     @Environment(\.libraryRailEdge) private var railEdge
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -30,18 +29,8 @@ struct MobileLibraryView: View {
             .task {
                 await store.send(.task).finish()
             }
-            .onChange(of: scenePhase, initial: true) { _, phase in
-                scenePhaseChanged(phase)
-            }
-            // Disappearing stops the library, and the scene phase does not change when the view comes back
-            .onAppear {
-                scenePhaseChanged(scenePhase)
-            }
             .onChange(of: inSettings) { _, shown in
                 settingsShown(shown)
-            }
-            .onDisappear {
-                store.send(.disappeared)
             }
     }
 
@@ -120,14 +109,6 @@ struct MobileLibraryView: View {
             return nil
         }
         return store.cloudLibrary.selectedGame
-    }
-
-    private func scenePhaseChanged(_ phase: ScenePhase) {
-        store.send(.scenePhaseChanged(
-            phase == .active
-                ? .active
-                : .inactive
-        ))
     }
 
     private func settingsShown(_ shown: Bool) {

@@ -38,7 +38,7 @@ struct ConsoleShelfView: View {
                 if store.selectedProfile != nil {
                     RecentlyPlayedSection(
                         recentlyPlayed: store.recentlyPlayed,
-                        consoles: store.linkedConsoles,
+                        consoles: store.listedConsoles,
                         continuing: shelf.plan.continuing,
                         busy: store.consolesBusy,
                         play: playTitle,
@@ -137,9 +137,6 @@ struct ConsoleShelfView: View {
                     }
                     .onChange(of: artRequests, initial: true) { _, requests in
                         store.send(.requested(.showConsoleArt(requests)))
-                    }
-                    .onDisappear {
-                        store.send(.requested(.showConsoleArt([])))
                     }
                 }
             }
@@ -312,9 +309,6 @@ struct CompactConsoleShelfView: View {
             .onChange(of: artRequests, initial: true) { _, requests in
                 store.send(.requested(.showConsoleArt(requests)))
             }
-            .onDisappear {
-                store.send(.requested(.showConsoleArt([])))
-            }
         }
         .scrollIndicators(.never)
         .outlinesDrawnPastTheSides(room: CompactRecentRow.outlineRoom)
@@ -388,9 +382,6 @@ struct CompactConsoleShelfView: View {
             .onChange(of: artRequests, initial: true) { _, requests in
                 store.send(.requested(.showConsoleArt(requests)))
             }
-            .onDisappear {
-                store.send(.requested(.showConsoleArt([])))
-            }
         }
         .scrollIndicators(.never)
         .outlinesDrawnPastTheSides(room: CompactRecentRow.outlineRoom)
@@ -451,9 +442,6 @@ struct CompactConsoleShelfView: View {
         }
         .onChange(of: artRequests, initial: true) { _, requests in
             store.send(.requested(.showConsoleArt(requests)))
-        }
-        .onDisappear {
-            store.send(.requested(.showConsoleArt([])))
         }
     }
 

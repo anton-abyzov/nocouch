@@ -492,17 +492,24 @@ private struct RootLibraryScreen: View {
 
     @Environment(\.screenLayout) private var layout
     @Environment(\.menuNavigator) private var navigator
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The library with the registration and account failures below it.
     var body: some View {
-        if layout.touch, navigator?.inputMode.mode != .controller {
-            MobileLibraryView(
-                store: store.scope(state: \.library, action: \.library),
-                settings: store.scope(state: \.settings, action: \.settings)
-            )
-        } else {
-            classic
+        // A real container, not a Group, so the lifecycle runs once for the library rather than for each layout
+        ZStack {
+            if layout.touch, navigator?.inputMode.mode != .controller {
+                MobileLibraryView(
+                    store: store.scope(state: \.library, action: \.library),
+                    settings: store.scope(state: \.settings, action: \.settings)
+                )
+                .transition(AppMotion.transition(reduced: reduceMotion))
+            } else {
+                classic
+                    .transition(AppMotion.transition(reduced: reduceMotion))
+            }
         }
+        .modifier(LibraryLifecycle(store: store.scope(state: \.library, action: \.library)))
     }
 
     private var classic: some View {

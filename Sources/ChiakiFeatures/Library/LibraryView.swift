@@ -20,7 +20,6 @@ struct LibraryView: View {
     @Bindable var store: StoreOf<LibraryFeature>
     @Environment(\.menuNavigator) private var navigator
     @Environment(\.requestQuit) private var requestQuit
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.logger) private var logger
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
@@ -66,16 +65,6 @@ struct LibraryView: View {
         }
         .task {
             await store.send(.task).finish()
-        }
-        .onChange(of: scenePhase, initial: true) { _, phase in
-            scenePhaseChanged(phase)
-        }
-        // Disappearing stops the library, and the scene phase does not change when the view comes back
-        .onAppear {
-            scenePhaseChanged(scenePhase)
-        }
-        .onDisappear {
-            store.send(.disappeared)
         }
         .onChange(of: store.section) { _, section in
             if section == .consoles {
@@ -153,7 +142,7 @@ struct LibraryView: View {
     }
 
     private var displayedConsoles: [DisplayedConsole] {
-        var consoles = store.linkedConsoles.map {
+        var consoles = store.listedConsoles.map {
             DisplayedConsole(target: $0, preview: false)
         }
         #if DEBUG
@@ -178,14 +167,6 @@ struct LibraryView: View {
             recentOrigin: focusMemory.recentOrigin,
             tabCenters: tabCenters
         )
-    }
-
-    private func scenePhaseChanged(_ phase: ScenePhase) {
-        store.send(.scenePhaseChanged(
-            phase == .active
-                ? .active
-                : .inactive
-        ))
     }
 
     private func applyFocusRequest() {
@@ -760,5 +741,38 @@ private struct LibraryFocusSignals: ViewModifier {
             notification.userInfo?["entry"] as? LibraryFocusEntry ?? .selectedFilter,
             horizontalPosition: (notification.userInfo?["horizontalPosition"] as? CGFloat).map(Double.init)
         )
+    }
+}
+
+/// Runs the library while it is on screen and the app is active, whichever layout shows it.
+///
+/// Apply it once around the layouts rather than to each: switching between touch and controller swaps
+/// them, and the old layout disappearing after the new one appeared would stop the library and its scan.
+struct LibraryLifecycle: ViewModifier {
+    /// The library.
+    let store: StoreOf<LibraryFeature>
+
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                scenePhaseChanged(phase)
+            }
+            // Disappearing stops the library, and the scene phase does not change when the view comes back
+            .onAppear {
+                scenePhaseChanged(scenePhase)
+            }
+            .onDisappear {
+                store.send(.disappeared)
+            }
+    }
+
+    private func scenePhaseChanged(_ phase: ScenePhase) {
+        store.send(.scenePhaseChanged(
+            phase == .active
+                ? .active
+                : .inactive
+        ))
     }
 }
