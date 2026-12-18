@@ -14,7 +14,8 @@ private func title(_ name: String) -> RecentTitle {
         name: name,
         imageURL: "",
         lastPlayedMs: 1,
-        recent: true
+        recent: true,
+        conceptID: name
     )
 }
 
@@ -108,6 +109,26 @@ private func played(_ rails: [UUID: [String]]) -> RecentlyPlayedReducer.State {
     #expect(single.continuing == [ids[0]])
     let narrow = ConsoleContinuePlan(consoles: [first], recentlyPlayed: state, gridWidth: 640)
     #expect(narrow.continuing.isEmpty)
+}
+
+@MainActor @Test func compactCardsFetchTheirTitlesArtWithoutOfferingContinue() {
+    let owner = console(.ps5, UUID())
+    let other = console(.ps5, UUID())
+    let old = console(.ps4, UUID())
+    let state = played([owner.target.id ?? UUID(): ["Mine"], old.target.id ?? UUID(): ["Legacy"]])
+    let account = UUID()
+    let compact = ConsoleContinuePlan(
+        consoles: [owner, other, old], recentlyPlayed: state, gridWidth: 400, compact: true
+    )
+    #expect(compact.continuing.isEmpty)
+    #expect(compact.wantsArt(owner))
+    #expect(!compact.wantsArt(other))
+    #expect(!compact.wantsArt(old))
+    #expect(compact.artRequests(account: account, visible: []).map(\.conceptID) == ["Mine"])
+    #expect(compact.face(for: owner, art: nil, samples: SampleArtStudio()) == .tile)
+    let regular = ConsoleContinuePlan(consoles: [owner, other, old], recentlyPlayed: state, gridWidth: 400)
+    #expect(!regular.wantsArt(owner))
+    #expect(regular.artRequests(account: account, visible: []).isEmpty)
 }
 
 @Test func samplePS5sWithATitleOfferContinueAndSamplePS4sNever() {

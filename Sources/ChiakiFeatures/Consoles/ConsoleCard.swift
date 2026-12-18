@@ -139,6 +139,8 @@ struct ConsoleCard: View {
     @Environment(\.inputMode) var inputMode
     /// The room, stature and pointing method of the screen, which pick the compact card and size its controls.
     @Environment(\.screenLayout) var layout
+    /// The colour scheme, which a compact card overrides to dark behind its game art.
+    @Environment(\.colorScheme) var colorScheme
     /// Whether the compact card draws the console art layered over its frame; a developer preview setting.
     @AppStorage(DeveloperPreviewSetting.layeredConsoleCards) var layeredCompactArt = true
     @Environment(\.streamerMode) private var streamerMode
@@ -485,7 +487,9 @@ extension ConsoleCard {
             }
             Text(compactStatusTitle ?? shownConnection.title)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(compactStatusTitle == nil
+                    ? Color.secondary
+                    : compactStatusTextColor)
                 .lineLimit(1)
                 .truncationMode(.tail)
         }

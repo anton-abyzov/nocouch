@@ -96,6 +96,16 @@ extension ConsoleCard {
             .onTapGesture {
                 play()
             }
+            .background {
+                // The last played title's art fills the card behind its console art, as on the touch cards
+                if let art {
+                    MobileConsoleKeyArt(art: art, showsLogo: false)
+                        .clipShape(.rect(cornerRadius: Self.compactCorner))
+                }
+            }
+            .environment(\.colorScheme, art == nil
+                ? colorScheme
+                : .dark)
             .glassEffect(AppGlass.panel, in: .rect(cornerRadius: Self.compactCorner))
             .overlay {
                 RoundedRectangle(cornerRadius: Self.compactCorner)
@@ -146,19 +156,34 @@ extension ConsoleCard {
         return presence.title
     }
 
+    /// The colour of a compact card's status, as the touch cards colour it: green when ready, amber in rest
+    /// mode, blue when only the internet reaches the console, and grey otherwise.
+    var compactStatusColor: Color {
+        if preview || missingLocally {
+            return .secondary
+        }
+        return localUnavailable
+            ? .blue
+            : presence.color
+    }
+
+    /// The colour of a compact card's status text: the status colour on a dark card, as the touch cards show
+    /// it, and grey on a light one, where the bright green and amber would be too faint to read.
+    var compactStatusTextColor: Color {
+        art != nil || colorScheme == .dark
+            ? compactStatusColor
+            : .secondary
+    }
+
     @ViewBuilder private var compactStatus: some View {
         if let title = compactStatusTitle {
             HStack(spacing: 6) {
                 Circle()
-                    .fill(
-                        preview
-                            ? Color.secondary
-                            : presence.color
-                    )
+                    .fill(compactStatusColor)
                     .frame(width: 8, height: 8)
                 Text(title)
                     .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(compactStatusTextColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }

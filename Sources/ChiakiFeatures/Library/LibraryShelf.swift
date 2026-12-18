@@ -42,7 +42,8 @@ struct LibraryShelf {
             consoles: consoles,
             recentlyPlayed: state.recentlyPlayed,
             gridWidth: gridWidth,
-            layeredArt: layeredArt
+            layeredArt: layeredArt,
+            compact: compact
         )
         recentRows = state.recentRows(continuing: plan.continuing)
         waiting = state.consoleLoad.isWaiting

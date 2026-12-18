@@ -430,3 +430,17 @@ private func block(_ width: Int, _ height: Int) -> CGImage {
     #expect(String(localized: ConsoleLoadingStage.startingTitle("One").status) == "Starting One")
     #expect(ConsoleLoadingStage.waitingForVideo.step == 2)
 }
+
+@MainActor @Test func aCompactCardTooNarrowToContinueStillDrawsItsTitlesArt() {
+    let id = UUID()
+    let item = console(.ps5, id)
+    let plan = ConsoleContinuePlan(
+        consoles: [item], recentlyPlayed: played([(id, [title("Game", concept: "10000237")])]),
+        gridWidth: 400, compact: true
+    )
+    var state = ConsoleArtReducer.State()
+    let layers = art()
+    state.games["10000237"] = .layered(layers)
+    #expect(!plan.shows(item))
+    #expect(plan.face(for: item, art: state, samples: SampleArtStudio()) == .art(layers))
+}

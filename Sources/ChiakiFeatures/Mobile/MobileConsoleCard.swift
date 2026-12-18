@@ -275,6 +275,9 @@ struct MobileConsoleKeyArt: View {
     /// The game's art.
     let art: GameArtLayers
 
+    /// Whether the logo shows; without it the fade darkens the whole card, whose text then fills it.
+    var showsLogo = true
+
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .topTrailing) {
@@ -286,14 +289,18 @@ struct MobileConsoleKeyArt: View {
                     .clipped()
                 LinearGradient(
                     stops: [
-                        .init(color: .black.opacity(0.1), location: 0),
-                        .init(color: .black.opacity(0.55), location: 0.45),
+                        .init(color: .black.opacity(showsLogo
+                            ? 0.1
+                            : 0.65), location: 0),
+                        .init(color: .black.opacity(showsLogo
+                            ? 0.55
+                            : 0.7), location: 0.45),
                         .init(color: .black.opacity(0.85), location: 1)
                     ],
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                if let logo = art.logo {
+                if showsLogo, let logo = art.logo {
                     Image(decorative: logo, scale: 1)
                         .resizable()
                         .interpolation(.high)

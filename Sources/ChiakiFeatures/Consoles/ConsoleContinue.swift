@@ -122,6 +122,9 @@ struct ConsoleContinuePlan {
     let gridWidth: CGFloat
     /// Whether layered key art is drawn; otherwise cards show plain tiles.
     var layeredArt = true
+    /// Whether the cards are a compact window's, which draw their last played title's art behind the whole
+    /// card at any width.
+    var compact = false
 
     /// The number of grid columns at the grid's width.
     var columns: Int {
@@ -169,20 +172,28 @@ struct ConsoleContinuePlan {
         Set(consoles.filter { !$0.preview && shows($0) }.compactMap(\.target.id))
     }
 
+    /// Whether a card draws its last played title's art: when it shows the title, or behind a compact card.
+    ///
+    /// - Parameter item: The card.
+    /// - Returns: `true` when the card wants the title's art.
+    func wantsArt(_ item: DisplayedConsole) -> Bool {
+        shows(item) || compact && item.target.kind == .ps5 && title(for: item) != nil
+    }
+
     /// What a card's continue area shows.
     ///
     /// - Parameters:
     ///   - item: The card.
     ///   - art: The fetched layered art.
     ///   - samples: The studio that draws a preview card's sample art.
-    /// - Returns: Nothing when the card shows no title, the layered art once fetched, or the plain tile
+    /// - Returns: Nothing when the card wants no art, the layered art once fetched, or the plain tile
     ///   otherwise.
     func face(
         for item: DisplayedConsole,
         art: ConsoleArtReducer.State?,
         samples: SampleArtStudio
     ) -> ConsoleContinueFace {
-        guard shows(item), let title = title(for: item) else {
+        guard wantsArt(item), let title = title(for: item) else {
             return .none
         }
         guard layeredArt else {
@@ -215,7 +226,7 @@ struct ConsoleContinuePlan {
             return []
         }
         let asking = consoles.compactMap { item -> (console: UUID, request: ConsoleArtRequest)? in
-            guard !item.preview, shows(item), let id = item.target.id, let title = title(for: item),
+            guard !item.preview, wantsArt(item), let id = item.target.id, let title = title(for: item),
                   !title.conceptID.isEmpty else {
                 return nil
             }
