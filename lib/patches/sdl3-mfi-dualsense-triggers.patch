@@ -1,0 +1,155 @@
+--- a/src/joystick/apple/SDL_mfijoystick.m
++++ b/src/joystick/apple/SDL_mfijoystick.m
+@@ -1534,10 +1534,152 @@
+         }
+     }
+     return SDL_Unsupported();
++}
++
++#ifdef SDL_JOYSTICK_MFI
++// A DualSense effects report: byte 0 marks the right (0x04) and left (0x08) trigger effects valid, each effect is
++// a mode then ten parameters at 10 (right) and 21 (left), and the high nibble of byte 36 reduces trigger power.
++// The effects arrive in the controller's own format and are played through the GameController trigger modes.
++#define IOS_DUALSENSE_EFFECT_SIZE 37
++#define IOS_DUALSENSE_RIGHT_TRIGGER 10
++#define IOS_DUALSENSE_LEFT_TRIGGER 21
++#define IOS_DUALSENSE_ZONES 10
++
++static float IOS_DualSenseZonePosition(int zone)
++{
++    return (float)zone / (float)(IOS_DUALSENSE_ZONES - 1);
++}
++
++static float IOS_DualSenseLevel(Uint32 packed, int index)
++{
++    return (float)(((packed >> (3 * index)) & 7) + 1) / 8.0f;
++}
++
++static float IOS_DualSenseFrequency(Uint8 hertz)
++{
++    return SDL_min((float)hertz / 255.0f, 1.0f);
++}
++
++static void IOS_PlayDualSenseTrigger(GCDualSenseAdaptiveTrigger *trigger, const Uint8 *effect, float scale)
++    API_AVAILABLE(macos(12.3), ios(15.4), tvos(15.4))
++{
++    const Uint16 zones = (Uint16)(effect[1] | (effect[2] << 8));
++    const Uint32 packed = (Uint32)effect[3] | ((Uint32)effect[4] << 8) | ((Uint32)effect[5] << 16) |
++                          ((Uint32)effect[6] << 24);
++    int first = -1;
++    int last = -1;
++    for (int zone = 0; zone < IOS_DUALSENSE_ZONES; ++zone) {
++        if (zones & (1 << zone)) {
++            if (first < 0) {
++                first = zone;
++            }
++            last = zone;
++        }
++    }
++    if (scale <= 0.0f) {
++        [trigger setModeOff];
++        return;
++    }
++    switch (effect[0]) {
++    case 0x21: { // Feedback: a resistance for each zone
++        GCDualSenseAdaptiveTriggerPositionalResistiveStrengths strengths = { { 0 } };
++        for (int zone = 0; zone < IOS_DUALSENSE_ZONES; ++zone) {
++            if (zones & (1 << zone)) {
++                strengths.values[zone] = IOS_DualSenseLevel(packed, zone) * scale;
++            }
++        }
++        if (first < 0) {
++            [trigger setModeOff];
++        } else {
++            [trigger setModeFeedbackWithResistiveStrengths:strengths];
++        }
++        break;
++    }
++    case 0x22: // Bow: resistance between two zones that snaps back; the closest mode is a weapon's
++    case 0x25: // Weapon: resistance between two zones that gives way
++        if (first < 0 || last <= first) {
++            [trigger setModeOff];
++        } else {
++            [trigger setModeWeaponWithStartPosition:IOS_DualSenseZonePosition(first)
++                                        endPosition:IOS_DualSenseZonePosition(last)
++                                  resistiveStrength:IOS_DualSenseLevel(effect[3], 0) * scale];
++        }
++        break;
++    case 0x26: { // Vibration: an amplitude for each zone at one frequency
++        GCDualSenseAdaptiveTriggerPositionalAmplitudes amplitudes = { { 0 } };
++        for (int zone = 0; zone < IOS_DUALSENSE_ZONES; ++zone) {
++            if (zones & (1 << zone)) {
++                amplitudes.values[zone] = IOS_DualSenseLevel(packed, zone) * scale;
++            }
++        }
++        if (first < 0) {
++            [trigger setModeOff];
++        } else {
++            [trigger setModeVibrationWithAmplitudes:amplitudes frequency:IOS_DualSenseFrequency(effect[9])];
++        }
++        break;
++    }
++    case 0x23: // Galloping: two taps a cycle; played as a vibration from the first zone
++    case 0x27: // Machine: alternating amplitudes from 0 to 7; played as a vibration at the stronger one
++        if (first < 0) {
++            [trigger setModeOff];
++        } else {
++            const float amplitude = effect[0] == 0x27
++                ? (float)SDL_max(effect[3] & 7, (effect[3] >> 3) & 7) / 7.0f
++                : 0.5f;
++            [trigger setModeVibrationWithStartPosition:IOS_DualSenseZonePosition(first)
++                                             amplitude:amplitude * scale
++                                             frequency:IOS_DualSenseFrequency(effect[4])];
++        }
++        break;
++    case 0x01: // Simple feedback: start and resistance from 0 to 255
++        [trigger setModeFeedbackWithStartPosition:effect[1] / 255.0f resistiveStrength:effect[2] / 255.0f * scale];
++        break;
++    case 0x02: // Simple weapon: start, end and resistance from 0 to 255
++        [trigger setModeWeaponWithStartPosition:effect[1] / 255.0f
++                                    endPosition:effect[2] / 255.0f
++                              resistiveStrength:effect[3] / 255.0f * scale];
++        break;
++    case 0x06: // Simple vibration: frequency, amplitude and start from 0 to 255
++        [trigger setModeVibrationWithStartPosition:effect[3] / 255.0f
++                                         amplitude:effect[2] / 255.0f * scale
++                                         frequency:IOS_DualSenseFrequency(effect[1])];
++        break;
++    default:
++        [trigger setModeOff];
++        break;
++    }
+ }
++#endif // SDL_JOYSTICK_MFI
+ 
+ static bool IOS_JoystickSendEffect(SDL_Joystick *joystick, const void *data, int size)
+ {
++#ifdef SDL_JOYSTICK_MFI
++    SDL_JoystickDeviceItem *device = joystick->hwdata;
++    const Uint8 *report = (const Uint8 *)data;
++    if (device == NULL || device->controller == nil || !device->is_ps5 || size < IOS_DUALSENSE_EFFECT_SIZE ||
++        (report[0] & 0x0c) == 0) {
++        return SDL_Unsupported();
++    }
++    if (@available(macOS 12.3, iOS 15.4, tvOS 15.4, *)) {
++        @autoreleasepool {
++            GCDualSenseGamepad *pad = (GCDualSenseGamepad *)device->controller.extendedGamepad;
++            if (![pad isKindOfClass:[GCDualSenseGamepad class]]) {
++                return SDL_Unsupported();
++            }
++            // 0x0 plays at full strength and 0xf turns the triggers off
++            const Uint8 reduction = report[36] >> 4;
++            const float scale = reduction >= 0xf ? 0.0f : 1.0f - (float)reduction / 16.0f;
++            if (report[0] & 0x04) {
++                IOS_PlayDualSenseTrigger(pad.rightTrigger, report + IOS_DUALSENSE_RIGHT_TRIGGER, scale);
++            }
++            if (report[0] & 0x08) {
++                IOS_PlayDualSenseTrigger(pad.leftTrigger, report + IOS_DUALSENSE_LEFT_TRIGGER, scale);
++            }
++            return true;
++        }
++    }
++#endif
+     return SDL_Unsupported();
+ }
+ 
