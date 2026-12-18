@@ -61,10 +61,12 @@ private func legacy(
 }
 
 @MainActor @Test func consoleTextEntryIsOnlyForStreamsThatCannotTakeTyping() {
-    #expect(ConsoleStreamLauncher.usesTextEntry(ps5: false))
+    #expect(ConsoleStreamLauncher.usesTextEntry(ps5: false, typesKeys: true))
+    #expect(ConsoleStreamLauncher.usesTextEntry(ps5: false, typesKeys: false))
+    #expect(!ConsoleStreamLauncher.usesTextEntry(ps5: true, typesKeys: true))
     #if os(iOS)
-        #expect(ConsoleStreamLauncher.usesTextEntry(ps5: true))
+        #expect(ConsoleStreamLauncher.usesTextEntry(ps5: true, typesKeys: false))
     #else
-        #expect(!ConsoleStreamLauncher.usesTextEntry(ps5: true))
+        #expect(!ConsoleStreamLauncher.usesTextEntry(ps5: true, typesKeys: false))
     #endif
 }

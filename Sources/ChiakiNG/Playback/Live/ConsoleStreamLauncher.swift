@@ -10,6 +10,9 @@ import Dependencies
 import Foundation
 import PlatformUI
 import Video
+#if os(iOS)
+    import GameController
+#endif
 
 /// Prepares and runs the player for a stream from a paired console.
 ///
@@ -236,7 +239,10 @@ final class ConsoleStreamLauncher {
         settings: StreamSettingsLoader
     ) async throws(StreamFailure) -> StreamInputSession {
         let controls = try await settings.controls()
-        player.native.consoleTextEntryEnabled = usesTextEntry(ps5: ps5)
+        player.native.consoleTextEntryEnabled = usesTextEntry(
+            ps5: ps5,
+            typesKeys: hardwareKeyboard && controls.keyboardMode == .typeOnConsole
+        )
         return player.makeInput(
             configuration: controls,
             touchpadSurface: ps5
@@ -300,13 +306,26 @@ final class ConsoleStreamLauncher {
 extension ConsoleStreamLauncher {
     /// Whether the console's keyboard is typed through the app's text field rather than sent as keys.
     ///
-    /// - Parameter ps5: Whether the console is a PS5.
+    /// A PS5 takes typed keys. On iOS that needs a hardware keyboard set to type on the console; without one
+    /// the console's keyboard opens the app's text field.
+    ///
+    /// - Parameters:
+    ///   - ps5: Whether the console is a PS5.
+    ///   - typesKeys: Whether a hardware keyboard is connected and set to type on the console.
     /// - Returns: Whether text entry is used.
-    static func usesTextEntry(ps5: Bool) -> Bool {
+    static func usesTextEntry(ps5: Bool, typesKeys: Bool) -> Bool {
         #if os(iOS)
-            true
+            !(ps5 && typesKeys)
         #else
             !ps5
+        #endif
+    }
+
+    private static var hardwareKeyboard: Bool {
+        #if os(iOS)
+            GCKeyboard.coalesced != nil
+        #else
+            true
         #endif
     }
 
