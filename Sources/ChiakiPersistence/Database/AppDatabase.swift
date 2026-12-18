@@ -22,11 +22,14 @@ public final class AppDatabase: Sendable {
     ///   - path: The file path, or `nil` for a private in-memory database.
     ///   - keys: Where the encryption key is held.
     ///   - migrations: The steps to apply; the bundled steps by default.
+    ///   - ownsKey: Whether `keys` is the only key that sealed this file, so a missing key means the secrets
+    ///     are lost; a database another build sealed under its own key must not lose them.
     /// - Throws: ``PersistenceError`` when the file cannot be opened or migrated.
     public init(
         path: String?,
         keys: KeychainKeyStore,
-        migrations: [Migration]? = nil
+        migrations: [Migration]? = nil,
+        ownsKey: Bool = true
     ) throws(PersistenceError) {
         var configuration = Configuration()
         configuration.busyMode = .timeout(5)
@@ -46,6 +49,9 @@ public final class AppDatabase: Sendable {
         }
         let cipher = CredentialCipher(keys: keys)
         try MigrationRunner.apply(steps, to: queue, cipher: cipher)
+        if ownsKey {
+            try Self.forgetSecretsOfALostKey(in: queue, keys: keys)
+        }
         self.queue = queue
         self.keys = keys
         self.cipher = cipher
@@ -72,13 +78,60 @@ public final class AppDatabase: Sendable {
         case .memory:
             KeySource.memory(scope: data.support.path)
         }
-        let database = try AppDatabase(path: data.database.path, keys: KeychainKeyStore(source: source))
+        // The Keychain entry is per build, so only the build's own folder is known to be sealed by it; a folder
+        // given with --user-data may hold another build's database
+        let ownsKey = data.keys == .memory
+            || data.support.standardizedFileURL == (try? UserData.live().support.standardizedFileURL)
+        let database = try AppDatabase(
+            path: data.database.path, keys: KeychainKeyStore(source: source), ownsKey: ownsKey
+        )
         do {
             try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: data.database.path)
         } catch {
             throw .location
         }
         return database
+    }
+
+    /// The statements that remove every sealed secret: sign-in tokens, pairings, saved login PINs and the
+    /// remote play identity. Profiles, consoles and settings stay.
+    static let forgetSecrets = """
+    DELETE FROM profile_tokens;
+    DELETE FROM profile_npsso;
+    DELETE FROM registrations;
+    DELETE FROM kakusan_identity;
+    UPDATE consoles SET encrypted_login_pin = NULL, login_pin_profile_id = NULL
+        WHERE encrypted_login_pin IS NOT NULL;
+    """
+
+    /// Removes the sealed secrets when the key that sealed them is gone, as after restoring a backup on another
+    /// or a reset device: the database comes back but the key never leaves the device. Nothing can open them,
+    /// and while they are kept no new key may be made, so every sign-in and pairing would fail; removing them
+    /// asks for a new sign-in and pairing instead. A key that exists but cannot be read now, such as on a
+    /// locked device, is not lost and changes nothing.
+    ///
+    /// - Parameters:
+    ///   - queue: The migrated database.
+    ///   - keys: Where the key is held.
+    /// - Throws: ``PersistenceError`` when the database cannot be written.
+    static func forgetSecretsOfALostKey(in queue: DatabaseQueue, keys: KeychainKeyStore) throws(PersistenceError) {
+        do {
+            try keys.withKey(creatingIfMissing: false) { _ in }
+            return
+        } catch .missingKey {
+        } catch {
+            return
+        }
+        try mapping {
+            try queue.inTransaction(.immediate) { database in
+                if try Row.fetchOne(database, sql: PairingRow.anyCredential) != nil
+                    || Row.fetchOne(database, sql: "SELECT 1 FROM consoles WHERE encrypted_login_pin IS NOT NULL")
+                    != nil {
+                    try database.execute(sql: forgetSecrets)
+                }
+                return .commit
+            }
+        }
     }
 
     /// Reads inside a deferred transaction.

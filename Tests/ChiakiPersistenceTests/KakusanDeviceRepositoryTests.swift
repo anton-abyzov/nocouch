@@ -46,9 +46,8 @@ import Testing
         let withoutKey = try KakusanDeviceRepository(
             database: AppDatabase(path: file.path, keys: KeychainKeyStore(source: .memory()))
         )
-        #expect(throws: DeviceStoreFailure.unavailable) {
-            try withoutKey.identity()
-        }
+        // A lost key cannot open the seed, so the identity is forgotten and a new one is made
+        #expect(try withoutKey.identity() == nil)
     }
 
     @Test func devicesAreSavedUpdatedAndForgottenByKey() throws {

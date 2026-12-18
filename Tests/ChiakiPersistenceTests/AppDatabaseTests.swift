@@ -37,6 +37,56 @@ import Testing
         #expect(opened == Data("synthetic".utf8))
     }
 
+    @Test func aLostKeyForgetsTheSecretsItSealedButKeepsTheConsoles() throws {
+        let file = TestDatabase.scratchFile()
+        defer {
+            try? FileManager.default.removeItem(at: file)
+        }
+        let account = AccountID(value: 0x0102_0304_0506_0708)
+        let console = try #require(HardwareID(hex: "0a0b0c0d0e0f"))
+        let fixture = try TestDatabase(path: file.path)
+        try fixture.addProfile(account)
+        try ConsoleRepository(database: fixture.database).save(StoredConsole(
+            hardwareID: console, firmware: .ps5, name: "Living room", nameSource: .pairing, address: nil
+        ))
+        try ConsoleRepository(database: fixture.database).save(
+            try #require(fixture.pairing(account: account, console: console, keys: (0x31, 0x5A)))
+        )
+
+        let sameKey = try TestDatabase(path: file.path, keys: fixture.database.keys)
+        #expect(try sameKey.scalar("SELECT count(*) FROM registrations") == 1)
+
+        let restored = try TestDatabase(path: file.path)
+        #expect(try restored.scalar("SELECT count(*) FROM registrations") == 0)
+        #expect(try restored.scalar("SELECT count(*) FROM consoles") == 1)
+        #expect(try restored.scalar("SELECT count(*) FROM profiles") == 1)
+        let repository = ConsoleRepository(database: restored.database)
+        try repository.save(try #require(restored.pairing(account: account, console: console, keys: (0x41, 0x6A))))
+        #expect(try repository.savedConsoles().pairings.count == 1)
+    }
+
+    @Test func aDatabaseAnotherBuildSealedKeepsItsSecrets() throws {
+        let file = TestDatabase.scratchFile()
+        defer {
+            try? FileManager.default.removeItem(at: file)
+        }
+        let account = AccountID(value: 0x0102_0304_0506_0708)
+        let console = try #require(HardwareID(hex: "0a0b0c0d0e0f"))
+        let fixture = try TestDatabase(path: file.path)
+        try fixture.addProfile(account)
+        try ConsoleRepository(database: fixture.database).save(StoredConsole(
+            hardwareID: console, firmware: .ps5, name: "Living room", nameSource: .pairing, address: nil
+        ))
+        try ConsoleRepository(database: fixture.database).save(
+            try #require(fixture.pairing(account: account, console: console, keys: (0x31, 0x5A)))
+        )
+        let other = try AppDatabase(path: file.path, keys: KeychainKeyStore(source: .memory()), ownsKey: false)
+        let count: Int? = try other.read { database in
+            try Int.fetchOne(database, sql: "SELECT count(*) FROM registrations")
+        }
+        #expect(count == 1)
+    }
+
     @Test func aWriteThatThrowsRollsBack() throws {
         let fixture = try TestDatabase()
         #expect(throws: PersistenceError.database(code: 19)) {
