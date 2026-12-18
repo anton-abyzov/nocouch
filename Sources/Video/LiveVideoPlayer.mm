@@ -697,6 +697,9 @@ static const uint32_t CNRumblePending = 1u << 16;
 - (CGPoint)lightMarker {
   return _surface.lightMarker;
 }
+- (CGRect)lightMarkerRing {
+  return _surface.lightMarkerRing;
+}
 - (void)setLightMarkerShown:(BOOL)shown {
   _surface.lightMarkerShown = shown;
 }

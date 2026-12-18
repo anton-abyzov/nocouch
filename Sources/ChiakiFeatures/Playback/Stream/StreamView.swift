@@ -57,6 +57,11 @@ struct StreamView<Starting: View>: View {
             playingOverlays
         }
         .overlay {
+            if store.status == .playing, store.menu.diagnostics.analysis == .hdrHeatmap {
+                BrightnessMarkerRing()
+            }
+        }
+        .overlay {
             StreamAccessCodeOverlay(
                 phase: store.access,
                 playerName: store.access.passcodePad

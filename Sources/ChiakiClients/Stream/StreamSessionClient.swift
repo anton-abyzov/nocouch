@@ -85,6 +85,10 @@ public struct StreamSessionClient: Sendable {
     /// Places the brightness marker under a touch, given in window coordinates.
     public var pointMarker: @Sendable @MainActor (_ windowPoint: CGPoint) -> Void
 
+    /// The brightness marker's ring while the HDR heatmap shows it: a square around the ring in window
+    /// coordinates, or `nil` while it is hidden.
+    public var markerRing: @Sendable @MainActor () -> CGRect?
+
     /// Moves the brightness marker one step, unless the stick is gliding it.
     public var nudgeMarker: @Sendable @MainActor (_ nudge: BrightnessMarker.Nudge) -> Void
 
@@ -315,6 +319,9 @@ public struct StreamSessionClient: Sendable {
         },
         pointMarker: @escaping @Sendable @MainActor (CGPoint) -> Void = { _ in
         },
+        markerRing: @escaping @Sendable @MainActor () -> CGRect? = {
+            nil
+        },
         nudgeMarker: @escaping @Sendable @MainActor (BrightnessMarker.Nudge) -> Void = { _ in
         },
         glideMarker: @escaping @Sendable @MainActor (Double) -> Void = { _ in
@@ -422,6 +429,7 @@ public struct StreamSessionClient: Sendable {
         self.showMarker = showMarker
         self.placeMarker = placeMarker
         self.pointMarker = pointMarker
+        self.markerRing = markerRing
         self.nudgeMarker = nudgeMarker
         self.glideMarker = glideMarker
         self.coverStreamWithMenu = coverStreamWithMenu

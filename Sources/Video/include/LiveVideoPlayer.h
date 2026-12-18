@@ -151,6 +151,9 @@ typedef struct {
 - (void)setLightMarkerX:(double)x y:(double)y;
 /// Places the brightness marker under a point in window coordinates, clamped to the picture.
 - (void)setLightMarkerAtWindowPoint:(CGPoint)point;
+/// The brightness marker's ring while the HDR heatmap shows it: a square around the ring, in window
+/// coordinates with the origin at the top left, or the null rectangle while it is hidden.
+@property(nonatomic, readonly) CGRect lightMarkerRing;
 @property(nonatomic) BOOL lightMarkerShown;
 @property(nonatomic, readonly) CGPoint lightMarker;
 @property(nonatomic) BOOL measuresLight;

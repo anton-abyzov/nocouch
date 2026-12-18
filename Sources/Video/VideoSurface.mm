@@ -484,6 +484,33 @@ using TextureCache = Owned<CVMetalTextureCacheRef>;
   [self setLightMarkerX:local.x / size.width y:y];
 }
 
+- (CGRect)lightMarkerRing {
+  CGPoint marker;
+  {
+    const std::lock_guard lock(_lock);
+    if (_videoDiagnosticMode != CNVideoDiagnosticModeHDRHeatmap ||
+        !(_markerShown || _markerFollowsPointer)) {
+      return CGRectNull;
+    }
+    marker = _marker;
+  }
+  CGSize size = self.bounds.size;
+  if (!self.window || size.width <= 0 || size.height <= 0) {
+    return CGRectNull;
+  }
+  // Scaled with the picture so the ring still reads once a phone shrinks it to its screen
+  CGFloat radius = std::max(size.height / 54, 8.0);
+#if TARGET_OS_OSX
+  CGFloat y = self.isFlipped ? marker.y * size.height : (1 - marker.y) * size.height;
+  NSPoint centre = [self convertPoint:NSMakePoint(marker.x * size.width, y) toView:nil];
+  centre.y = NSHeight(self.window.contentView.bounds) - centre.y;
+#else
+  CGPoint centre = [self convertPoint:CGPointMake(marker.x * size.width, marker.y * size.height)
+                               toView:nil];
+#endif
+  return CGRectMake(centre.x - radius, centre.y - radius, radius * 2, radius * 2);
+}
+
 #if TARGET_OS_OSX
 - (void)viewDidMoveToWindow {
   [super viewDidMoveToWindow];

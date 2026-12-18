@@ -117,6 +117,16 @@ final class StreamPlayerControls {
         }
     }
 
+    /// The brightness marker's ring while the HDR heatmap shows it, in window coordinates.
+    ///
+    /// - Returns: A square around the ring, or `nil` while it is hidden.
+    func markerRing() -> CGRect? {
+        guard let ring = player?.native.lightMarkerRing, !ring.isNull else {
+            return nil
+        }
+        return ring
+    }
+
     /// Moves the brightness marker one step, unless the stick is gliding it.
     ///
     /// - Parameter nudge: The direction.
@@ -318,6 +328,9 @@ extension StreamSessionClient {
         }
         client.pointMarker = { point in
             controls.pointMarker(at: point)
+        }
+        client.markerRing = {
+            controls.markerRing()
         }
         client.nudgeMarker = { nudge in
             controls.nudgeMarker(nudge)

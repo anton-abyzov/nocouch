@@ -177,23 +177,6 @@ float luminanceNits(float3 nits, constant ColourConfig &config) {
     float kb = config.bt2020 ? 0.0593f : 0.0722f;
     return max(dot(nits, float3(kr, 1.0f - kr - kb, kb)), 0.0f);
 }
-float3 markLight(float3 colour, uint2 position, uint2 size, constant ColourConfig &config) {
-    if (config.diagnosticMode != 1 || config.markerX < 0.0f) {
-        return colour;
-    }
-    float2 centre = float2(config.markerX, config.markerY) * float2(size);
-    // Scaled with the picture so the ring still reads once a phone shrinks a 1080p frame to its screen
-    float radius = max(float(size.y) / 54.0f, 8.0f);
-    float stroke = max(float(size.y) / 540.0f, 1.0f);
-    float ring = abs(length(float2(position) + 0.5f - centre) - radius);
-    if (ring < stroke) {
-        return float3(1.0f);
-    }
-    if (ring < stroke * 2.5f) {
-        return float3(0.0f);
-    }
-    return colour;
-}
 kernel void colour_planes(texture2d<float, access::sample> y [[texture(0)]],
                           texture2d<float, access::sample> uv [[texture(1)]],
                           texture2d<half, access::write> output [[texture(2)]],
@@ -206,7 +189,7 @@ kernel void colour_planes(texture2d<float, access::sample> y [[texture(0)]],
     float2 point = (float2(position)+0.5f)/float2(output.get_width(),output.get_height());
     float3 raw = float3(y.sample(sampling,point).r,uv.sample(sampling,point).rg);
     raw = debandRaw(y, uv, sampling, point, raw, position, config);
-    float3 colour = markLight(convertYUV(raw,config), position, uint2(output.get_width(), output.get_height()), config);
+    float3 colour = convertYUV(raw,config);
     output.write(half4(float4(colour,1.0f)),position);
 }
 
@@ -222,7 +205,7 @@ kernel void colour_planes_native(texture2d<float, access::sample> y [[texture(0)
     float2 point = (float2(position)+0.5f)/float2(output.get_width(),output.get_height());
     float3 raw = float3(y.sample(sampling,point).r,uv.sample(sampling,point).rg);
     raw = debandRaw(y, uv, sampling, point, raw, position, config);
-    float3 colour = markLight(convertYUV(raw,config), position, uint2(output.get_width(), output.get_height()), config);
+    float3 colour = convertYUV(raw,config);
     output.write(half4(float4(colour,1.0f)),position);
 }
 
@@ -276,7 +259,6 @@ kernel void fsrcnn_colour(texture2d<float, access::read> luma [[texture(0)]],
     float plainLuma = source.sample(sampling, point).r;
     float3 debanded = debandRaw(source, uv, sampling, point, float3(plainLuma, chroma), position, config);
     float3 colour = convertYUV(float3(enhancedLuma + debanded.x - plainLuma, debanded.yz), config);
-    colour = markLight(colour, position, uint2(output.get_width(), output.get_height()), config);
     output.write(half4(float4(colour, 1.0f)), position);
 }
 kernel void light_levels(texture2d<float, access::sample> y [[texture(0)]],
