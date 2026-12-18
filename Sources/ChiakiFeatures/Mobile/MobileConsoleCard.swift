@@ -204,6 +204,8 @@ struct MobileConsoleCard: View {
         .environment(\.colorScheme, art == nil
             ? colorScheme
             : .dark)
+        // The art takes no touches, so the card's own shape lets a press anywhere on it open the menu
+        .contentShape(.rect(cornerRadius: 24))
         .contextMenu {
             Button(action: start) {
                 Label(status.actionTitle, systemImage: status.actionSymbol)
@@ -312,6 +314,9 @@ struct MobileConsoleKeyArt: View {
             }
         }
         .accessibilityHidden(true)
+        // Clipping hides the art that fills past the card but not its touches, which on a wide card reached the
+        // controls above it; the art is decoration and takes none
+        .allowsHitTesting(false)
     }
 }
 
