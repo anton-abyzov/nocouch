@@ -215,9 +215,24 @@ public struct RootView: View {
         switch store.route {
         case .stream, .kakusanGuest:
             return false
-        case .library, .launching, .welcome, .signIn, .accountIDEntry, .addConsole, .pairing:
+        case .library:
+            return !touchLibraryShown || touchLibraryAtHome
+        case .launching, .welcome, .signIn, .accountIDEntry, .addConsole, .pairing:
             return true
         }
+    }
+
+    private var touchLibraryShown: Bool {
+        layout.touch && navigator?.inputMode.mode != .controller
+    }
+
+    /// Whether the touch library shows its consoles home, the one page whose content stops short of the corner;
+    /// the others scroll under it, where the mark would cover their last rows.
+    private var touchLibraryAtHome: Bool {
+        guard case .home = store.library.mobile.page else {
+            return false
+        }
+        return store.library.section == .consoles
     }
 
     private var liveLogButtonVisible: Bool {
