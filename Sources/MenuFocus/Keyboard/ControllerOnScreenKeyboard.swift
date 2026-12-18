@@ -253,6 +253,7 @@ public struct ControllerOnScreenKeyboard: View {
         .focusHighlightShape(.roundedRectangle(9))
         .focusWithoutGrowth()
         .glassEffect(AppGlass.control, in: .rect(cornerRadius: 9))
+        .selectedKeyHighlight(selectedKey == value)
         .menuFocusBinding($focus, equals: value)
         .environment(\.menuItemFocused, selectedKey == value)
         .environment(\.menuMove) { direction in
@@ -477,5 +478,22 @@ public struct ControllerKeyboardLayout: Sendable {
             return true
         }
         return false
+    }
+}
+
+extension View {
+    /// Highlights a key while the controller's selection is on it.
+    ///
+    /// On iOS a focus binding marks only its own focused value as highlighted, and the controller moves the
+    /// selection without moving that focus, so the selection is set inside the binding to take precedence.
+    ///
+    /// - Parameter selected: Whether the selection is on the key.
+    /// - Returns: The key, highlighted on iOS while selected.
+    @ViewBuilder fileprivate func selectedKeyHighlight(_ selected: Bool) -> some View {
+        #if os(iOS)
+            environment(\.menuItemFocused, selected)
+        #else
+            self
+        #endif
     }
 }
