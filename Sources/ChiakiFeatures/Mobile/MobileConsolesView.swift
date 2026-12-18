@@ -5,12 +5,14 @@ import MenuFocus
 import SwiftUI
 
 /// The touch library's Consoles section: one console with its recently played games beside it, or a grid of
-/// compact cards when there are several, with a card that adds a console.
+/// compact cards when there are several, with a card that adds a console and each console's recently played
+/// games below.
 struct MobileConsolesView: View {
     /// The library.
     let store: StoreOf<LibraryFeature>
 
     @Environment(\.screenLayout) private var layout
+    @Environment(\.streamerMode) private var streamerMode
 
     var body: some View {
         let consoles = MobileConsoleStatus.all(in: store.state)
@@ -32,9 +34,6 @@ struct MobileConsolesView: View {
         }
         .onChange(of: artRequests(consoles), initial: true) { _, requests in
             store.send(.requested(.showConsoleArt(requests)))
-        }
-        .onDisappear {
-            store.send(.requested(.showConsoleArt([])))
         }
     }
 
@@ -73,7 +72,7 @@ struct MobileConsolesView: View {
         }
     }
 
-    private func grid(_ consoles: [MobileConsoleStatus]) -> some View {
+    @ViewBuilder private func grid(_ consoles: [MobileConsoleStatus]) -> some View {
         LazyVGrid(
             columns: [GridItem(.adaptive(minimum: 280), spacing: 12, alignment: .top)],
             spacing: 12
@@ -83,6 +82,28 @@ struct MobileConsolesView: View {
             }
             MobileAddConsoleCard(add: addConsole)
                 .frame(minHeight: 124)
+        }
+        recentRows(consoles)
+    }
+
+    /// The recently played games of every console that has some, one row each, named after its console.
+    ///
+    /// - Parameter consoles: The consoles shown, in order.
+    /// - Returns: The rows.
+    private func recentRows(_ consoles: [MobileConsoleStatus]) -> some View {
+        ForEach(RecentlyPlayedSection.rows(store.recentlyPlayed, consoles: consoles.map(\.console))) { row in
+            if let titles = row.titles, !titles.isEmpty {
+                MobileRecentRow(
+                    titles: titles,
+                    heading: .libraryRecentHeading(console: StreamerMode.consoleName(
+                        row.console.name, address: row.console.address, kind: row.console.kind.rawValue,
+                        enabled: streamerMode
+                    )),
+                    disabled: store.consolesBusy || store.recentlyPlayed.launch != .idle
+                ) { title in
+                    store.send(.requested(.playTitle(row.consoleID, title)))
+                }
+            }
         }
     }
 
@@ -124,6 +145,9 @@ struct MobileRecentRow: View {
     /// The games, most recent first.
     let titles: [RecentTitle]
 
+    /// The row's heading.
+    var heading: LocalizedStringResource = .mobileConsolesRecentlyPlayed
+
     /// Whether the games cannot be started now.
     let disabled: Bool
 
@@ -132,7 +156,7 @@ struct MobileRecentRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(.mobileConsolesRecentlyPlayed)
+            Text(heading)
                 .font(.title3.bold())
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 12) {
