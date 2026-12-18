@@ -33,6 +33,21 @@ if [[ "${CHIAKI_APP_STORE:-0}" == 1 ]]; then
     scratch_path="$project_dir/.build/app-store-$platform"
     swift_flags=(-Xswiftc -DCHIAKI_APP_STORE)
 fi
+if [[ "$platform" == ios-simulator ]]; then
+    # The simulator reads an ad hoc signed app's entitlements from this section, as Xcode links it; without a
+    # Keychain access group every Keychain call fails with errSecMissingEntitlement, so sign-in cannot be saved
+    entitlements="$scratch_path/simulator.entitlements"
+    mkdir -p "$scratch_path"
+    cat > "$entitlements" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>application-identifier</key><string>SIMULATOR.io.github.chiaki-ng.chiaki-ng</string>
+<key>keychain-access-groups</key><array><string>SIMULATOR.io.github.chiaki-ng.chiaki-ng</string></array>
+</dict></plist>
+PLIST
+    swift_flags+=(-Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker "$entitlements")
+fi
 build=("$swift_command" build --package-path "$project_dir" --scratch-path "$scratch_path" \
     --configuration "$configuration" --triple "$triple" --sdk "$sdk_path" "${swift_flags[@]}")
 if (( $# == 0 )); then
