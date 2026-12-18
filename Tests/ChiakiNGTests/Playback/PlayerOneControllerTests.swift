@@ -25,6 +25,18 @@ import Testing
         #expect(reordered == .unchanged)
     }
 
+    @Test func aStreamStartsWithTheMenuControllerUnlessOneWasChosen() {
+        #expect(PlayerOneController.startingKey(saved: "one", menus: "two", reserved: []) == "one")
+        #expect(PlayerOneController.startingKey(saved: nil, menus: "two", reserved: []) == "two")
+        #expect(PlayerOneController.startingKey(saved: nil, menus: "two", reserved: ["two"]) == nil)
+        #expect(PlayerOneController.startingKey(saved: nil, menus: nil, reserved: []) == nil)
+        var playerOne = PlayerOneController(
+            primaryKey: PlayerOneController.startingKey(saved: nil, menus: "two", reserved: [])
+        )
+        let second = pad(2, key: "two")
+        #expect(playerOne.choose(from: [pad(1, key: "one"), second]) == .changed(second))
+    }
+
     @Test func theKeyboardPreferenceLeavesPlayerOneWithoutAController() {
         var playerOne = PlayerOneController(primaryKey: nil)
         let preferred = playerOne.prefer(.keyboard, seated: false)

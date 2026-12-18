@@ -141,6 +141,14 @@ import PlatformUI
         menuNavigator?.inputGate.isBlocking ?? false
     }
 
+    /// The preference key of the controller driving menus, or `nil` while none does.
+    var menuControllerKey: String? {
+        guard let device else {
+            return nil
+        }
+        return (try? backend.devices())?.first { $0.id == device }?.preferenceKey
+    }
+
     /// Whether controller input currently goes to menus rather than the stream.
     var acceptsMenuInput: Bool {
         route == .menu

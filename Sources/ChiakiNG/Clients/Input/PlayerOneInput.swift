@@ -34,9 +34,14 @@ final class PlayerOneInput {
     ) {
         self.environment = environment
         self.rumble = rumble
+        let reserved = configuration.controllerKeys(takenFromPlayer: 0)
         controller = PlayerOneController(
-            primaryKey: configuration.selectedControllerKey,
-            reserved: configuration.controllerKeys(takenFromPlayer: 0)
+            primaryKey: PlayerOneController.startingKey(
+                saved: configuration.selectedControllerKey,
+                menus: environment.coordinator.menuControllerKey,
+                reserved: reserved
+            ),
+            reserved: reserved
         )
         haptics = HapticRouter(environment: environment, rumble: rumble, consoleHaptics: consoleHaptics)
         health = InputHealthMonitor(environment: environment)

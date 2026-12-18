@@ -37,6 +37,24 @@ struct PlayerOneController {
         primaryResolved = primaryKey != nil
     }
 
+    /// The controller a stream starts with as player one: the one chosen in the controls settings, otherwise
+    /// the one driving the menus as the stream starts, so the controller just used to launch it keeps playing.
+    ///
+    /// - Parameters:
+    ///   - saved: The preference key chosen in the controls settings, if any.
+    ///   - menus: The preference key of the controller driving the menus, if any.
+    ///   - reserved: The preference keys the other players chose, which player one never starts with.
+    /// - Returns: The preference key to start with, or `nil` to take the first controller connected.
+    static func startingKey(saved: String?, menus: String?, reserved: Set<String>) -> String? {
+        if let saved {
+            return saved
+        }
+        guard let menus, !reserved.contains(menus) else {
+            return nil
+        }
+        return menus
+    }
+
     /// The preference key the app-wide controller routing should treat as the stream's.
     var preferredKey: String {
         device?.preferenceKey ?? primaryKey ?? ControlsConfiguration.keyboardOnlyKey
