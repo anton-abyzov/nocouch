@@ -206,6 +206,11 @@ kernel void colour_planes_native(texture2d<float, access::sample> y [[texture(0)
     float3 raw = float3(y.sample(sampling,point).r,uv.sample(sampling,point).rg);
     raw = debandRaw(y, uv, sampling, point, raw, position, config);
     float3 colour = convertYUV(raw,config);
+    // MetalFX's linear mode turns the whole frame to NaN on any negative input, and picture adjustments push
+    // blacks and saturated colours below zero; an SDR screen shows nothing below black anyway
+    if (!config.pq) {
+        colour = max(colour, 0.0f);
+    }
     output.write(half4(float4(colour,1.0f)),position);
 }
 
