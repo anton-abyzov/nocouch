@@ -5,8 +5,8 @@ import MenuFocus
 import SwiftUI
 
 /// The touch library's Consoles section: one console with its recently played games beside it, or a grid of
-/// compact cards when there are several, with a card that adds a console and each console's recently played
-/// games below.
+/// compact cards when there are several with each console's recently played games below. A console is added
+/// from beside the title, or from a card while none is paired.
 struct MobileConsolesView: View {
     /// The library.
     let store: StoreOf<LibraryFeature>
@@ -18,7 +18,14 @@ struct MobileConsolesView: View {
         let consoles = MobileConsoleStatus.all(in: store.state)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                MobilePageTitle(.mobileConsolesTitle)
+                HStack(alignment: .center, spacing: 16) {
+                    MobilePageTitle(.mobileConsolesTitle)
+                    if !consoles.isEmpty {
+                        AddConsoleButton(style: .pill, action: addConsole)
+                            .controlSize(.large)
+                    }
+                    Spacer(minLength: 0)
+                }
                 if consoles.count == 1, let only = consoles.first {
                     single(only)
                 } else {
@@ -62,13 +69,11 @@ struct MobileConsolesView: View {
     }
 
     /// One console: its card across the page, so its key art has room in every orientation, then its recently
-    /// played games and the card that adds a console.
+    /// played games.
     private func single(_ status: MobileConsoleStatus) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             card(status, large: true)
             recent(for: status.console)
-            MobileAddConsoleCard(add: addConsole)
-                .frame(height: 52)
         }
     }
 
@@ -80,8 +85,10 @@ struct MobileConsolesView: View {
             ForEach(consoles, id: \.console) { status in
                 card(status, large: false)
             }
-            MobileAddConsoleCard(add: addConsole)
-                .frame(minHeight: 124)
+            if consoles.isEmpty {
+                MobileAddConsoleCard(add: addConsole)
+                    .frame(minHeight: 124)
+            }
         }
         recentRows(consoles)
     }

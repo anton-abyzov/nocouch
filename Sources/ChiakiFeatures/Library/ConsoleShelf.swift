@@ -683,7 +683,7 @@ private struct EmptyConsoleShelf<AddConsole: View>: View {
 }
 
 /// The shelf's Add console button.
-private struct AddConsoleButton: View {
+struct AddConsoleButton: View {
     /// How the button is drawn.
     enum Style {
         /// The accent-filled button of an empty shelf.
