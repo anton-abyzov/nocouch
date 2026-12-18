@@ -27,6 +27,7 @@ typedef struct {
   float transientBoost;
   float transientSharpness;
   float sharpnessBias;
+  float sharpnessFloor;
   float release;
   float slowRate;
   float hysteresis;

@@ -510,7 +510,12 @@ actor RumbleEngine {
                 Self.logPhoneRumble(for: device)
             }
             notePhoneBurst(level, at: now)
-            playPhoneRumble(left: UInt8(level.low >> 8), right: UInt8(level.high >> 8), strength: 1)
+            playPhoneRumble(
+                left: UInt8(level.low >> 8),
+                right: UInt8(level.high >> 8),
+                strength: 1,
+                fromHaptics: mix.console(at: now, strength: 1) == .off
+            )
             return true
         }
 
@@ -557,10 +562,10 @@ actor RumbleEngine {
             ))
         }
 
-        private func playPhoneRumble(left: UInt8, right: UInt8, strength: Double) {
+        private func playPhoneRumble(left: UInt8, right: UInt8, strength: Double, fromHaptics: Bool = false) {
             let phoneRumble = phoneRumble
             Task { @MainActor in
-                phoneRumble.play(left: left, right: right, strength: strength)
+                phoneRumble.play(left: left, right: right, strength: strength, fromHaptics: fromHaptics)
             }
         }
     #endif

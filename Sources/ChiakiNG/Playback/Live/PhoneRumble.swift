@@ -28,12 +28,18 @@
             /// The haptic sharpness from 0 to 1, higher when the light motor dominates.
             let sharpness: Float
 
+            /// The sharpness of rumble made from the console's haptics, the same for both sides: their left and
+            /// right are the two hands rather than a heavy and a light motor, and the phone's motor feels far weaker
+            /// at a low sharpness, so one trigger would otherwise rumble much more softly than the other.
+            static let hapticSharpness: Float = 0.5
+
             /// Derives a haptic level from motor values scaled by the user's rumble strength.
             /// - Parameters:
             ///   - left: The heavy motor level from 0 to 255.
             ///   - right: The light motor level from 0 to 255.
             ///   - strength: The rumble strength setting, clamped to 0 through 1.
-            init(left: UInt8, right: UInt8, strength: Double) {
+            ///   - fromHaptics: Whether the levels come from the console's haptics rather than its rumble.
+            init(left: UInt8, right: UInt8, strength: Double, fromHaptics: Bool = false) {
                 let heavy = Double(left) / 255
                 let light = Double(right) / 255
                 let scale = min(1, max(0, strength))
@@ -45,9 +51,11 @@
                     ? Float(pow(level, Self.curve) * scale)
                     : 0
                 let total = heavy + light
-                sharpness = total > 0
-                    ? Float(0.2 + 0.6 * light / total)
-                    : 0
+                sharpness = total <= 0
+                    ? 0
+                    : fromHaptics
+                    ? Self.hapticSharpness
+                    : Float(0.2 + 0.6 * light / total)
             }
 
             /// Whether the level produces no vibration.
@@ -83,8 +91,9 @@
         ///   - left: The heavy motor level from 0 to 255.
         ///   - right: The light motor level from 0 to 255.
         ///   - strength: The rumble strength setting from 0 to 1.
-        func play(left: UInt8, right: UInt8, strength: Double) {
-            let next = Level(left: left, right: right, strength: strength)
+        ///   - fromHaptics: Whether the levels come from the console's haptics rather than its rumble.
+        func play(left: UInt8, right: UInt8, strength: Double, fromHaptics: Bool = false) {
+            let next = Level(left: left, right: right, strength: strength, fromHaptics: fromHaptics)
             // Silence that stays silent, such as motor levels at zero strength, changes nothing and logs nothing
             guard open, next != level, !(next.isSilent && level.isSilent) else {
                 return

@@ -12,6 +12,10 @@ CNHapticShaperTuning CNHapticShaperDefaultTuning(void) {
       .transientBoost = 0.8f,
       .transientSharpness = 0.7f,
       .sharpnessBias = 0.11f,
+      // Low-pitched haptics, such as a trigger's coarse stepped waveform, play
+      // far more weakly than the same level at a higher sharpness on a
+      // controller's actuators, so sharpness never falls below this
+      .sharpnessFloor = 0.55f,
       .release = 0.45f,
       .slowRate = 1.0f / 60.0f,
       .hysteresis = 0.12f,
@@ -73,12 +77,12 @@ static float CNHapticTunedContinuous(const CNHapticShaperTuning* t,
 static float CNHapticTunedSharpness(const CNHapticShaperTuning* t,
                                     float frequency) {
   if (!(frequency > t->lowFrequency)) {
-    return 0;
+    return t->sharpnessFloor;
   }
   return CNHapticClamp(
       log2f(frequency / t->lowFrequency) / t->frequencyOctaves +
           t->sharpnessBias,
-      0, 1);
+      t->sharpnessFloor, 1);
 }
 
 float CNHapticShaperIntensity(float amplitude) {
