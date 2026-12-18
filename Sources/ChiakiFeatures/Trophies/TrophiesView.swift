@@ -848,26 +848,49 @@ struct TrophyCountsView: View {
     let size: Size
 
     var body: some View {
-        HStack(spacing: size == .large
-            ? 18
-            : 10) {
-                ForEach(TrophyGrade.allCases.reversed(), id: \.self) { grade in
-                    HStack(spacing: 4) {
-                        Image(systemName: "trophy.fill")
-                            .foregroundStyle(grade.color)
-                            .accessibilityHidden(true)
-                        Text("\(counts[grade])")
-                            .monospacedDigit()
-                    }
-                    .font(size == .large
-                        ? .title3.weight(.semibold)
-                        : .callout)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(
-                            .trophiesCountsGrade(count: counts[grade], grade: String(localized: grade.name))
-                        )
+        // A narrow card takes the four grades in two rows rather than breaking a count across lines
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: spacing) {
+                ForEach(Self.grades, id: \.self, content: count)
+            }
+            Grid(alignment: .leading, horizontalSpacing: spacing, verticalSpacing: 6) {
+                GridRow {
+                    count(Self.grades[0])
+                    count(Self.grades[1])
+                }
+                GridRow {
+                    count(Self.grades[2])
+                    count(Self.grades[3])
                 }
             }
+        }
+    }
+
+    private static let grades = Array(TrophyGrade.allCases.reversed())
+
+    private var spacing: CGFloat {
+        size == .large
+            ? 18
+            : 10
+    }
+
+    private func count(_ grade: TrophyGrade) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: "trophy.fill")
+                .foregroundStyle(grade.color)
+                .accessibilityHidden(true)
+            Text("\(counts[grade])")
+                .monospacedDigit()
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .font(size == .large
+            ? .title3.weight(.semibold)
+            : .callout)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                .trophiesCountsGrade(count: counts[grade], grade: String(localized: grade.name))
+            )
     }
 }
 
