@@ -75,6 +75,9 @@ public struct SampleConsoleList: Equatable, RawRepresentable, Sendable {
         "Bedroom", "Office", "Den", "Loft", "Basement", "Garage",
         "Guest Room", "Kitchen", "Attic", "Workshop", "Library", "Cabin"
     ]
+    /// The address every preview card shows, which marks it as a preview.
+    public static let address = "Developer preview"
+
     /// The made-up game names the preview cards show as last played, in order.
     public static let games = [
         "Starfall Run", "Harbor Lights", "Iron Meridian", "Paper Kingdoms", "Low Tide", "Signal North",
@@ -198,6 +201,26 @@ public struct SampleConsoleList: Equatable, RawRepresentable, Sendable {
         )
     }
 
+    /// Made-up recently played games of a card, its last played first, as the touch layout lists them.
+    ///
+    /// - Parameters:
+    ///   - index: The card's position.
+    ///   - now: The current time, which dates the games.
+    /// - Returns: Six games, or none for a card without a last played title.
+    public func recentTitles(at index: Int, now: Date) -> [RecentTitle] {
+        guard let first = title(at: index, now: now) else {
+            return []
+        }
+        return [first] + (1..<6).map { offset in
+            let played = now.addingTimeInterval(-TimeInterval(index + 1 + offset * 8) * 3 * 3600)
+            return RecentTitle(
+                titleID: "SAMPLE\(index)_\(offset)", launchID: "",
+                name: Self.games[(index + offset) % Self.games.count],
+                imageURL: "", lastPlayedMs: Timestamp.milliseconds(of: played), recent: true
+            )
+        }
+    }
+
     /// The shelf cards of the list, in debug builds only.
     ///
     /// - Parameter now: The current time, which dates the made-up titles.
@@ -207,7 +230,7 @@ public struct SampleConsoleList: Equatable, RawRepresentable, Sendable {
             consoles.indices.map { index in
                 DisplayedConsole(
                     target: RegistrationFlow.ConsoleTarget(
-                        address: "Developer preview",
+                        address: Self.address,
                         kind: consoles[index].model.kind,
                         remoteDeviceID: Data([UInt8(index + 2)]),
                         name: name(at: index)

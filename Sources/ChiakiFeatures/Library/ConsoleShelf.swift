@@ -829,6 +829,7 @@ private struct LibraryConsoleCard: View {
     /// The card's size in the compact shelf.
     var compactSize = ConsoleCard.compactSize
     @Environment(\.sampleArtStudio) private var sampleArt
+    @AppStorage(DeveloperPreviewSetting.samplesLookReady) private var samplesLookReady = false
 
     var body: some View {
         let console = item.target
@@ -872,7 +873,9 @@ private struct LibraryConsoleCard: View {
 
     private var presence: ConsolePresence {
         guard !item.preview else {
-            return .unknown
+            return samplesLookReady
+                ? .ready
+                : .unknown
         }
         return ConsolePresence.of(
             item.target,

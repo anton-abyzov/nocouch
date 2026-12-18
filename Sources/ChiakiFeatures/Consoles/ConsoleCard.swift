@@ -143,11 +143,14 @@ struct ConsoleCard: View {
     @Environment(\.colorScheme) var colorScheme
     /// Whether the compact card draws the console art layered over its frame; a developer preview setting.
     @AppStorage(DeveloperPreviewSetting.layeredConsoleCards) var layeredCompactArt = true
+    /// Whether preview cards look like ready consoles, for store screenshots; a developer preview setting.
+    @AppStorage(DeveloperPreviewSetting.samplesLookReady) private var samplesLookReady = false
     @Environment(\.streamerMode) private var streamerMode
 
-    /// Whether the card is a developer preview that starts nothing.
+    /// Whether the card is marked as a developer preview; one that looks ready for screenshots is not marked,
+    /// though it still starts nothing.
     var preview: Bool {
-        item.preview
+        item.preview && !samplesLookReady
     }
 
     /// Whether the console can be streamed over the internet.
