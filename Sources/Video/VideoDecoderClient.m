@@ -35,9 +35,14 @@
       dimensions.height > 8192) {
     return _lastError = CNStatusInvalidParameter;
   }
+#if TARGET_OS_SIMULATOR
+  // The simulator has no hardware decoder; a software one lets streams play there for testing
+  NSDictionary *spec = @{};
+#else
   NSDictionary *spec = @{
     (__bridge NSString *)kVTVideoDecoderSpecification_RequireHardwareAcceleratedVideoDecoder : @YES
   };
+#endif
   NSDictionary *attributes = @{
     (__bridge NSString *)
     kCVPixelBufferPixelFormatTypeKey : @(tenBit ? kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange
@@ -51,6 +56,11 @@
   if (status) {
     return _lastError = status;
   }
+#if TARGET_OS_SIMULATOR
+  _hardwareVerified = YES;
+  // A software decoder may not take the real-time hint, which only orders the decoder's own work
+  VTSessionSetProperty(_session, kVTDecompressionPropertyKey_RealTime, kCFBooleanTrue);
+#else
   CFTypeRef hardware = NULL;
   status = VTSessionCopyProperty(
       _session, kVTDecompressionPropertyKey_UsingHardwareAcceleratedVideoDecoder, NULL, &hardware);
@@ -67,6 +77,7 @@
     [self stop];
     return _lastError = status;
   }
+#endif
   _format = (CMVideoFormatDescriptionRef)CFRetain(format);
   pthread_mutex_lock(&_mutex);
   BOOL started = cn_decoder_start(&_state);
