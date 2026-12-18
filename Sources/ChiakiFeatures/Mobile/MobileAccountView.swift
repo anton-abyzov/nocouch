@@ -4,34 +4,20 @@ import DesignSystem
 import MenuFocus
 import SwiftUI
 
-/// Account and Settings in the touch library: the signed-in account, its profiles and account actions, then the
-/// settings categories, each opening its page.
+/// The account in the touch library: the signed-in account, its profiles and account actions.
 struct MobileAccountView: View {
     @Environment(\.streamerMode) private var streamerMode
     /// The library.
     let store: StoreOf<LibraryFeature>
-
-    /// The settings.
-    let settings: StoreOf<SettingsFeature>
 
     @Environment(\.screenLayout) private var layout
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                MobilePageTitle(.mobileAccountTitle)
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 20) {
-                        account
-                            .frame(minWidth: 300)
-                        categories
-                            .frame(minWidth: 300)
-                    }
-                    VStack(alignment: .leading, spacing: 20) {
-                        account
-                        categories
-                    }
-                }
+                MobilePageTitle(.mobileRailAccount)
+                account
+                    .frame(maxWidth: MobileSettingsMenu.maxWidth, alignment: .leading)
             }
             .padding(.top, MobilePageTitle.topPadding(layout))
             .padding(.bottom, 24)
@@ -117,12 +103,35 @@ struct MobileAccountView: View {
             }
         }
     }
+}
 
-    private var categories: some View {
-        MobileSettingsCategories(settings: settings) { route in
-            settings.send(.select(route))
-            store.send(.mobile(.settingsOpened(route)))
+/// The settings categories in the touch library, each opening its page.
+struct MobileSettingsMenu: View {
+    /// The widest the page's column grows, so rows stay readable on a wide screen.
+    static let maxWidth: CGFloat = 640
+
+    /// The settings.
+    let settings: StoreOf<SettingsFeature>
+
+    /// Opens a category's page.
+    let open: (SettingsRoute) -> Void
+
+    @Environment(\.screenLayout) private var layout
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                MobilePageTitle(.commonSettings)
+                MobileSettingsCategories(settings: settings) { route in
+                    settings.send(.select(route))
+                    open(route)
+                }
+                .frame(maxWidth: Self.maxWidth, alignment: .leading)
+            }
+            .padding(.top, MobilePageTitle.topPadding(layout))
+            .padding(.bottom, 24)
         }
+        .scrollIndicators(.hidden)
     }
 }
 

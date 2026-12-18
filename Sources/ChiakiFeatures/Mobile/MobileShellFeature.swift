@@ -29,18 +29,20 @@ public struct MobileShellFeature {
         case home
         /// The page of the console with this id.
         case console(UUID)
-        /// The signed-in account, its profiles and the settings categories.
+        /// The signed-in account and its profiles.
         case account
+        /// The settings categories.
+        case settingsMenu
         /// One settings category.
         case settings(SettingsRoute)
 
         /// The page Back returns to.
         public var parent: Page {
             switch self {
-            case .home, .console, .account:
+            case .home, .console, .account, .settingsMenu:
                 .home
             case .settings:
-                .account
+                .settingsMenu
             }
         }
     }
@@ -51,7 +53,9 @@ public struct MobileShellFeature {
         case consoleOpened(UUID)
         /// The account control was tapped.
         case accountOpened
-        /// A settings category was opened from Account and Settings.
+        /// The settings control was tapped.
+        case settingsMenuOpened
+        /// A settings category was opened from the settings categories.
         case settingsOpened(SettingsRoute)
         /// Back was tapped.
         case back
@@ -76,12 +80,15 @@ public struct MobileShellFeature {
             case .accountOpened:
                 state.forward = true
                 state.page = .account
+            case .settingsMenuOpened:
+                state.forward = true
+                state.page = .settingsMenu
             case .settingsOpened(let route):
                 switch state.page {
-                case .account, .settings:
+                case .settingsMenu, .settings:
                     state.forward = true
                     state.page = .settings(route)
-                case .home, .console:
+                case .home, .console, .account:
                     return .none
                 }
             case .back:

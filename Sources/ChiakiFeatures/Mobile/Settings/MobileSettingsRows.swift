@@ -13,10 +13,14 @@ struct MobileSettingsForm<Leading: View, Trailing: View>: View {
     @ViewBuilder let trailing: Trailing
 
     @Environment(\.screenLayout) private var layout
+    @Environment(\.mobileSettingsTitle) private var title
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                if let title {
+                    MobilePageTitle(title)
+                }
                 leading
                 trailing
             }
@@ -610,6 +614,9 @@ extension EnvironmentValues {
     /// The controller adjustment shared by the phone settings sliders, or `nil` where no screen drives them with
     /// a controller.
     @Entry var mobileSliderAdjustment: MobileSliderAdjustment?
+
+    /// The title a touch settings page shows above its groups, or `nil` for none.
+    @Entry var mobileSettingsTitle: LocalizedStringResource?
 }
 
 /// Makes a whole phone settings row one controller focus stop: Confirm runs the row's action and the outline

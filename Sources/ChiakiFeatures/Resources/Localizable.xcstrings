@@ -10553,23 +10553,6 @@
         }
       }
     },
-    "mobile.account.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Account and Settings"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "账户与设置"
-          }
-        }
-      }
-    },
     "mobile.accountID.accountID" : {
       "extractionState" : "manual",
       "localizations" : {

@@ -4,8 +4,8 @@ import DesignSystem
 import MenuFocus
 import SwiftUI
 
-/// The touch library's floating Liquid Glass rail: Back while something is open, the sections, Join and Alerts,
-/// and the account, which opens Account and Settings.
+/// The touch library's floating Liquid Glass rail: Back while something is open, the sections, Join, Alerts and
+/// Settings, and the account.
 ///
 /// It lies along `LibraryRailEdge`: down a side edge it stacks its stops, along the top or bottom it lays them
 /// in a row. Every stop sends an action to the library; the rail keeps no state of its own.
@@ -63,6 +63,9 @@ struct MobileRail: View {
                     store.send(.alertsPanelClosed)
                 }
                 .presentationCompactAdaptation(.popover)
+            }
+            stop(.commonSettings, symbol: "gearshape", selected: settingsSelected) {
+                store.send(.mobile(.settingsMenuOpened))
             }
             divider
             account
@@ -122,10 +125,14 @@ struct MobileRail: View {
     }
 
     private var accountSelected: Bool {
+        store.mobile.page == .account
+    }
+
+    private var settingsSelected: Bool {
         switch store.mobile.page {
-        case .account, .settings:
+        case .settingsMenu, .settings:
             true
-        case .home, .console:
+        case .home, .console, .account:
             false
         }
     }
@@ -153,7 +160,7 @@ struct MobileRail: View {
             .contentShape(.circle)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(.mobileAccountTitle))
+        .accessibilityLabel(Text(.mobileRailAccount))
     }
 
     private func sectionSelected(_ section: LibrarySection) -> Bool {
@@ -163,7 +170,7 @@ struct MobileRail: View {
         switch store.mobile.page {
         case .home, .console:
             return true
-        case .account, .settings:
+        case .account, .settingsMenu, .settings:
             return false
         }
     }

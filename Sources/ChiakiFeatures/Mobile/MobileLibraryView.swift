@@ -13,7 +13,7 @@ struct MobileLibraryView: View {
     /// The library.
     @Bindable var store: StoreOf<LibraryFeature>
 
-    /// The settings, which Account and Settings shows.
+    /// The settings, which the Settings page shows.
     let settings: StoreOf<SettingsFeature>
 
     @Environment(\.screenLayout) private var layout
@@ -121,9 +121,9 @@ struct MobileLibraryView: View {
 
     private var inSettings: Bool {
         switch store.mobile.page {
-        case .account, .settings:
+        case .settingsMenu, .settings:
             true
-        case .home, .console:
+        case .home, .console, .account:
             false
         }
     }
@@ -137,9 +137,13 @@ struct MobileLibraryView: View {
                 MobileConsolePage(store: store, console: console)
             }
         case .account:
-            MobileAccountView(store: store, settings: settings)
+            MobileAccountView(store: store)
+        case .settingsMenu:
+            MobileSettingsMenu(settings: settings, open: { store.send(.mobile(.settingsOpened($0))) })
         case .settings(let route):
+            // The settings panel heads its pages itself; the library's pushed page has no header but this
             MobileSettingsPage(settings: settings, route: route)
+                .environment(\.mobileSettingsTitle, route.title)
         }
     }
 

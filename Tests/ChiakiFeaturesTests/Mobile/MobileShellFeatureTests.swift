@@ -17,6 +17,10 @@ import Testing
     await store.send(.accountOpened) {
         $0.page = .account
     }
+    await store.send(.settingsOpened(.sound))
+    await store.send(.settingsMenuOpened) {
+        $0.page = .settingsMenu
+    }
     await store.send(.settingsOpened(.sound)) {
         $0.page = .settings(.sound)
     }
@@ -24,7 +28,7 @@ import Testing
         $0.page = .settings(.network)
     }
     await store.send(.back) {
-        $0.page = .account
+        $0.page = .settingsMenu
         $0.forward = false
     }
     await store.send(.back) {
@@ -68,7 +72,7 @@ import Testing
         LibraryFeature()
     }
     store.exhaustivity = .off
-    await store.send(.mobile(.accountOpened))
+    await store.send(.mobile(.settingsMenuOpened))
     await store.send(.mobile(.settingsOpened(.picture)))
     await store.send(.mobileSectionTapped(.consoles)) {
         $0.mobile.page = .home
