@@ -86,6 +86,10 @@ public struct SignInView: View {
     }
 
     private var shownApprovalURL: String? {
+        // The first code arrives while the unofficial-client notice still shows, so it opens only once accepted
+        guard store.acknowledged else {
+            return nil
+        }
         if case .failed = store.phase {
             return nil
         }
