@@ -177,6 +177,8 @@ Namespaces:
       Tags:
       - Name: Invalid
         EnumExtensibility: closed
+      - Name: Kind
+        EnumExtensibility: closed
     - Name: InstalledTitle
       Tags:
       - Name: LastUse
