@@ -24,6 +24,8 @@ private func emptySnapshot() throws -> CloudLibrarySnapshot {
     } withDependencies: {
         $0.uuid = .constant(attempt)
         $0.locale = Locale(identifier: "en_GB")
+        $0.date = .constant(Date(timeIntervalSince1970: 0))
+        $0.continuousClock = TestClock()
         $0.catalog.library = { _, _, _, _ in
             throw CancellationError()
         }
@@ -47,6 +49,7 @@ private func emptySnapshot() throws -> CloudLibrarySnapshot {
         $0.uuid = .incrementing
         $0.locale = Locale(identifier: "en_GB")
         $0.continuousClock = TestClock()
+        $0.date = .constant(Date(timeIntervalSince1970: 0))
         $0.catalog.library = { _, _, _, _ in
             snapshot
         }
