@@ -55,13 +55,28 @@ import Testing
 
         let sameKey = try TestDatabase(path: file.path, keys: fixture.database.keys)
         #expect(try sameKey.scalar("SELECT count(*) FROM registrations") == 1)
+        #expect(sameKey.database.lostKeyCheck == .keyPresent)
+
+        let refused = PersistenceError.keyUnavailable(status: -25308)
+        let locked = KeySource(
+            read: { () throws(PersistenceError) -> SecretBytes? in throw refused },
+            create: { (_: borrowing SecretBytes) throws(PersistenceError) -> SecretBytes in throw refused }
+        )
+        let unreadable = try TestDatabase(path: file.path, keys: KeychainKeyStore(source: locked))
+        #expect(unreadable.database.lostKeyCheck == .keyUnreadable(refused))
+        #expect(try unreadable.scalar("SELECT count(*) FROM registrations") == 1)
 
         let restored = try TestDatabase(path: file.path)
+        #expect(restored.database.lostKeyCheck == .secretsForgotten)
         #expect(try restored.scalar("SELECT count(*) FROM registrations") == 0)
         #expect(try restored.scalar("SELECT count(*) FROM consoles") == 1)
         #expect(try restored.scalar("SELECT count(*) FROM profiles") == 1)
         let repository = ConsoleRepository(database: restored.database)
-        try repository.save(try #require(restored.pairing(account: account, console: console, keys: (0x41, 0x6A))))
+        try repository.save(try #require(restored.pairing(
+            account: account,
+            console: console,
+            keys: (0x41, 0x6A)
+        )))
         #expect(try repository.savedConsoles().pairings.count == 1)
     }
 
@@ -80,15 +95,21 @@ import Testing
         try ConsoleRepository(database: fixture.database).save(
             try #require(fixture.pairing(account: account, console: console, keys: (0x31, 0x5A)))
         )
-        let other = try AppDatabase(path: file.path, keys: KeychainKeyStore(source: .memory()), ownsKey: false)
+        let other = try AppDatabase(
+            path: file.path,
+            keys: KeychainKeyStore(source: .memory()),
+            ownsKey: false
+        )
         let count: Int? = try other.read { database in
             try Int.fetchOne(database, sql: "SELECT count(*) FROM registrations")
         }
         #expect(count == 1)
+        #expect(other.lostKeyCheck == .notOwned)
     }
 
     @Test func aWriteThatThrowsRollsBack() throws {
         let fixture = try TestDatabase()
+        #expect(fixture.database.lostKeyCheck == .nothingSealed)
         #expect(throws: PersistenceError.database(code: 19)) {
             try fixture.database.write { database in
                 try database.execute(sql: "INSERT INTO settings(key, value_json) VALUES ('kept', '1')")

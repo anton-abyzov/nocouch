@@ -16,6 +16,9 @@ public final class AppDatabase: Sendable {
     /// Holds the key ``cipher`` uses.
     public let keys: KeychainKeyStore
 
+    /// What opening found about the key that sealed the stored secrets.
+    public let lostKeyCheck: LostKeyCheck
+
     /// Opens a database file, or an in-memory database, and migrates it.
     ///
     /// - Parameters:
@@ -49,9 +52,9 @@ public final class AppDatabase: Sendable {
         }
         let cipher = CredentialCipher(keys: keys)
         try MigrationRunner.apply(steps, to: queue, cipher: cipher)
-        if ownsKey {
-            try Self.forgetSecretsOfALostKey(in: queue, keys: keys)
-        }
+        lostKeyCheck = ownsKey
+            ? try Self.forgetSecretsOfALostKey(in: queue, keys: keys)
+            : .notOwned
         self.queue = queue
         self.keys = keys
         self.cipher = cipher
@@ -113,24 +116,34 @@ public final class AppDatabase: Sendable {
     /// - Parameters:
     ///   - queue: The migrated database.
     ///   - keys: Where the key is held.
+    /// - Returns: What the check found.
     /// - Throws: ``PersistenceError`` when the database cannot be written.
-    static func forgetSecretsOfALostKey(in queue: DatabaseQueue, keys: KeychainKeyStore) throws(PersistenceError) {
+    static func forgetSecretsOfALostKey(
+        in queue: DatabaseQueue,
+        keys: KeychainKeyStore
+    ) throws(PersistenceError) -> LostKeyCheck {
         do {
             try keys.withKey(creatingIfMissing: false) { _ in }
-            return
+            return .keyPresent
         } catch .missingKey {
         } catch {
-            return
+            return .keyUnreadable(error)
         }
-        try mapping {
+        return try mapping {
+            var check = LostKeyCheck.nothingSealed
             try queue.inTransaction(.immediate) { database in
                 if try Row.fetchOne(database, sql: PairingRow.anyCredential) != nil
-                    || Row.fetchOne(database, sql: "SELECT 1 FROM consoles WHERE encrypted_login_pin IS NOT NULL")
+                    || Row.fetchOne(
+                        database,
+                        sql: "SELECT 1 FROM consoles WHERE encrypted_login_pin IS NOT NULL"
+                    )
                     != nil {
                     try database.execute(sql: forgetSecrets)
+                    check = .secretsForgotten
                 }
                 return .commit
             }
+            return check
         }
     }
 

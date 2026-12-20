@@ -328,7 +328,9 @@ import ChiakiModels
     #expect(saved.withLock { $0 } == next)
     #expect(try await pipeline.load() == next)
     let lines = await pipeline.liveLogClient.snapshot().entries.map(\.line)
-    #expect(lines.first?
+    #expect(lines.first?.contains("App started: test (build ") == true)
+    #expect(lines.filter { $0.contains("App started:") }.count == 1)
+    #expect(lines.dropFirst().first?
         .hasSuffix("Controller: Slow controller step: poll took 80 ms on the main thread") == true)
     #expect(lines.last?.contains("Logging settings saved: level debug") == true)
     #expect(await pipeline.healthy())

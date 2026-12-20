@@ -132,7 +132,9 @@ public actor AccountService {
         try FileManager.default.createDirectory(
             at: data.catalog, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700]
         )
-        let repositories = try await AppRepositories(database: database.open(data).get()) { failure in
+        let opened = try await database.open(data).get()
+        report(opened.lostKeyCheck)
+        let repositories = AppRepositories(database: opened) { failure in
             @Dependency(\.logger) var logger
             logger.enqueue(.diagnostic(
                 .accounts, .error, "A store the core uses failed: \(failure)"
@@ -141,6 +143,28 @@ public actor AccountService {
         _ = try repositories.installation.deviceID()
         return repositories
     }
+
+    /// Logs what opening the database found about its encryption key.
+    ///
+    /// The line is enqueued, not awaited: the logger reads its settings from the storage being opened.
+    private static func report(_ check: LostKeyCheck) {
+        let (level, message): (LogLevel, String) = switch check {
+        case .keyPresent:
+            (.info, "the key is present; nothing was removed")
+        case .nothingSealed:
+            (.info, "no key exists and nothing is sealed")
+        case .secretsForgotten:
+            (.warning, "the key is missing; removed the sign-ins, pairings and login PINs it had sealed, so "
+                + "accounts must sign in and consoles must be paired again")
+        case .keyUnreadable(let error):
+            (.warning, "skipped because the key could not be read (\(error)); nothing was removed")
+        case .notOwned:
+            (.info, "skipped because the database may belong to another build; nothing was removed")
+        }
+        @Dependency(\.logger) var logger
+        logger.enqueue(.diagnostic(.accounts, level, "Encryption key check: \(message)"))
+    }
+
     private func openCoreIfDue(_ repositories: AppRepositories, catalog: URL) {
         switch core {
         case .open:
@@ -242,6 +266,7 @@ public actor AccountService {
         }
         try repositories.accounts.delete(id)
     }
+
     /// Every saved account, after merging unlinked duplicates.
     ///
     /// - Returns: The accounts.

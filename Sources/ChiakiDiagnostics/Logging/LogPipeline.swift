@@ -18,7 +18,7 @@ public actor LogPipeline {
     ///
     /// - Parameters:
     ///   - store: Where the settings are persisted.
-    ///   - appVersion: The version written into error reports.
+    ///   - appVersion: The version written into error reports and the log's first line of each launch.
     ///   - system: Where kept lines are mirrored.
     ///   - capture: The API capture file.
     public init(
@@ -82,10 +82,15 @@ public actor LogPipeline {
         let store = store
         let sink = sink
         let capture = capture
+        let environment = ErrorReportEnvironment.current(appVersion: appVersion)
         let task = Task {
             let settings = Self.resolved(try await store.load())
             try await sink.configure(settings)
             await capture.configure(settings)
+            await sink.record(.diagnostic(
+                .app, .info,
+                "App started: \(environment.appVersion) (build \(environment.build)) on \(environment.system)"
+            ))
             return settings
         }
         initialization = task
