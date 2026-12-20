@@ -82,7 +82,7 @@ cat > "$app_dir/Info.plist" <<'PLIST'
 <key>CFBundleExecutable</key><string>ChiakiNG</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>2.0.0</string>
+<key>CFBundleShortVersionString</key><string>2.0.1</string>
 <key>MinimumOSVersion</key><string>26.0</string>
 <key>CFBundleSupportedPlatforms</key><array><string>SUPPORTED_PLATFORM</string></array>
 <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
