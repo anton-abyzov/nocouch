@@ -26,6 +26,9 @@ struct StreamDiagnosticsOverlay: View {
     static let topControlsRow: CGFloat = 56
     /// How far the detailed panel fades out at the bottom of the screen when it scrolls.
     static let scrollFade: CGFloat = 28
+    /// The least room a dragged panel keeps from the screen's edges, so all of it stays on screen and can be
+    /// dragged back.
+    static let screenGap: CGFloat = 8
 
     /// Report the panel shows.
     let report: StreamDiagnosticsReport
@@ -212,18 +215,55 @@ struct StreamDiagnosticsOverlay: View {
             }
     }
 
-    /// An offset held so the whole panel stays on screen: it may rise into the top controls row, but goes no
-    /// further past any edge, and a panel larger than the room stays at the top leading corner.
+    /// An offset held so the whole panel stays on screen; see ``clamped(_:room:panel:reach:)``.
     ///
     /// - Parameter offset: The offset asked for.
     /// - Returns: The offset that keeps the panel on screen.
     private func clamped(_ offset: CGSize) -> CGSize {
-        let maximumX = max(0, room.width - panelSize.width)
-        let maximumY = max(0, room.height - panelSize.height)
-        return CGSize(
-            width: min(max(offset.width, 0), maximumX),
-            height: min(max(offset.height, -Self.topControlsRow), maximumY)
+        Self.clamped(offset, room: room, panel: panelSize, reach: reach)
+    }
+
+    /// How far past the room the panel may be dragged on each side: to ``screenGap`` from the screen's edges, over
+    /// the bars beside the picture and the screen's side insets. On a Mac it rises no further than the top
+    /// controls row, clear of the window's title bar.
+    private var reach: EdgeInsets {
+        let side = max(0, edgeMargin + layout.sideInset - Self.screenGap)
+        let chrome = ScreenLayout.titleBarChrome
+            ? 0
+            : max(0, layout.topChromeInset - Self.screenGap)
+        return EdgeInsets(
+            top: Self.topControlsRow + chrome,
+            leading: side,
+            bottom: max(0, edgeMargin - Self.screenGap),
+            trailing: side
         )
+    }
+
+    /// An offset held so the whole panel stays on screen: it may move past the room by `reach` on each side, but
+    /// no further, and on an axis where the panel is larger than that it stays where it starts.
+    ///
+    /// - Parameters:
+    ///   - offset: The offset asked for, from the room's top leading corner.
+    ///   - room: The room the panel starts in.
+    ///   - panel: The panel's size.
+    ///   - reach: How far past each side of the room the panel may go.
+    /// - Returns: The offset that keeps the panel on screen.
+    static func clamped(_ offset: CGSize, room: CGSize, panel: CGSize, reach: EdgeInsets) -> CGSize {
+        CGSize(
+            width: clamp(
+                offset.width,
+                lower: -reach.leading,
+                upper: room.width - panel.width + reach.trailing
+            ),
+            height: clamp(offset.height, lower: -reach.top, upper: room.height - panel.height + reach.bottom)
+        )
+    }
+
+    private static func clamp(_ value: CGFloat, lower: CGFloat, upper: CGFloat) -> CGFloat {
+        guard upper >= lower else {
+            return 0
+        }
+        return min(max(value, lower), upper)
     }
 }
 
