@@ -223,16 +223,13 @@ struct StreamDiagnosticsOverlay: View {
         Self.clamped(offset, room: room, panel: panelSize, reach: reach)
     }
 
-    /// How far past the room the panel may be dragged on each side: to ``screenGap`` from the screen's edges, over
-    /// the bars beside the picture and the screen's side insets. On a Mac it rises no further than the top
-    /// controls row, clear of the window's title bar.
+    /// How far past the room the panel may be dragged on each side: to ``screenGap`` from the window's edges, over
+    /// the bars beside the picture and the screen's insets. A Mac window's buttons stay above the panel and can
+    /// still be clicked.
     private var reach: EdgeInsets {
         let side = max(0, edgeMargin + layout.sideInset - Self.screenGap)
-        let chrome = ScreenLayout.titleBarChrome
-            ? 0
-            : max(0, layout.topChromeInset - Self.screenGap)
         return EdgeInsets(
-            top: Self.topControlsRow + chrome,
+            top: Self.topControlsRow + max(0, layout.topChromeInset - Self.screenGap),
             leading: side,
             bottom: max(0, edgeMargin - Self.screenGap),
             trailing: side
