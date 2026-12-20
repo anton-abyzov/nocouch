@@ -71,6 +71,7 @@ struct MobileDeveloperSettingsPage: View {
                 loggingGroup
                 folderGroup
                 loggingBanner
+                troubleshootingGroup
                 previewsGroup
             } trailing: {
                 sampleConsoleGroups
@@ -90,6 +91,7 @@ struct MobileDeveloperSettingsPage: View {
                 loggingGroup
                 folderGroup
                 loggingBanner
+                troubleshootingGroup
             }
         #endif
     }
@@ -143,6 +145,18 @@ struct MobileDeveloperSettingsPage: View {
             if developer.logHealth == .unwritable {
                 errorRow(.mobileDeveloperLogUnwritable)
             }
+        }
+    }
+
+    private var troubleshootingGroup: some View {
+        MobileSettingsGroup(
+            .mobileDeveloperTroubleshooting,
+            footer: .mobileDeveloperResetSignInsFooter
+        ) {
+            MobileButtonRow(.mobileDeveloperResetSignIns, destructive: true) {
+                developer.send(.resetSignIns)
+            }
+            .accessibilityIdentifier("reset-sign-ins")
         }
     }
 

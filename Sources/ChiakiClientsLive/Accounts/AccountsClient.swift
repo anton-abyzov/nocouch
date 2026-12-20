@@ -76,6 +76,20 @@ extension AccountsClient {
             },
             revealToken: { account, kind in
                 AccountTokens.reveal(account, kind: kind)
+            },
+            reset: {
+                let result = await timed(
+                    "Resetting sign-ins and pairings",
+                    failure: AccountsFailure.resetFailed
+                ) {
+                    try await service.resetSecrets()
+                } describe: { _ in
+                    "removed every sign-in, pairing and login PIN, and the key that encrypted them"
+                }
+                if case .failure(let failure) = result {
+                    return failure
+                }
+                return nil
             }
         )
     }

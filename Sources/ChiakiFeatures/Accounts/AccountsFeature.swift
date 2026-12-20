@@ -98,6 +98,9 @@ public struct AccountsFeature {
         /// A deletion ended, with why it failed.
         case deleteFinished(OperationID, AccountsFailure?)
 
+        /// A reset of every sign-in and pairing ended, with why it failed.
+        case resetFinished(OperationID, AccountsFailure?)
+
         /// A refresh ended.
         case refreshFinished(OperationID, Result<AccountRefreshResult, AccountsFailure>)
 
@@ -118,6 +121,18 @@ public struct AccountsFeature {
 
             /// Abandons saving an account added by account id.
             case cancelSaving
+
+            /// Asks to reset every sign-in and pairing.
+            case requestReset
+
+            /// Keeps the sign-ins and pairings.
+            case cancelReset
+
+            /// Resets every sign-in and pairing, once that was asked.
+            case confirmReset
+
+            /// Puts away the failure of a reset and reads the accounts again.
+            case dismissResetFailure
         }
 
         /// What the accounts report to their parent.
@@ -195,6 +210,8 @@ public struct AccountsFeature {
                 return saveFinished(&state, id: id, result: result)
             case let .deleteFinished(id, failure):
                 return deleteFinished(&state, id: id, failure: failure)
+            case let .resetFinished(id, failure):
+                return resetFinished(&state, id: id, failure: failure)
             case .watch, .stopWatching, .refresh, .refreshFinished, .delegate:
                 return .none
             }
@@ -266,7 +283,43 @@ public struct AccountsFeature {
             }
             state.operation.stop()
             return .cancel(id: AccountsCancelID.operation)
+        case .requestReset:
+            state.operation.requestReset()
+            return .none
+        case .cancelReset:
+            state.operation.cancelReset()
+            return .none
+        case .confirmReset:
+            let id = OperationID(uuid: uuid())
+            guard state.operation.confirmReset(id) else {
+                return .none
+            }
+            state.refresh.stop()
+            return .merge(
+                .cancel(id: AccountsCancelID.refresh),
+                .run { [client] send in
+                    await send(.resetFinished(id, client.reset()))
+                }
+                .cancellable(id: AccountsCancelID.operation, cancelInFlight: true)
+            )
+        case .dismissResetFailure:
+            guard state.operation.dismissResetFailure() else {
+                return .none
+            }
+            return load(&state)
         }
+    }
+
+    private func resetFinished(_ state: inout State, id: OperationID,
+                               failure: AccountsFailure?) -> Effect<Action> {
+        guard state.operation == .resetting(id), state.operation.finish(id, failure: failure),
+              failure == nil else {
+            return .none
+        }
+        state.accounts = []
+        state.refreshIssues = [:]
+        state.lastRefreshed = nil
+        return load(&state)
     }
 
     private func loadFinished(

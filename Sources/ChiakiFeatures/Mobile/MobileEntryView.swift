@@ -78,6 +78,12 @@ struct MobileEntryView: View {
                         Text(.mobileEntryReloadAccounts)
                     }
                     .buttonStyle(.glass)
+                    Button {
+                        send(.resetSignIns)
+                    } label: {
+                        Text(.mobileEntryResetSignIns)
+                    }
+                    .buttonStyle(.glass)
                 }
             }
         }

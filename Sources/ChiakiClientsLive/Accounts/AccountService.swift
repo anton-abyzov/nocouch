@@ -267,6 +267,45 @@ public actor AccountService {
         try repositories.accounts.delete(id)
     }
 
+    /// Removes every sign-in, console pairing and saved login PIN, readable or not, with their key.
+    ///
+    /// Each account leaves the core first, so nothing it holds is saved again. Accounts added by account id
+    /// hold no sign-in, so they come back without their pairings.
+    ///
+    /// - Throws: The error ``storage()``, the repositories or the key's deletion throws.
+    public func resetSecrets() async throws {
+        refreshTask?.cancel()
+        let repositories: AppRepositories
+        do {
+            repositories = try await storage()
+        } catch DatabaseOpenFailure.keyUnavailable {
+            try AppDatabase.forgetKey(of: data)
+            repositories = try await storage()
+        }
+        let accounts = try repositories.accounts.list()
+        let owners = Dictionary(uniqueKeysWithValues: accounts.map { ($0.id, $0.accountID) })
+        for pairing in try repositories.consoles.registeredConsoles() {
+            if let owner = owners[pairing.accountID],
+               let console = pairing.hardwareID.flatMap({ HardwareID(hex: $0) }) {
+                // The core refuses a pairing it could not open; its row goes below
+                try? ConsoleBridge().unpair(owner, from: console)
+            }
+        }
+        for account in accounts {
+            UsersBridge().signOut(account.accountID)
+            try repositories.accounts.delete(account.id)
+        }
+        let reset = Result { () throws(PersistenceError) in
+            try repositories.resetSecrets()
+        }
+        var added: Set<AccountID> = []
+        for account in accounts
+            where account.method == .accountID && added.insert(account.accountID).inserted {
+            _ = try await addAccountID(profile: account.id, name: account.name, account: account.accountID)
+        }
+        try reset.get()
+    }
+
     /// Every saved account, after merging unlinked duplicates.
     ///
     /// - Returns: The accounts.

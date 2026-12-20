@@ -99,6 +99,13 @@ public struct LoggingSettingsView: View {
             ) {
                 logging.send(.retry)
             }
+            Text(.settingsDeveloperTroubleshooting).font(.headline)
+            Text(.settingsDeveloperResetSignInsDetail).foregroundStyle(.secondary)
+            FocusButton(.settingsDeveloperResetSignIns, role: .destructive) {
+                developer.send(.resetSignIns)
+            }
+            .glassControlStyle()
+            .accessibilityIdentifier("reset-sign-ins")
         }
         .onAppear {
             logging.send(.appeared)

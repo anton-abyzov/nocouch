@@ -63,6 +63,13 @@ public final class AppRepositories: Sendable {
         captures = CloudCaptureRepository(database: database)
     }
 
+    /// Removes every sealed secret and the key that sealed them.
+    ///
+    /// - Throws: The errors of ``AppDatabase/resetSecrets()``.
+    public func resetSecrets() throws(PersistenceError) {
+        try database.resetSecrets()
+    }
+
     /// Opens the database at a user data location and builds every repository over it.
     ///
     /// - Parameters:

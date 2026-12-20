@@ -17,4 +17,7 @@ public enum AccountsFailure: Error, Hashable, Sendable {
 
     /// The saved accounts could not be read or updated while refreshing them.
     case refreshFailed
+
+    /// The sign-ins and pairings could not be reset.
+    case resetFailed
 }

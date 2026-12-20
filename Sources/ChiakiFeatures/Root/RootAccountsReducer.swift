@@ -34,6 +34,10 @@ struct RootAccountsReducer: Reducer {
                 return Self.libraryChanged(state)
             case .accounts(.delegate(let delegate)):
                 return accountsReported(delegate, state: &state)
+            case .accounts(.view(.confirmReset)):
+                return resetting(state: &state)
+            case .settings(.developer(.delegate(.resetRequested))):
+                return .send(.accounts(.view(.requestReset)))
             case .consoleCatalog(.delegate(let delegate)):
                 return catalogReported(delegate, state: &state)
             case .route(.signIn(.delegate(.started))):
@@ -81,6 +85,19 @@ struct RootAccountsReducer: Reducer {
         .run { [accountsClient] _ in
             _ = await accountsClient.selectAccount(id)
         }
+    }
+
+    /// Stops what uses the sign-ins and pairings being reset, and closes the settings the reset began in.
+    private func resetting(state: inout State) -> Effect<Action> {
+        let streaming: Effect<Action> = state.stream.isPresented
+            ? .merge(RootRouter.leaveStream(state: &state), .send(.stream(.stop)))
+            : .none
+        return .merge(
+            .send(.autoConnect(.interrupted)),
+            .send(.wakeResume(.interrupted)),
+            streaming,
+            .send(.view(.closeSettings))
+        )
     }
 
     private func accountsReported(_ delegate: AccountsFeature.Action.Delegate,

@@ -7,7 +7,7 @@ import Foundation
 /// someone else's game.
 ///
 /// Any request that leaves the current screen first interrupts automatic connection and wake resume, and
-/// nothing navigates while an account is being deleted.
+/// nothing navigates while an account is being deleted or the sign-ins are being reset.
 struct RootNavigationReducer: Reducer {
     /// The application's state.
     typealias State = RootFeature.State
@@ -44,8 +44,13 @@ struct RootNavigationReducer: Reducer {
     }
 
     private func reduce(_ view: Action.View, state: inout State) -> Effect<Action> {
-        if case .deleting = state.accounts.operation, Self.navigates(view) {
-            return .none
+        switch state.accounts.operation {
+        case .deleting, .resetting:
+            guard !Self.navigates(view) else {
+                return .none
+            }
+        case .idle, .loading, .saving, .confirmingDeletion, .confirmingReset, .failed:
+            break
         }
         let interruptions: Effect<Action> = Self.navigates(view)
             ? .merge(.send(.autoConnect(.interrupted)), .send(.wakeResume(.interrupted)))
@@ -56,7 +61,7 @@ struct RootNavigationReducer: Reducer {
     private static func navigates(_ view: Action.View) -> Bool {
         switch view {
         case .appeared, .sceneActivated, .sceneDeactivated, .disappeared, .openSettings, .closeSettings,
-             .toggleSettings, .quitRequested, .reloadAccounts, .joinGame:
+             .toggleSettings, .quitRequested, .reloadAccounts, .resetSignIns, .joinGame:
             false
         case .chooseSignIn, .chooseAccountID, .showLibrary, .cancelAccountWork, .selectAccount, .addAccount,
              .reconnectAccount, .addConsole, .selectConsole, .play, .playTitle, .leaveStream, .editConsole,
@@ -69,7 +74,8 @@ struct RootNavigationReducer: Reducer {
         switch view {
         case .appeared, .sceneActivated, .sceneDeactivated, .disappeared:
             return sceneChanged(view, state: &state)
-        case .chooseSignIn, .chooseAccountID, .showLibrary, .reloadAccounts, .cancelAccountWork,
+        case .chooseSignIn, .chooseAccountID, .showLibrary, .reloadAccounts, .resetSignIns,
+             .cancelAccountWork,
              .selectAccount,
              .addAccount, .reconnectAccount:
             return accountRequested(view, state: &state)
@@ -120,6 +126,8 @@ struct RootNavigationReducer: Reducer {
             return showFromWelcome(.library, state: &state)
         case .reloadAccounts:
             return .send(.accounts(.load))
+        case .resetSignIns:
+            return .send(.accounts(.view(.requestReset)))
         case .cancelAccountWork:
             return cancelAccountWork(state: &state)
         case .selectAccount(let id):

@@ -55,6 +55,17 @@ public final class KeychainKeyStore: Sendable {
         }
     }
 
+    /// Deletes the key from its source and forgets the copy held here, so the next secret is sealed with a new
+    /// one. Nothing sealed with the old key can be opened afterwards.
+    ///
+    /// - Throws: ``PersistenceError/keyUnavailable(status:)`` when the source keeps the key.
+    public func forget() throws(PersistenceError) {
+        try cached.withLock { (key: inout SecretBytes?) throws(PersistenceError) in
+            try source.delete()
+            key = nil
+        }
+    }
+
     private func load(creatingIfMissing: Bool) throws(PersistenceError) -> SecretBytes? {
         switch try source.read() {
         case .some(let stored):

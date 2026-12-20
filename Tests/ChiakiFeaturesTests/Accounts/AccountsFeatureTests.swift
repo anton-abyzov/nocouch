@@ -77,6 +77,84 @@ import Testing
         await store.send(.refresh(force: false))
     }
 
+    @Test func aConfirmedResetReadsTheAccountsAgain() async {
+        let resets = LockIsolated(0)
+        let store = store(AccountsFeature.State(loaded: [first])) {
+            $0.accounts.reset = {
+                resets.withValue { $0 += 1 }
+                return nil
+            }
+            $0.accounts.load = {
+                .success([])
+            }
+        }
+        await store.send(.view(.confirmReset))
+        await store.send(.view(.requestReset)) {
+            $0.operation = .confirmingReset
+        }
+        await store.send(.view(.cancelReset)) {
+            $0.operation = .idle
+        }
+        #expect(resets.value == 0)
+        await store.send(.view(.requestReset)) {
+            $0.operation = .confirmingReset
+        }
+        await store.send(.view(.confirmReset)) {
+            $0.operation = .resetting(operation(1))
+        }
+        await store.receive(.resetFinished(operation(1), nil)) {
+            $0.accounts = []
+            $0.operation = .loading(operation(2))
+        }
+        await store.receive(.loadFinished(operation(2), .success([]))) {
+            $0.operation = .idle
+        }
+        await store.receive(.delegate(.loaded([])))
+        #expect(resets.value == 1)
+    }
+
+    @Test func aFailedResetKeepsTheAccountsUntilItIsPutAway() async {
+        let store = store {
+            $0.accounts.reset = {
+                .resetFailed
+            }
+            $0.accounts.load = {
+                .failure(.loadFailed)
+            }
+        }
+        await store.send(.view(.requestReset)) {
+            $0.operation = .confirmingReset
+        }
+        await store.send(.view(.confirmReset)) {
+            $0.operation = .resetting(operation(0))
+        }
+        await store.receive(.resetFinished(operation(0), .resetFailed)) {
+            $0.operation = .failed(.resetFailed)
+        }
+        await store.send(.view(.dismissResetFailure)) {
+            $0.operation = .loading(operation(1))
+        }
+        await store.receive(.loadFinished(operation(1), .failure(.loadFailed))) {
+            $0.operation = .failed(.loadFailed)
+            $0.availability = .settled
+        }
+        await store.receive(.delegate(.loadFailed))
+    }
+
+    @Test func aResetAsksWithAWarningBeforeItRuns() {
+        let asking = RootConfirmation.current(accounts: .confirmingReset, editor: nil, autoConnect: .idle)
+        #expect(asking == .resetSignIns)
+        #expect(asking?.request?.tone == .destructive)
+        #expect(asking?.request?.message != nil)
+        #expect(asking?.confirmAction == .accounts(.view(.confirmReset)))
+        #expect(asking?.cancelAction == .accounts(.view(.cancelReset)))
+        let failed = RootConfirmation.current(
+            accounts: .failed(.resetFailed), editor: nil, autoConnect: .idle
+        )
+        #expect(failed == .resetFailed)
+        #expect(failed?.cancelAction == .accounts(.view(.dismissResetFailure)))
+    }
+
     @Test func cancellingDuringTheLoadNoLongerLeavesTheAccountsUnloaded() async {
         let gate = AsyncStream.makeStream(of: Void.self)
         let store = store {

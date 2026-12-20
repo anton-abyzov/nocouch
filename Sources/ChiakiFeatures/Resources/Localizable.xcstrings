@@ -630,6 +630,23 @@
         }
       }
     },
+    "accounts.failure.resetFailed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t reset sign-ins and pairings. Try again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法重置登录和配对。请重试。"
+          }
+        }
+      }
+    },
     "accounts.failure.saveFailed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1780,6 +1797,23 @@
         }
       }
     },
+    "app.entry.resetSignIns" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset sign-ins and pairings"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置登录和配对"
+          }
+        }
+      }
+    },
     "app.errorMessage.copied" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2218,6 +2252,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "退出"
+          }
+        }
+      }
+    },
+    "app.resetSignIns.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置"
+          }
+        }
+      }
+    },
+    "app.resetSignIns.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You’ll be signed out of every account and will need to pair your consoles again. Saved login PINs are removed. Your settings are kept. This can’t be undone."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你将退出所有账户，并需要重新配对主机。已保存的登录 PIN 会被移除。你的设置会保留。此操作无法撤销。"
+          }
+        }
+      }
+    },
+    "app.resetSignIns.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset sign-ins and pairings?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置登录和配对？"
           }
         }
       }
@@ -13426,6 +13511,40 @@
         }
       }
     },
+    "mobile.developer.resetSignIns" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset Sign-ins and Pairings"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置登录和配对"
+          }
+        }
+      }
+    },
+    "mobile.developer.resetSignInsFooter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this if sign-ins or pairings keep failing, such as after moving to a new device."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果登录或配对一直失败（例如更换新设备后），请使用此选项。"
+          }
+        }
+      }
+    },
     "mobile.developer.sampleConsoles" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13507,6 +13626,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Takion 版本"
+          }
+        }
+      }
+    },
+    "mobile.developer.troubleshooting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Troubleshooting"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "故障排除"
           }
         }
       }
@@ -13915,6 +14051,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新加载账户"
+          }
+        }
+      }
+    },
+    "mobile.entry.resetSignIns" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset sign-ins and pairings"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置登录和配对"
           }
         }
       }
@@ -35660,6 +35813,40 @@
         }
       }
     },
+    "settings.developer.resetSignIns" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset sign-ins and pairings…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置登录和配对…"
+          }
+        }
+      }
+    },
+    "settings.developer.resetSignInsDetail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this if sign-ins or pairings keep failing, such as after moving to a new device."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果登录或配对一直失败（例如更换新设备后），请使用此选项。"
+          }
+        }
+      }
+    },
     "settings.developer.sampleConsoles" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -35775,6 +35962,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Takion 版本"
+          }
+        }
+      }
+    },
+    "settings.developer.troubleshooting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Troubleshooting"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "故障排除"
           }
         }
       }

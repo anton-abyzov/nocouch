@@ -191,6 +191,14 @@ struct EntryScreen: View {
                             send(.reloadAccounts)
                         }
                         .environment(\.menuMove, menuMove)
+                        FlowSecondaryButton(
+                            label: .appEntryResetSignIns,
+                            focus: "Reset sign-ins",
+                            focusedAction: $focusedAction
+                        ) {
+                            send(.resetSignIns)
+                        }
+                        .environment(\.menuMove, menuMove)
                     }
                 }
             }
@@ -485,7 +493,7 @@ private struct EntryPresentation {
         switch state.accounts.operation {
         case .loading, .saving:
             true
-        case .idle, .confirmingDeletion, .deleting, .failed:
+        case .idle, .confirmingDeletion, .deleting, .confirmingReset, .resetting, .failed:
             state.route.signIn?.isBusy == true
         }
     }
@@ -703,7 +711,7 @@ enum EntryFocusGraph {
                         ? [.action("Back to profiles")]
                         : [])
                         + (conditions.accountsLoadFailed
-                            ? [.action("Reload accounts")]
+                            ? [.action("Reload accounts"), .action("Reset sign-ins")]
                             : [])
         case .signIn where !conditions.signInAcknowledged:
             return [.input(.acknowledgeUnofficial), .input(.signInBack)]

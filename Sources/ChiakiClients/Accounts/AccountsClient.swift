@@ -41,6 +41,11 @@ public struct AccountsClient: Sendable {
     /// Returns `nil` on success, or why the account could not be deleted.
     public var delete: @Sendable (_ profile: UUID) async -> AccountsFailure?
 
+    /// Removes every sign-in, console pairing and saved login PIN with the key that encrypts them.
+    ///
+    /// Returns `nil` on success, or why they could not be removed.
+    public var reset: @Sendable () async -> AccountsFailure?
+
     /// Refreshes every signed-in account's profile and membership.
     public var refresh: @Sendable () async -> Result<AccountRefreshResult, AccountsFailure>
 
@@ -86,6 +91,7 @@ public struct AccountsClient: Sendable {
     ///   - tokenAccounts: Lists the accounts with their credentials; by default none.
     ///   - authenticateOwner: Asks the device owner to authenticate; by default it refuses.
     ///   - revealToken: Reveals one credential's secret; by default it reveals nothing.
+    ///   - reset: Removes every sign-in and pairing; by default it reports an issue.
     public init(
         load: @escaping @Sendable () async -> Result<[AccountProfile], AccountsFailure>,
         addAccountID: @escaping @Sendable (UUID, String, AccountID) async -> Result<
@@ -121,7 +127,11 @@ public struct AccountsClient: Sendable {
             -> Result<RevealedSecret, NotRevealed> = {
                 _, _ in
                 .failure(NotRevealed(.coreClosed))
-            }
+            },
+        reset: @escaping @Sendable () async -> AccountsFailure? = {
+            reportIssue("AccountsClient.reset is unimplemented")
+            return .resetFailed
+        }
     ) {
         self.load = load
         self.addAccountID = addAccountID
@@ -135,6 +145,7 @@ public struct AccountsClient: Sendable {
         self.tokenAccounts = tokenAccounts
         self.authenticateOwner = authenticateOwner
         self.revealToken = revealToken
+        self.reset = reset
     }
 }
 

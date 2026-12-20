@@ -75,18 +75,9 @@ public final class AppDatabase: Sendable {
         } catch {
             throw .location
         }
-        let source = switch data.keys {
-        case .keychain:
-            try KeySource.keychain()
-        case .memory:
-            KeySource.memory(scope: data.support.path)
-        }
-        // The Keychain entry is per build, so only the build's own folder is known to be sealed by it; a folder
-        // given with --user-data may hold another build's database
-        let ownsKey = data.keys == .memory
-            || data.support.standardizedFileURL == (try? UserData.live().support.standardizedFileURL)
         let database = try AppDatabase(
-            path: data.database.path, keys: KeychainKeyStore(source: source), ownsKey: ownsKey
+            path: data.database.path, keys: KeychainKeyStore(source: keySource(of: data)),
+            ownsKey: ownsKey(data)
         )
         do {
             try files.setAttributes([.posixPermissions: 0o600], ofItemAtPath: data.database.path)
@@ -94,6 +85,52 @@ public final class AppDatabase: Sendable {
             throw .location
         }
         return database
+    }
+
+    /// Deletes the key of a database that cannot be opened because its key cannot be read, so the next open
+    /// starts without one. The key of a folder that may belong to another build is kept.
+    ///
+    /// - Parameter data: The location.
+    /// - Throws: ``PersistenceError/keyUnavailable(status:)`` when the key is not this folder's or cannot be
+    ///   deleted.
+    public static func forgetKey(of data: UserData) throws(PersistenceError) {
+        guard ownsKey(data) else {
+            throw .keyUnavailable(status: nil)
+        }
+        try keySource(of: data).delete()
+    }
+
+    private static func keySource(of data: UserData) throws(PersistenceError) -> KeySource {
+        switch data.keys {
+        case .keychain:
+            try KeySource.keychain()
+        case .memory:
+            KeySource.memory(scope: data.support.path)
+        }
+    }
+
+    /// Whether a location is known to be sealed by this build's key.
+    ///
+    /// The Keychain entry is per build, so only the build's own folder is; a folder given with --user-data may
+    /// hold another build's database.
+    private static func ownsKey(_ data: UserData) -> Bool {
+        data.keys == .memory
+            || data.support.standardizedFileURL == (try? UserData.live().support.standardizedFileURL)
+    }
+
+    /// Removes every sealed secret and the key that sealed them, whether or not they can be opened. Profiles,
+    /// consoles and settings stay, and the next secret saved makes a new key.
+    ///
+    /// The key is kept when the database may belong to another build, whose own database needs it.
+    ///
+    /// - Throws: ``PersistenceError`` when the database cannot be written or the key cannot be deleted.
+    public func resetSecrets() throws(PersistenceError) {
+        try write { database in
+            try database.execute(sql: Self.forgetSecrets)
+        }
+        if lostKeyCheck != .notOwned {
+            try keys.forget()
+        }
     }
 
     /// The statements that remove every sealed secret: sign-in tokens, pairings, saved login PINs and the

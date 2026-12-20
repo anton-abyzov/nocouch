@@ -2,7 +2,7 @@ import Foundation
 
 /// The one account operation that may run at a time, as a finite state machine.
 ///
-/// Loading, saving an account added by id, and deleting exclude each other. Every running operation carries
+/// Loading, saving an account added by id, deleting and resetting exclude each other. Every running operation carries
 /// the ``OperationID`` that started it, and ``finish(_:failure:)`` accepts only that id, so a cancelled or
 /// superseded operation cannot move the machine. Refreshing runs beside it as ``AccountsRefresh``.
 ///
@@ -11,6 +11,8 @@ import Foundation
 /// idle, failed --startSaving---> saving  --finish--> idle | failed
 /// idle, failed --requestDeletion--> confirmingDeletion --confirm--> deleting --finish--> idle | failed
 ///                                   confirmingDeletion --cancelDeletion--> idle
+/// idle, failed --requestReset--> confirmingReset --confirmReset--> resetting --finish--> idle | failed
+///                                confirmingReset --cancelReset--> idle
 /// ```
 public enum AccountsOperation: Hashable, Sendable {
     /// Nothing is running.
@@ -28,25 +30,31 @@ public enum AccountsOperation: Hashable, Sendable {
     /// An account is being deleted.
     case deleting(OperationID, UUID)
 
+    /// The user is asked to confirm resetting every sign-in and pairing.
+    case confirmingReset
+
+    /// Every sign-in and pairing is being removed.
+    case resetting(OperationID)
+
     /// The last operation failed.
     case failed(AccountsFailure)
 
     /// The running operation's id, if one is running.
     public var running: OperationID? {
         switch self {
-        case .loading(let id), .saving(let id), .deleting(let id, _):
+        case .loading(let id), .saving(let id), .deleting(let id, _), .resetting(let id):
             id
-        case .idle, .confirmingDeletion, .failed:
+        case .idle, .confirmingDeletion, .confirmingReset, .failed:
             nil
         }
     }
 
-    /// Whether a new operation may start: nothing runs and no deletion waits for confirmation.
+    /// Whether a new operation may start: nothing runs and nothing waits for confirmation.
     public var isSettled: Bool {
         switch self {
         case .idle, .failed:
             true
-        case .loading, .saving, .confirmingDeletion, .deleting:
+        case .loading, .saving, .confirmingDeletion, .deleting, .confirmingReset, .resetting:
             false
         }
     }
@@ -122,6 +130,55 @@ public enum AccountsOperation: Hashable, Sendable {
         return profile
     }
 
+    /// Asks to confirm resetting every sign-in and pairing.
+    ///
+    /// - Returns: `true` when the confirmation is shown.
+    @discardableResult
+    public mutating func requestReset() -> Bool {
+        guard isSettled else {
+            return false
+        }
+        self = .confirmingReset
+        return true
+    }
+
+    /// Withdraws a reset that waits for confirmation.
+    ///
+    /// - Returns: `true` when a confirmation was withdrawn.
+    @discardableResult
+    public mutating func cancelReset() -> Bool {
+        guard self == .confirmingReset else {
+            return false
+        }
+        self = .idle
+        return true
+    }
+
+    /// Puts away the failure of a reset.
+    ///
+    /// - Returns: `true` when a reset had failed.
+    @discardableResult
+    public mutating func dismissResetFailure() -> Bool {
+        guard failure == .resetFailed else {
+            return false
+        }
+        self = .idle
+        return true
+    }
+
+    /// Starts the reset that waits for confirmation.
+    ///
+    /// - Parameter id: The reset's operation id.
+    /// - Returns: `true` when the reset started.
+    @discardableResult
+    public mutating func confirmReset(_ id: OperationID) -> Bool {
+        guard self == .confirmingReset else {
+            return false
+        }
+        self = .resetting(id)
+        return true
+    }
+
     /// Ends the running operation.
     ///
     /// - Parameters:
@@ -140,7 +197,7 @@ public enum AccountsOperation: Hashable, Sendable {
     /// Abandons whatever runs or waits, keeping a shown failure.
     public mutating func stop() {
         switch self {
-        case .loading, .saving, .confirmingDeletion, .deleting:
+        case .loading, .saving, .confirmingDeletion, .deleting, .confirmingReset, .resetting:
             self = .idle
         case .idle, .failed:
             break

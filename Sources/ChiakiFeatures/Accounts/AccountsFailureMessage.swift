@@ -21,6 +21,8 @@ public enum AccountsFailureMessage {
             .accountsFailureDeleteFailed
         case .refreshFailed:
             .accountsFailureRefreshFailed
+        case .resetFailed:
+            .accountsFailureResetFailed
         }
     }
 

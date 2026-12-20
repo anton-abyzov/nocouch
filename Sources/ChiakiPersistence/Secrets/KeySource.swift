@@ -19,17 +19,23 @@ public struct KeySource: Sendable {
     /// Stores a proposed key unless one exists already, and returns the key that is stored.
     public let create: @Sendable (borrowing SecretBytes) throws(PersistenceError) -> SecretBytes
 
-    /// Builds a source from its two operations.
+    /// Deletes the stored key, if there is one.
+    public let delete: @Sendable () throws(PersistenceError) -> Void
+
+    /// Builds a source from its operations.
     ///
     /// - Parameters:
     ///   - read: Reads the stored key.
     ///   - create: Stores a proposed key and returns the stored one.
+    ///   - delete: Deletes the stored key; by default nothing is deleted.
     public init(
         read: @escaping @Sendable () throws(PersistenceError) -> SecretBytes?,
-        create: @escaping @Sendable (borrowing SecretBytes) throws(PersistenceError) -> SecretBytes
+        create: @escaping @Sendable (borrowing SecretBytes) throws(PersistenceError) -> SecretBytes,
+        delete: @escaping @Sendable () throws(PersistenceError) -> Void = { () throws(PersistenceError) in }
     ) {
         self.read = read
         self.create = create
+        self.delete = delete
     }
 
     /// The user's login Keychain, under `service`.
@@ -52,6 +58,9 @@ public struct KeySource: Sendable {
             },
             create: { (proposed: borrowing SecretBytes) throws(PersistenceError) -> SecretBytes in
                 try createKeychain(service: service, proposed: proposed)
+            },
+            delete: { () throws(PersistenceError) in
+                try deleteKeychain(service: service)
             }
         )
     }
@@ -112,6 +121,11 @@ public struct KeySource: Sendable {
                     stored = consume held
                     return handed
                 }
+            },
+            delete: { () throws(PersistenceError) in
+                slot.material.withLock { stored in
+                    stored = nil
+                }
             }
         )
     }
@@ -137,6 +151,13 @@ public struct KeySource: Sendable {
             throw .keyUnavailable(status: status)
         }
         return adopt(unsafeDowncast(result, to: CFData.self))
+    }
+
+    private static func deleteKeychain(service: String) throws(PersistenceError) {
+        let status = SecItemDelete(query(service: service) as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw .keyUnavailable(status: status)
+        }
     }
 
     private static func adopt(_ data: CFData) -> SecretBytes {

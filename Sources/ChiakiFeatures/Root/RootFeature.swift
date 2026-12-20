@@ -333,6 +333,9 @@ public struct RootFeature {
             /// Read the saved accounts again after they could not be read.
             case reloadAccounts
 
+            /// Ask to reset every sign-in and pairing.
+            case resetSignIns
+
             /// Abandon saving an account.
             case cancelAccountWork
 
@@ -883,7 +886,7 @@ private struct RootLibraryMirror: Reducer {
                 .removing
             case .failed(.deleteFailed):
                 .failed
-            case .idle, .loading, .saving, .confirmingDeletion, .failed:
+            case .idle, .loading, .saving, .confirmingDeletion, .confirmingReset, .resetting, .failed:
                 .idle
             }
         let editing: Bool =

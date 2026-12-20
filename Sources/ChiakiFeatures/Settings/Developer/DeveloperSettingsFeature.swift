@@ -113,6 +113,9 @@ public struct DeveloperSettingsFeature {
         /// The share sheet closed.
         case shareDismissed
 
+        /// Reset every sign-in and pairing, which asks first.
+        case resetSignIns
+
         /// What the parent is told.
         case delegate(Delegate)
 
@@ -121,6 +124,9 @@ public struct DeveloperSettingsFeature {
         public enum Delegate: Equatable, Sendable {
             /// An error report was built and should be shown.
             case reportReady(String)
+
+            /// The user wants to reset every sign-in and pairing and has not confirmed it yet.
+            case resetRequested
         }
     }
 
@@ -142,6 +148,8 @@ public struct DeveloperSettingsFeature {
             switch action {
             case .takion, .delegate:
                 return .none
+            case .resetSignIns:
+                return .send(.delegate(.resetRequested))
             case .appeared:
                 // A share started before the page closed is not shown when the page opens again
                 state.sharedReport = nil

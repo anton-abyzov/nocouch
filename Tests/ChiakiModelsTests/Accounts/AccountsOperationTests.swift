@@ -38,6 +38,26 @@ import Testing
         #expect(operation.failure == .deleteFailed)
     }
 
+    @Test func aResetIsConfirmedOrWithdrawnAndItsFailurePutAway() {
+        var operation = AccountsOperation.idle
+        let unconfirmed = operation.confirmReset(first)
+        #expect(!unconfirmed)
+        let withdrawn = [operation.requestReset(), operation.cancelReset()]
+        #expect(withdrawn == [true, true])
+        let started = [
+            operation.requestReset(),
+            operation.confirmReset(first),
+            !operation.startLoading(second)
+        ]
+        #expect(started == [true, true, true])
+        #expect(operation == .resetting(first))
+        operation.finish(first, failure: .resetFailed)
+        #expect(operation == .failed(.resetFailed))
+        let dismissed = [operation.dismissResetFailure(), !operation.dismissResetFailure()]
+        #expect(dismissed == [true, true])
+        #expect(operation == .idle)
+    }
+
     @Test func stoppingAbandonsWorkButKeepsAShownFailure() {
         var operation = AccountsOperation.loading(first)
         operation.stop()

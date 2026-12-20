@@ -308,11 +308,17 @@ public struct RootView: View {
 
 /// The one confirmation card the root shows over its screens, chosen by priority.
 ///
-/// An account deletion waiting for confirmation comes first, then the console editor's deletion question or
-/// failure, then the automatic connection's progress or failure.
+/// An account deletion or a reset waiting for confirmation comes first, then a failed reset, then the console
+/// editor's deletion question or failure, then the automatic connection's progress or failure.
 public enum RootConfirmation: Equatable {
     /// An account deletion waits for confirmation.
     case deleteAccount
+
+    /// Resetting every sign-in and pairing waits for confirmation.
+    case resetSignIns
+
+    /// The sign-ins and pairings could not be reset.
+    case resetFailed
 
     /// The console editor asks to confirm a deletion or reports a failure.
     case consoleEditor(ConsoleEditFlow)
@@ -332,8 +338,15 @@ public enum RootConfirmation: Equatable {
         editor: ConsoleEditFlow?,
         autoConnect: AutoConnect
     ) -> RootConfirmation? {
-        if case .confirmingDeletion = accounts {
+        switch accounts {
+        case .confirmingDeletion:
             return .deleteAccount
+        case .confirmingReset:
+            return .resetSignIns
+        case .failed(.resetFailed):
+            return .resetFailed
+        case .idle, .loading, .saving, .deleting, .resetting, .failed:
+            break
         }
         switch editor {
         case .confirmingDeletion, .failed:
@@ -357,6 +370,16 @@ public enum RootConfirmation: Equatable {
                 confirmTitle: .appDeleteAccountConfirm,
                 tone: .destructive
             )
+        case .resetSignIns:
+            AppConfirmation(
+                title: .appResetSignInsTitle,
+                message: .appResetSignInsMessage,
+                systemImage: "key.slash",
+                confirmTitle: .appResetSignInsConfirm,
+                tone: .destructive
+            )
+        case .resetFailed:
+            AppConfirmation(title: .accountsFailureResetFailed, cancelTitle: .commonOk)
         case .consoleEditor(let flow):
             Self.editorRequest(flow)
         case .autoConnect(let autoConnect):
@@ -369,6 +392,10 @@ public enum RootConfirmation: Equatable {
         switch self {
         case .deleteAccount:
             .accounts(.view(.confirmDeletion))
+        case .resetSignIns:
+            .accounts(.view(.confirmReset))
+        case .resetFailed:
+            nil
         case .consoleEditor:
             .destination(.presented(.consoleEditor(.view(.confirm))))
         case .autoConnect:
@@ -381,6 +408,10 @@ public enum RootConfirmation: Equatable {
         switch self {
         case .deleteAccount:
             .accounts(.view(.cancelDeletion))
+        case .resetSignIns:
+            .accounts(.view(.cancelReset))
+        case .resetFailed:
+            .accounts(.view(.dismissResetFailure))
         case .consoleEditor:
             .destination(.presented(.consoleEditor(.view(.cancel))))
         case .autoConnect(let autoConnect):
