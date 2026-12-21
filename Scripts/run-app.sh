@@ -32,6 +32,13 @@ if [[ -n "$version_tag" && ! "$version_tag" =~ '^[A-Za-z0-9][A-Za-z0-9.-]*$' ]];
     echo 'TAG may contain only letters, digits, dots and hyphens, and must start with a letter or digit' >&2
     exit 1
 fi
+# The Mac app's version comes from Scripts/mac-app-version unless VERSION gives another, such as a build for a
+# version still in App Review
+app_version="${CHIAKI_APP_VERSION:-$(<"$project_dir/Scripts/mac-app-version")}"
+if [[ ! "$app_version" =~ '^[0-9]+\.[0-9]+(\.[0-9]+)?$' ]]; then
+    echo 'VERSION must be two or three numbers separated by dots, such as 2.0.1' >&2
+    exit 1
+fi
 "$swift_command" build --package-path "$project_dir" --configuration "$configuration" "${swift_flags[@]}"
 bin_dir="$("$swift_command" build --package-path "$project_dir" --configuration "$configuration" "${swift_flags[@]}" \
     --show-bin-path)"
@@ -62,7 +69,7 @@ cat > "$app_dir/Contents/Info.plist" <<'PLIST'
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>2.0.0</string>
+<key>CFBundleShortVersionString</key><string>VERSION_SET_BELOW</string>
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>NSMicrophoneUsageDescription</key><string>Talk to other players through your PlayStation console while you stream.</string>
 <key>NSLocalNetworkUsageDescription</key><string>Find your PlayStation consoles on local networks and configured discovery subnets.</string>
@@ -114,6 +121,7 @@ if [[ "$app_store" == 1 ]]; then
     build_number="$(date -u +%y%m%d%H%M)"
 fi
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $build_number" \
+    -c "Set :CFBundleShortVersionString $app_version" \
     -c "Set :CFBundleIdentifier $bundle_id" \
     -c "Set :CFBundleURLTypes:0:CFBundleURLName $bundle_id.stream" \
     -c "Set :CFBundleName $bundle_name" \

@@ -14,7 +14,8 @@ if [[ -z "$notary_profile" && -f "$notary_profile_file" ]]; then
 fi
 version_tag="${CHIAKI_VERSION_TAG:-}"
 commit="$(git -C "$project_dir" rev-parse --short HEAD)"
-artifact_name="${CHIAKI_ARTIFACT_NAME:-chiaki-ng-v2.0.0${version_tag:+-$version_tag}-$commit-arm64-macOS26}"
+app_version="${CHIAKI_APP_VERSION:-$(<"$project_dir/Scripts/mac-app-version")}"
+artifact_name="${CHIAKI_ARTIFACT_NAME:-chiaki-ng-v$app_version${version_tag:+-$version_tag}-$commit-arm64-macOS26}"
 
 if [[ -z "$identity" ]]; then
     echo 'Set CHIAKI_DEVELOPER_IDENTITY or .local-signing/developer-identity to a Developer ID Application identity.' >&2

@@ -15,7 +15,8 @@ fi
 app="${CHIAKI_APP:-$project_dir/.build/chiaki-ng.app}"
 version_tag="$(/usr/libexec/PlistBuddy -c 'Print :ChiakiVersionTag' "$app/Contents/Info.plist" 2>/dev/null || true)"
 commit="$(/usr/libexec/PlistBuddy -c 'Print :ChiakiCommit' "$app/Contents/Info.plist" 2>/dev/null || true)"
-artifact_name="${CHIAKI_ARTIFACT_NAME:-chiaki-ng-v2.0.0${version_tag:+-$version_tag}${commit:+-$commit}-arm64-macOS26}"
+app_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
+artifact_name="${CHIAKI_ARTIFACT_NAME:-chiaki-ng-v$app_version${version_tag:+-$version_tag}${commit:+-$commit}-arm64-macOS26}"
 archive="$project_dir/dist/$artifact_name.dmg"
 
 if [[ -z "$identity" || -z "$notary_profile" ]]; then

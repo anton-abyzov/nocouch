@@ -5,6 +5,8 @@ CONFIGURATION ?= debug
 SWIFT ?= swift
 PYTHON ?= python3
 TAG ?=
+VERSION ?=
+CHIAKI_APP_VERSION ?= $(VERSION)
 HEADLESS ?=
 CHIAKI_TAKION_VERSION ?= 0
 CHIAKI_KAKUSAN ?= 0
@@ -14,7 +16,7 @@ CHIAKI_CLOUD ?= 0
 IOS_PLATFORM ?= ios-simulator
 IOS_DEVICE ?=
 IOS_TARGETS ?= ChiakiCoreBridge ChiakiPersistence Video PlatformUI
-export CHIAKI_TAKION_VERSION CHIAKI_KAKUSAN CHIAKI_PS5_CLOUD_LAUNCH CHIAKI_PS4_CLOUD_LAUNCH CHIAKI_CLOUD
+export CHIAKI_APP_VERSION CHIAKI_TAKION_VERSION CHIAKI_KAKUSAN CHIAKI_PS5_CLOUD_LAUNCH CHIAKI_PS4_CLOUD_LAUNCH CHIAKI_CLOUD
 
 .PHONY: help build core swift-build app run release notarize dmg mac-sandbox mac-pkg mac-testflight test test-swift test-core test-storage deps native-deps deps-github mirror-deps clean core-ios ios-build ios-app ios-run ios-device ios-ipa ios-store-ipa ios-testflight
 
@@ -29,7 +31,7 @@ help:
 	  'make mac-sandbox     Build the sandboxed App Store app, Apple Development signed, to run locally' \
 	  'make mac-pkg         Build the App Store app and its signed installer package in dist' \
 	  'make mac-testflight  Build the App Store package, validate it and upload it to App Store Connect' \
-  'make app TAG=grill   Build a .app whose version reads v2.0.0-grill' \
+  'make app TAG=grill   Build a .app whose version reads v2.0.1-grill' \
 	  'make core            Build and test the native core only' \
 	  'make swift-build     Build the Swift executable only' \
 	  'make core-ios        Cross-build pinned dependencies and the native core; IOS_PLATFORM=ios for devices' \
@@ -70,6 +72,7 @@ help:
 	  'make clean           Remove compiler outputs; keep app data and signing identity' \
 	  '' \
 	  'Options: CONFIGURATION=debug|release SWIFT=swift PYTHON=python3 TAG=name HEADLESS=1 DEPS_DATE=ddmmyy' \
+	  '         VERSION=2.0.0 builds the Mac app as another version than Scripts/mac-app-version, such as one in App Review' \
 	  '         CHIAKI_KAKUSAN=1|0 builds Kakusan session sharing (default 0); 0 leaves it out of the core and app' \
 	  '         CHIAKI_PS5_CLOUD_LAUNCH=1|0 allows PS Cloud launches (default 0); 0 refuses them in the core and app, PS Now still launches' \
 	  '         CHIAKI_PS4_CLOUD_LAUNCH=1|0 allows PS Now launches (default 0); 0 refuses them in the core and app, PS Cloud still launches' \
