@@ -85,18 +85,22 @@ private let touchpad = PlayStationControl.touchpad.bit ?? 0
 }
 
 @Test func theStreamMenuChordNeverReachesTheConsole() {
+    let chord: [Int32] = [9, 10, 7, 8]
+    let bits = [
+        PlayStationControl.leftShoulder, .rightShoulder, .leftStickButton, .rightStickButton
+    ].reduce(0) { $0 | ($1.bit ?? 0) }
     var subject = lane()
     _ = subject.setLive(true)
-    _ = subject.apply(button(7, down: true))
-    _ = subject.apply(button(8, down: true))
-    let leftStick = PlayStationControl.leftStickButton.bit ?? 0
-    let rightStick = PlayStationControl.rightStickButton.bit ?? 0
-    #expect(subject.state().buttons & (leftStick | rightStick) == 0)
+    for code in chord {
+        _ = subject.apply(button(code, down: true))
+    }
+    #expect(subject.state().buttons & bits == 0)
     var seat = lane(playerOne: false)
     _ = seat.setLive(true)
-    _ = seat.apply(button(7, down: true))
-    _ = seat.apply(button(8, down: true))
-    #expect(seat.state().buttons & (leftStick | rightStick) == leftStick | rightStick)
+    for code in chord {
+        _ = seat.apply(button(code, down: true))
+    }
+    #expect(seat.state().buttons & bits == bits)
 }
 
 @Test func theOverlayAddsKeysAndCanSuppressThePhysicalTouchpadClick() {

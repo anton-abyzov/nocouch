@@ -50,22 +50,31 @@ import Foundation
 @Test func controllerNavigationChordFiresOnceAndDoesNotLeakOnResume() {
     var state = ControllerNavigationState()
     state.setRoute(.stream)
-    #expect(state.button(7, down: true, now: 0).isEmpty)
+    for button in [9, 10, 7] {
+        #expect(state.button(button, down: true, now: 0).isEmpty)
+    }
     #expect(state.button(8, down: true, now: 0) == [.streamMenu])
     state.setRoute(.menu)
-    _ = state.button(7, down: false, now: 0.5)
-    _ = state.button(8, down: false, now: 0.5)
+    for button in [9, 10, 7, 8] {
+        _ = state.button(button, down: false, now: 0.5)
+    }
+    // In the menus L1 and R1 are commands of their own; the chord still opens the menu only once it is complete
+    _ = state.button(9, down: true, now: 1)
+    _ = state.button(10, down: true, now: 1)
     #expect(state.button(7, down: true, now: 1).isEmpty)
     #expect(state.button(8, down: true, now: 1) == [.streamMenu])
     #expect(state.button(8, down: true, now: 1).isEmpty)
     #expect(state.repeatCommand(now: 1) == nil)
     state.setRoute(.stream)
-    #expect(!state.permitsStreamButton(7))
-    #expect(!state.permitsStreamButton(8))
-    _ = state.button(7, down: false, now: 2)
-    _ = state.button(8, down: false, now: 2)
-    #expect(state.permitsStreamButton(7))
-    #expect(state.permitsStreamButton(8))
+    for button in [9, 10, 7, 8] {
+        #expect(!state.permitsStreamButton(button))
+    }
+    for button in [9, 10, 7, 8] {
+        _ = state.button(button, down: false, now: 2)
+    }
+    for button in [9, 10, 7, 8] {
+        #expect(state.permitsStreamButton(button))
+    }
 }
 
 @Test func controllerNavigationRequiresStickNeutralAndHandlesReversal() {

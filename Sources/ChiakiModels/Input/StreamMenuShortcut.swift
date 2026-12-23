@@ -1,7 +1,7 @@
 /// The controller button chord that opens the stream menu.
 public struct StreamMenuShortcut: Codable, Equatable, Sendable {
     /// The default chord.
-    public static let standard = StreamMenuShortcut(buttons: [7, 8])
+    public static let standard = StreamMenuShortcut(buttons: [9, 10, 7, 8])
 
     /// How many buttons a chord may have.
     public static let buttonLimit = 2...4

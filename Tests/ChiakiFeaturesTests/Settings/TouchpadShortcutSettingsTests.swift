@@ -71,8 +71,8 @@ import ComposableArchitecture
 
     @Test func theTouchpadComboValidatesBeforeChanging() async {
         let store = store()
-        await store.send(.setTouchpadButtons([9, 10])) {
-            $0.draft.touchpadShortcut.buttons = [9, 10]
+        await store.send(.setTouchpadButtons([9, 6])) {
+            $0.draft.touchpadShortcut.buttons = [9, 6]
         }
         await store.send(.setTouchpadButtons([7, 8])) {
             $0.notice = .touchpadButtonsInvalid
@@ -92,7 +92,7 @@ import ComposableArchitecture
             $0.notice = .streamMenuButtonsInvalid
         }
         await store.send(.setStreamMenuButtons([9]))
-        await store.send(.setStreamMenuButtons([7, 8])) {
+        await store.send(.setStreamMenuButtons(StreamMenuShortcut.standard.buttons)) {
             $0.draft.streamMenuShortcut = .standard
             $0.notice = .quiet
         }
