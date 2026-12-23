@@ -437,6 +437,8 @@ Namespaces:
         EnumExtensibility: closed
     - Name: PlayTimeLimit
       EnumExtensibility: closed
+    - Name: PortMapping
+      EnumExtensibility: closed
     - Name: RestOutcome
       EnumExtensibility: closed
     - Name: SeatRefusal
