@@ -266,7 +266,7 @@ import ChiakiModels
     )
     let report = await sink.errorReport(environment: environment, now: Date(timeIntervalSince1970: 86400))
     let header = """
-    chiaki-ng error report
+    Farstick error report
     Generated: 1970-01-02T00:00:00Z
     App: v2.0.0 (build 7)
     macOS: Version 26.0 (Build 25A1)

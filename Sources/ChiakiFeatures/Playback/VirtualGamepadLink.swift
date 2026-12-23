@@ -87,6 +87,11 @@ import SwiftUI
         return seen
     }
 
+    /// Forgets presses that came and went while no stream took input, so they do not reach a later one.
+    public func discardMissed() {
+        latched = pad
+    }
+
     private func holding(since: ContinuousClock.Instant?, at: ContinuousClock.Instant) -> Bool {
         guard let since else {
             return false

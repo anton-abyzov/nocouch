@@ -57,6 +57,7 @@ final class StreamKeyboardInput {
         self.rawKeyboard = rawKeyboard
         self.microphone = microphone
         mapper = InputMapper(touchSurface: surface)
+        mapper.minimumHold = VirtualGamepadLink.minimumHold / .seconds(1)
         #if os(macOS)
             gate = StreamKeyboardGate(environment: environment)
         #endif
@@ -64,7 +65,9 @@ final class StreamKeyboardInput {
 
     /// The controller state the bound keys and buttons currently hold.
     var state: ControllerState {
-        mapper.state(at: ProcessInfo.processInfo.systemUptime, ramp: .keyboard)
+        let now = ProcessInfo.processInfo.systemUptime
+        mapper.settle(at: now)
+        return mapper.state(at: now, ramp: .keyboard)
     }
 
     /// Whether the keyboard types on the console rather than playing as a controller.
@@ -205,7 +208,7 @@ final class StreamKeyboardInput {
             touchpad: TouchpadInput
         ) -> Outcome {
             let isKey = event.type == .keyDown || event.type == .keyUp
-            if !isKey, touchpad.contains(event) {
+            if !isKey, touchpad.contains(event) || PadPointerView.takes(event) {
                 return .passed
             }
             let source: InputSource = isKey

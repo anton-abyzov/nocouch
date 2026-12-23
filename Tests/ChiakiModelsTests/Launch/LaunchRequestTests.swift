@@ -76,7 +76,7 @@ import Testing
         exit: .quitApp
     )))
     let named =
-        try #require(URL(string: "CHIAKI-NG://Stream/Living%20Room?mode=stretch&route=remote&exit=false"))
+        try #require(URL(string: "FARSTICK://Stream/Living%20Room?mode=stretch&route=remote&exit=false"))
     #expect(try LaunchRequestParser.parse(url: named) == .stream(LaunchStream(
         console: .name("Living Room"),
         route: .remote,

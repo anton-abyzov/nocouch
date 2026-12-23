@@ -141,6 +141,9 @@ struct ChiakiNGApp: App {
             .commands {
                 MainWindowCommands(navigator: Self.input.menuNavigator)
                 SettingsPanelCommands(navigator: Self.input.menuNavigator)
+                #if os(macOS)
+                    ControllerCommands(gamepad: Self.store.scope(state: \.virtualGamepad, action: \.virtualGamepad))
+                #endif
                 #if DEBUG
                     DeveloperCommands()
                 #endif

@@ -2333,6 +2333,23 @@
         }
       }
     },
+    "controls.preset.macName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac"
+          }
+        }
+      }
+    },
     "controls.preset.standardName" : {
       "extractionState" : "manual",
       "localizations" : {

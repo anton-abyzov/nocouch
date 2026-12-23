@@ -65,6 +65,27 @@ public struct VirtualGamepadFeature {
         /// Whether a debug build shows the gamepad over a dimmed screen for previews and test scripts.
         public var previewing = false
 
+        /// The controls the pointer or a finger holds down now.
+        public var pointerHeld = Set<PlayStationControl>()
+
+        /// The controls locked down until they are pressed again, so one pointer can hold a chord.
+        public var locked = Set<PlayStationControl>()
+
+        /// The sticks left at a position until they are moved again.
+        public var lockedSticks = Set<VirtualGamepad.Stick>()
+
+        /// The controls a timed press holds, each with the number of the press that ends it.
+        public var timed: [PlayStationControl: Int] = [:]
+
+        /// How many timed presses have started.
+        public var timedPresses = 0
+
+        /// Whether a stream shows the layer the gamepad lives in, so menu commands can reach it.
+        public var isMounted = false
+
+        /// Whether the pointer is over the gamepad.
+        public var pointerOver = false
+
         /// Creates a gamepad with nothing held, in the automatic presence and awake.
         public init() {
         }
@@ -118,14 +139,31 @@ public struct VirtualGamepadFeature {
         case lingerElapsed
         /// The recent use window elapsed.
         case recentUseElapsed
+        /// Locks a control down, or lets a locked one go.
+        case lockToggled(PlayStationControl)
+        /// Leaves a stick where it is until it is moved again.
+        case stickLocked(VirtualGamepad.Stick)
+        /// Presses controls together for a set time.
+        case pressedFor([PlayStationControl], Duration)
+        /// The timed press with this number ended.
+        case timedPressElapsed(Int)
+        /// The pointer moved onto the gamepad or away from it.
+        case pointerOverChanged(Bool)
     }
 
     /// How long the gamepad stays fully drawn after its last use.
     public static let restDelay: Duration = .seconds(10)
     /// How long the secondary controls stay visible after their last use.
     public static let secondaryLinger: Duration = .seconds(4)
+    /// How long a quick action presses its controls. Shorter taps can fall between two frames of a 30 fps game.
+    public static let quickPress: Duration = .milliseconds(150)
+
+    /// How long the PS button is held to open the console's control centre or home screen.
+    public static let longPress: Duration = .milliseconds(1200)
+
     /// How long a use counts as just now, so a touch on the gamepad does not also reveal the stream chrome.
     public static let recentUse: Duration = .milliseconds(400)
+
     /// The controls whose use reveals the secondary controls and keeps them visible while held.
     public static let secondaryControls: [PlayStationControl] = [
         .leftTrigger, .leftShoulder, .rightTrigger, .rightShoulder,
@@ -136,6 +174,7 @@ public struct VirtualGamepadFeature {
         case rest
         case linger
         case recentUse
+        case timed(Int)
     }
 
     /// The clock that times the rest, the linger and the recent use window.
@@ -167,14 +206,20 @@ public struct VirtualGamepadFeature {
             if Self.secondaryControls.contains(control) {
                 effects.append(reveal(&state))
             }
-            if state.pad.holds(control) != down {
-                state.pad.press(control, down: down)
+            if down {
+                state.pointerHeld.insert(control)
+            } else {
+                state.pointerHeld.remove(control)
+                state.locked.remove(control)
             }
+            settle(control, in: &state)
             return .merge(effects)
         case .moved(let stick, let x, let y):
+            state.lockedSticks.remove(stick)
             state.pad.move(stick, x: x, y: y)
             return use(&state)
         case .released(let stick):
+            state.lockedSticks.remove(stick)
             state.pad.release(stick)
             return use(&state)
         case .touched:
@@ -184,7 +229,7 @@ public struct VirtualGamepadFeature {
         case .presenceToggled(let controllerConnected):
             state.presence = state.presence.toggled(controllerConnected: controllerConnected)
             if !state.presence.isVisible(controllerConnected: controllerConnected) {
-                state.pad.releaseAll()
+                releaseEverything(&state)
             }
             return use(&state)
         case .preferred(let saved):
@@ -194,11 +239,11 @@ public struct VirtualGamepadFeature {
             state.preferred = saved
             state.presence = saved
             if !saved.isVisible(controllerConnected: false) {
-                state.pad.releaseAll()
+                releaseEverything(&state)
             }
             return .none
         case .releasedAll:
-            state.pad.releaseAll()
+            releaseEverything(&state)
             return .none
         case .touchpadAttached:
             state.touchpadAttached = true
@@ -220,15 +265,18 @@ public struct VirtualGamepadFeature {
             state.previewing.toggle()
             return .none
         case .appeared:
+            state.isMounted = true
             return .merge(rest(), state.secondary == .lit ? linger() : .none)
         case .disappeared:
-            state.pad.releaseAll()
+            state.isMounted = false
+            state.pointerOver = false
+            releaseEverything(&state)
             return .merge(.cancel(id: CancelID.rest), .cancel(id: CancelID.linger))
         case .restElapsed:
             guard state.attention == .awake else {
                 return .none
             }
-            guard state.pad.isIdle else {
+            guard state.pad.isIdle, !state.pointerOver else {
                 return rest()
             }
             state.attention = .resting
@@ -246,7 +294,68 @@ public struct VirtualGamepadFeature {
         case .recentUseElapsed:
             state.usedJustNow = false
             return .none
+        case .lockToggled(let control):
+            guard !state.yieldsToOverlay else {
+                return .none
+            }
+            if state.locked.remove(control) == nil {
+                state.locked.insert(control)
+            }
+            settle(control, in: &state)
+            return use(&state)
+        case .stickLocked(let stick):
+            let pad = state.pad.state
+            let moved = stick == .left
+                ? pad.leftX != 0 || pad.leftY != 0
+                : pad.rightX != 0 || pad.rightY != 0
+            if moved {
+                state.lockedSticks.insert(stick)
+            }
+            return use(&state)
+        case .pressedFor(let controls, let hold):
+            guard state.isMounted, !state.yieldsToOverlay else {
+                return .none
+            }
+            state.timedPresses += 1
+            let number = state.timedPresses
+            for control in controls {
+                state.timed[control] = number
+                settle(control, in: &state)
+            }
+            return .merge(use(&state), .run { [clock] send in
+                try await clock.sleep(for: hold)
+                await send(.timedPressElapsed(number))
+            }
+            .cancellable(id: CancelID.timed(number)))
+        case .timedPressElapsed(let number):
+            // A later press of the same control owns it now and ends it itself
+            for control in state.timed.keys where state.timed[control] == number {
+                state.timed[control] = nil
+                settle(control, in: &state)
+            }
+            return .none
+        case .pointerOverChanged(let over):
+            state.pointerOver = over
+            return use(&state)
         }
+    }
+
+    /// Holds a control while the pointer, a lock or a timed press wants it down, and lets it go when none does.
+    private func settle(_ control: PlayStationControl, in state: inout State) {
+        let down = state.pointerHeld.contains(control)
+            || state.locked.contains(control)
+            || state.timed[control] != nil
+        if state.pad.holds(control) != down {
+            state.pad.press(control, down: down)
+        }
+    }
+
+    private func releaseEverything(_ state: inout State) {
+        state.pointerHeld.removeAll()
+        state.locked.removeAll()
+        state.lockedSticks.removeAll()
+        state.timed.removeAll()
+        state.pad.releaseAll()
     }
 
     private func use(_ state: inout State) -> Effect<Action> {
@@ -262,7 +371,7 @@ public struct VirtualGamepadFeature {
 
     private func yield(_ state: inout State) -> Effect<Action> {
         if state.yieldsToOverlay {
-            state.pad.releaseAll()
+            releaseEverything(&state)
         }
         return .none
     }

@@ -5,6 +5,21 @@ import Foundation
 /// Decoding derives ``keyboardMode`` from the older keyboard switch when it is missing and defaults anything
 /// added later. ``validated()`` enforces every limit before a configuration is saved.
 public struct ControlsConfiguration: Codable, Equatable, Sendable {
+    /// What a new installation starts with.
+    ///
+    /// On a Mac the keyboard plays, with the layout made for it, and the on-screen controller waits until it is
+    /// asked for. Elsewhere this is the plain configuration.
+    public static var firstRun: Self {
+        var configuration = Self()
+        #if os(macOS)
+            configuration.presets = [.mac, .standard]
+            configuration.selectedPresetID = InputPreset.macID
+            configuration.keyboardMode = .controller
+            configuration.virtualGamepad = .hidden
+        #endif
+        return configuration
+    }
+
     /// The controller key that means "keyboard only".
     public static let keyboardOnlyKey = "keyboard-only"
 
@@ -391,7 +406,7 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
 extension ControlsConfiguration: PersistedSettingValue {
     /// The key of the controls configuration. The app stores it in its own table, not under this name.
     public static var settingKey: SettingKey<ControlsConfiguration> {
-        SettingKey(name: "input.configuration.v1", defaultValue: ControlsConfiguration()) {
+        SettingKey(name: "input.configuration.v1", defaultValue: .firstRun) {
             try $0.validated()
         }
     }
@@ -488,6 +503,7 @@ extension ControlsConfiguration {
 
     private static func adapted(_ preset: InputPreset, touchpad: Bool, gyro: Bool) -> InputPreset {
         let standardLike = preset.bindings == InputPreset.standard.bindings
+            || preset.bindings == InputPreset.mac.bindings
         var adapted = preset
         if !touchpad {
             adapted = standardLike

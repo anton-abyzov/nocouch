@@ -105,7 +105,7 @@ struct StreamChromePresentation: ViewModifier {
         #if os(macOS)
             .background {
                 StreamChromeHoverTracker(
-                    pointerHidden: store.pointer == .hidden,
+                    pointerHidden: store.pointer == .hidden && gamepad?.pointerOver != true,
                     changed: { corners in
                         store.send(.hovered(corners))
                     },

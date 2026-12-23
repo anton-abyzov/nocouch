@@ -68,7 +68,7 @@ extension SettingsClient: DependencyKey {
             let repositories = try await accountService.storage()
             if Value.self == ControlsConfiguration.self {
                 return try repositories.controls.configuration(ControlsConfiguration.self)?.validated()
-                    ?? ControlsConfiguration()
+                    ?? .firstRun
             }
             return try repositories.settings.value(Value.settingKey)
         } catch {

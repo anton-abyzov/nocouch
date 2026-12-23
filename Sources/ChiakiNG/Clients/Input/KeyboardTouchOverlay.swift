@@ -65,10 +65,17 @@ final class KeyboardTouchOverlay {
     }
 
     #if os(macOS)
-        /// Starts reading the keyboard and the mouse, and takes the on-screen touchpad.
+        /// Starts reading the keyboard and the mouse, and takes the on-screen touchpad with the on-screen
+        /// gamepad in its saved presence.
         ///
-        /// - Parameter consumes: Decides for each event whether the stream takes it.
-        func attachKeyboard(_ consumes: @escaping @MainActor (NSEvent) -> Bool) {
+        /// - Parameters:
+        ///   - consumes: Decides for each event whether the stream takes it.
+        ///   - configuration: The controls configuration the stream starts with.
+        func attachKeyboard(
+            _ consumes: @escaping @MainActor (NSEvent) -> Bool,
+            _ configuration: ControlsConfiguration
+        ) {
+            environment.sendVirtualGamepad(.preferred(configuration.virtualGamepad))
             touchpad.adopt()
             keyboard.install(consumes)
         }
@@ -138,6 +145,7 @@ final class KeyboardTouchOverlay {
     /// - Parameter active: Whether the stream has input.
     func clear(active: Bool) {
         keyboard.reset()
+        environment.virtualGamepadLink.discardMissed()
         environment.pipeline.resetInput(pad: 0)
         touchpad.reset()
         touchpad.arbitrate(keyboardPad: seats.keyboardPad, active: active)

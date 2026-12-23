@@ -97,9 +97,9 @@ final class StreamPlayers {
                 self?.type(code, pressed: pressed)
             }
         #else
-            overlay.attachKeyboard { [weak self] event in
+            overlay.attachKeyboard({ [weak self] event in
                 self?.consumes(event) ?? true
-            }
+            }, configuration)
         #endif
     }
 
