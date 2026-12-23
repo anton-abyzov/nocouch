@@ -52,7 +52,7 @@ public struct AccountSignInPanel: View {
 
     private var touchScreen: Bool {
         #if os(iOS)
-            layout.touch && navigator?.inputMode.mode != .controller
+            TouchLayout.shown(on: layout, mode: navigator?.inputMode.mode)
         #else
             false
         #endif

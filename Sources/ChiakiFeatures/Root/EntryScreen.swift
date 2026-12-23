@@ -28,7 +28,7 @@ struct EntryScreen: View {
 
     /// The touch welcome and sign-in on a touch screen, the scrolling column everywhere else.
     var body: some View {
-        if layout.touch, navigator?.inputMode.mode != .controller {
+        if TouchLayout.shown(on: layout, mode: navigator?.inputMode.mode) {
             if touchScreen {
                 MobileEntryView(store: store, send: send)
             } else {

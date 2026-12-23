@@ -223,7 +223,7 @@ public struct RootView: View {
     }
 
     private var touchLibraryShown: Bool {
-        layout.touch && navigator?.inputMode.mode != .controller
+        TouchLayout.shown(on: layout, mode: navigator?.inputMode.mode)
     }
 
     /// Whether the touch library shows its consoles home, the one page whose content stops short of the corner;
@@ -544,7 +544,7 @@ private struct RootLibraryScreen: View {
     var body: some View {
         // A real container, not a Group, so the lifecycle runs once for the library rather than for each layout
         ZStack {
-            if layout.touch, navigator?.inputMode.mode != .controller {
+            if TouchLayout.shown(on: layout, mode: navigator?.inputMode.mode) {
                 MobileLibraryView(
                     store: store.scope(state: \.library, action: \.library),
                     settings: store.scope(state: \.settings, action: \.settings)

@@ -224,6 +224,9 @@ struct CompactConsoleShelfView: View {
     static let tallTile: CGFloat = 96
     /// The height the recently played row needs beyond its tiles, for the caption and the names.
     static let recentChrome: CGFloat = 60
+    /// The height of the single console's tight card, which drops some of its spacing to leave the recently
+    /// played tiles in view on a short screen.
+    static let tightCardHeight: CGFloat = 194
 
     /// The library.
     let store: StoreOf<LibraryFeature>
@@ -242,6 +245,7 @@ struct CompactConsoleShelfView: View {
     @AppStorage(DeveloperPreviewSetting.layeredConsoleCards) private var showsLayeredConsoleCards = true
     @State private var visibleConsoles: Set<UUID> = []
     @State private var columnWidth: CGFloat = 0
+    @State private var shelfHeight: CGFloat = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: CompactLibraryBarMetrics.gap) {
@@ -251,6 +255,49 @@ struct CompactConsoleShelfView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(.top, Self.insets.top)
         .padding(.bottom, Self.insets.bottom)
+    }
+
+    /// How the single console's card is drawn in this shelf.
+    private var singleForm: SingleForm {
+        Self.singleForm(in: shelfHeight, recent: recentRow?.titles?.isEmpty == false)
+    }
+
+    private var singleCardHeight: CGFloat {
+        singleForm == .tight
+            ? Self.tightCardHeight
+            : Self.cardHeight
+    }
+
+    /// How the single console's card is drawn.
+    enum SingleForm: Equatable {
+        /// The regular card at its full height.
+        case full
+        /// The regular card with less spacing, so the recently played tiles fit under it.
+        case tight
+    }
+
+    /// Returns how the single console's card is drawn. The full card stays wherever the recently played
+    /// caption still shows under it, telling you the row is there to scroll to; the tight card takes over where
+    /// it also brings the tiles into view, or where the full card would hide the caption.
+    ///
+    /// - Parameters:
+    ///   - height: The shelf's height, or zero before it is measured.
+    ///   - recent: Whether the shelf shows a recently played row.
+    /// - Returns: The card's form.
+    static func singleForm(in height: CGFloat, recent: Bool) -> SingleForm {
+        guard recent, height > 0 else {
+            return .full
+        }
+        let underCaption = height - CompactLibraryBarMetrics.gap - CompactRecentRow.captionHeight
+        if underCaption - shortTile >= cardHeight {
+            return .full
+        }
+        if underCaption - shortTile >= tightCardHeight {
+            return .tight
+        }
+        return underCaption >= cardHeight
+            ? .full
+            : .tight
     }
 
     private var recentRow: RecentlyPlayedSection.Row? {
@@ -274,6 +321,11 @@ struct CompactConsoleShelfView: View {
                     stackedShelf
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.height
+            } action: { height in
+                shelfHeight = height
+            }
             .id(account.id)
             .transition(AppMotion.transition(reduced: reduceMotion))
             .animation(AppMotion.animation(reduced: reduceMotion), value: store.selectedAccount)
@@ -296,9 +348,10 @@ struct CompactConsoleShelfView: View {
     private func singleShelf(_ item: DisplayedConsole) -> some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: CompactLibraryBarMetrics.gap) {
-                card(item, size: CGSize(width: max(1, columnWidth), height: Self.cardHeight))
+                card(item, size: CGSize(width: max(1, columnWidth), height: singleCardHeight))
                     .environment(\.screenLayout, regularLayout)
-                    .frame(height: Self.cardHeight)
+                    .environment(\.consoleCardTight, singleForm == .tight)
+                    .frame(height: singleCardHeight)
                 if let row = recentRow, let titles = row.titles, !titles.isEmpty {
                     recent(row, titles: titles, tile: Self.shortTile)
                 }

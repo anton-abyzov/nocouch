@@ -259,7 +259,7 @@ public struct FlowTileRow<Focus: Hashable>: View {
 
     private var showsHint: Bool {
         #if os(iOS)
-            !layout.touch || navigator?.inputMode.mode == .controller
+            !TouchLayout.shown(on: layout, mode: navigator?.inputMode.mode)
         #else
             true
         #endif

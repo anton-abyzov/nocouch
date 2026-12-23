@@ -146,6 +146,7 @@ struct ConsoleCard: View {
     /// Whether preview cards look like ready consoles, for store screenshots; a developer preview setting.
     @AppStorage(DeveloperPreviewSetting.samplesLookReady) private var samplesLookReady = false
     @Environment(\.streamerMode) private var streamerMode
+    @Environment(\.consoleCardTight) private var tight
 
     /// Whether the card is marked as a developer preview; one that looks ready for screenshots is not marked,
     /// though it still starts nothing.
@@ -250,6 +251,26 @@ struct ConsoleCard: View {
         }
     }
 
+    /// The space above the actions of the regular card.
+    private var actionsGap: CGFloat {
+        if tight {
+            return 8
+        }
+        return wide
+            ? 20
+            : 14
+    }
+
+    /// The space above and below the regular card's content.
+    private var verticalPadding: CGFloat {
+        if tight {
+            return 10
+        }
+        return wide
+            ? 30
+            : 20
+    }
+
     /// The card's layout on a regular screen: art, header, name, tags and actions in a row.
     var regularBody: some View {
         HStack(spacing: continueForm == .compact
@@ -271,13 +292,15 @@ struct ConsoleCard: View {
                                 ? 34
                                 : 26, weight: .semibold))
                             .lineLimit(1)
-                            .padding(.top, 4)
+                            .padding(.top, tight
+                                ? 2
+                                : 4)
                     tags
-                        .padding(.top, 10)
+                        .padding(.top, tight
+                            ? 6
+                            : 10)
                     actions
-                        .padding(.top, wide
-                            ? 20
-                            : 14)
+                        .padding(.top, actionsGap)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if showsContinue, let lastPlayed, layeredArt == nil {
@@ -297,53 +320,51 @@ struct ConsoleCard: View {
             .padding(.horizontal, wide
                 ? 36
                 : 28)
-                .padding(.vertical, wide
-                    ? 30
-                    : 20)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .onGeometryChange(for: CGFloat.self) { proxy in
-                        proxy.size.width
-                    } action: { width in
-                        cardWidth = width
+                .padding(.vertical, verticalPadding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.width
+                } action: { width in
+                    cardWidth = width
+                }
+                .background {
+                    continueArt
+                }
+                .overlay(alignment: .topTrailing) {
+                    layeredStatus
+                }
+                .animation(reduceMotion
+                    ? nil
+                    : .easeInOut(duration: 0.4), value: layeredArt)
+                    .glassPanel(.modal)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: GlassPanel.Radius.modal.points)
+                            .strokeBorder(borderColor, lineWidth: inputMode.shows(containsFocus)
+                                ? 1.5
+                                : 1)
                     }
-                    .background {
-                        continueArt
+                    .disabled(busy)
+                    .task(id: console.address) {
+                        await resolveAddressLocality()
                     }
-                    .overlay(alignment: .topTrailing) {
-                        layeredStatus
+                    .onChange(of: localUnavailable) { _, unavailable in
+                        guard unavailable, case .action(item, .connection) = focus else {
+                            return
+                        }
+                        focus = .console(item)
+                    }
+                    .onHover {
+                        hovered = $0
                     }
                     .animation(reduceMotion
                         ? nil
-                        : .easeInOut(duration: 0.4), value: layeredArt)
-                        .glassPanel(.modal)
-                        .overlay {
-                            RoundedRectangle(cornerRadius: GlassPanel.Radius.modal.points)
-                                .strokeBorder(borderColor, lineWidth: inputMode.shows(containsFocus)
-                                    ? 1.5
-                                    : 1)
+                        : .easeOut(duration: 0.15), value: borderColor)
+                        .contextMenu {
+                            contextMenuItems
                         }
-                        .disabled(busy)
-                        .task(id: console.address) {
-                            await resolveAddressLocality()
-                        }
-                        .onChange(of: localUnavailable) { _, unavailable in
-                            guard unavailable, case .action(item, .connection) = focus else {
-                                return
-                            }
-                            focus = .console(item)
-                        }
-                        .onHover {
-                            hovered = $0
-                        }
-                        .animation(reduceMotion
-                            ? nil
-                            : .easeOut(duration: 0.15), value: borderColor)
-                            .contextMenu {
-                                contextMenuItems
-                            }
-                            .accessibilityElement(children: .contain)
-                            .accessibilityLabel(name)
-                            .accessibilityIdentifier("console-card")
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel(name)
+                        .accessibilityIdentifier("console-card")
     }
 
     private var header: some View {
@@ -737,4 +758,9 @@ extension ConsoleCard {
 extension EnvironmentValues {
     /// The network checks the console cards classify addresses with, which the app supplies at its root.
     @Entry public var network = NetworkClient.testValue
+}
+
+extension EnvironmentValues {
+    /// Whether a regular console card drops some of its spacing to fit a short shelf.
+    @Entry var consoleCardTight = false
 }

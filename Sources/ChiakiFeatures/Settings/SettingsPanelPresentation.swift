@@ -149,7 +149,7 @@ struct SettingsPanelPresentation: ViewModifier {
             }
     }
     private var touchRailHostsSettings: Bool {
-        layout.touch && navigator?.inputMode.mode != .controller
+        TouchLayout.shown(on: layout, mode: navigator?.inputMode.mode)
     }
 
     private var settingsButton: some View {

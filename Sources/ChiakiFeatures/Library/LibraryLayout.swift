@@ -53,9 +53,13 @@ struct LibraryLayout: View {
 
     private var horizontalInset: CGFloat {
         layout.isCompact
-            ? layout.sideInset
+            ? max(layout.sideInset, Self.compactSideMargin)
             : 16
     }
+
+    /// The least margin a compact screen keeps at its sides, for a screen without a notch, whose side inset is
+    /// zero.
+    static let compactSideMargin: CGFloat = 16
 
     private var topInset: CGFloat {
         layout.isCompact
