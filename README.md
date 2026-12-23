@@ -133,7 +133,20 @@ A voice agent such as Persi Jarvis can run the same command when you ask it to p
 
 ## What has been tested
 
-<!-- tested -->
+Checked on December 23, 2026, on one Apple silicon Mac with macOS 27.3. App version: commit `6a8b438`.
+
+**Not tested yet: a real console.** No PlayStation answered on the network during testing, so pairing, streaming, button presses reaching a game, input delay and importing a real chiaki-ng pairing have not been tried with this app.
+
+| What | How it was checked | Result |
+| --- | --- | --- |
+| On-screen controller, L3 + R3, locks, release rules, short taps | Simulated: automated tests, with real mouse events sent to the app's own views | Pass |
+| Mac key layout, chiaki-ng import, local control | Simulated: automated tests with made-up settings files, without a console | Pass |
+| Swift tests, apart from the menu-focus group | 2,012 tests | All pass |
+| Menu-focus tests, inherited from chiaki-ng-swift | 251 tests | 15 failed. 14 of them also fail in unmodified chiaki-ng-swift on this Mac. The other was a timing fault in the test itself, now fixed |
+| Build from a clean checkout | `make release` on a Mac | Pass |
+| Install beside chiaki-ng | Real app: started from Applications and quit | Pass. chiaki-ng's app and settings file were unchanged |
+| Local control off by default | Real app: `farstickctl` run while it was open | Refused, as it should be |
+| Signature | `codesign --verify --deep --strict` | Pass with an Apple Development certificate. `spctl` rejects it, because the app has no Developer ID and is not notarized |
 
 ## Limitations
 
