@@ -31396,57 +31396,6 @@
         }
       }
     },
-    "settings.about.contactButton" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Send an email"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "发送电子邮件"
-          }
-        }
-      }
-    },
-    "settings.about.contactPreference" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "(we prefer Discord)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "（推荐使用 Discord）"
-          }
-        }
-      }
-    },
-    "settings.about.contactTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contact"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "联系方式"
-          }
-        }
-      }
-    },
     "settings.about.contributorHint" : {
       "extractionState" : "manual",
       "localizations" : {
