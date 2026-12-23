@@ -67,7 +67,7 @@ def main():
     parser.add_argument("--until", default="~", help="ignore streams that ended after this UTC ISO time")
     parser.add_argument("--min-samples", type=int, default=60, help="ignore streams with fewer samples (a few a second)")
     options = parser.parse_args()
-    paths = options.logs or glob.glob(os.path.expanduser("~/Library/Logs/io.github.anton-abyzov.farstick*/chiaki*.log"))
+    paths = options.logs or glob.glob(os.path.expanduser("~/Library/Logs/io.github.anton-abyzov.nocouch*/chiaki*.log"))
 
     kept = [run for run in streams(paths) if options.since <= run["time"] <= options.until]
     kept = [run for run in kept if int(run["samples"]) >= options.min_samples]

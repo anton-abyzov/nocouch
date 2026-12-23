@@ -1,7 +1,7 @@
 import ChiakiModels
 import Darwin
-import FarstickControl
 import Foundation
+import NoCouchControl
 import Testing
 @testable import ChiakiNG
 
@@ -198,11 +198,11 @@ private let press = "{\"version\":1,\"type\":\"press\",\"controls\":[\"l3\",\"r3
         }
     }
 
-    /// Starts the built `farstickctl` against the test's socket.
+    /// Starts the built `nocouchctl` against the test's socket.
     private func tool(_ arguments: [String]) throws -> Process {
         let process = Process()
         process.executableURL = Bundle(for: Self.self).bundleURL.deletingLastPathComponent()
-            .appendingPathComponent("farstickctl")
+            .appendingPathComponent("nocouchctl")
         process.arguments = arguments + ["--socket", socket.path]
         process.standardOutput = FileHandle.nullDevice
         process.standardError = FileHandle.nullDevice

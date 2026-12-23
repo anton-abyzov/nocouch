@@ -6,26 +6,26 @@ configuration="${CONFIGURATION:-debug}"
 swift_command="${SWIFT:-swift}"
 case "$configuration" in
     debug)
-        bundle_id=io.github.anton-abyzov.farstick.debug
-        bundle_name='Farstick Debug'
+        bundle_id=io.github.anton-abyzov.nocouch.debug
+        bundle_name='NoCouch Debug'
         ;;
     release)
-        bundle_id=io.github.anton-abyzov.farstick
-        bundle_name=Farstick
+        bundle_id=io.github.anton-abyzov.nocouch
+        bundle_name=NoCouch
         ;;
     *) echo 'CONFIGURATION must be debug or release' >&2; exit 1 ;;
 esac
 app_store="${CHIAKI_APP_STORE:-0}"
 swift_flags=()
-app_dir="$project_dir/.build/Farstick.app"
+app_dir="$project_dir/.build/NoCouch.app"
 if [[ "$app_store" == 1 ]]; then
     if [[ "$configuration" != release ]]; then
         echo 'CHIAKI_APP_STORE=1 needs CONFIGURATION=release' >&2
         exit 1
     fi
-    bundle_id=io.github.anton-abyzov.farstick.appstore
+    bundle_id=io.github.anton-abyzov.nocouch.appstore
     swift_flags=(--scratch-path "$project_dir/.build/app-store" -Xswiftc -DCHIAKI_APP_STORE)
-    app_dir="$project_dir/.build/app-store/Farstick.app"
+    app_dir="$project_dir/.build/app-store/NoCouch.app"
 fi
 version_tag="${CHIAKI_VERSION_TAG:-}"
 if [[ -n "$version_tag" && ! "$version_tag" =~ '^[A-Za-z0-9][A-Za-z0-9.-]*$' ]]; then
@@ -36,7 +36,7 @@ fi
 # version still in App Review
 app_version="${CHIAKI_APP_VERSION:-$(<"$project_dir/Scripts/mac-app-version")}"
 if [[ ! "$app_version" =~ '^[0-9]+\.[0-9]+(\.[0-9]+)?$' ]]; then
-    echo 'VERSION must be two or three numbers separated by dots, such as 2.0.1' >&2
+    echo 'VERSION must be two or three numbers separated by dots, such as 0.1.0' >&2
     exit 1
 fi
 "$swift_command" build --package-path "$project_dir" --configuration "$configuration" "${swift_flags[@]}"
@@ -58,7 +58,7 @@ xcrun vtool -set-build-version macos 26.0 "$(xcrun --sdk macosx --show-sdk-versi
 # The sandbox of the App Store build keeps its control socket out of the tool's reach
 if [[ "$app_store" != 1 ]]; then
     mkdir -p "$app_dir/Contents/Helpers"
-    cp "$bin_dir/farstickctl" "$app_dir/Contents/Helpers/farstickctl"
+    cp "$bin_dir/nocouchctl" "$app_dir/Contents/Helpers/nocouchctl"
 fi
 for resource_bundle in "$bin_dir"/*.bundle; do
     ditto "$resource_bundle" "$app_dir/Contents/Resources/$(basename "$resource_bundle")"
@@ -67,8 +67,8 @@ cat > "$app_dir/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>Farstick</string>
-<key>CFBundleDisplayName</key><string>Farstick</string>
+<key>CFBundleName</key><string>NoCouch</string>
+<key>CFBundleDisplayName</key><string>NoCouch</string>
 <key>CFBundleIdentifier</key><string>BUNDLE_ID</string>
 <key>CFBundleExecutable</key><string>ChiakiNG</string>
 <key>CFBundlePackageType</key><string>APPL</string>
@@ -97,7 +97,7 @@ cat > "$app_dir/Contents/Info.plist" <<'PLIST'
 <key>CFBundleURLTypes</key><array><dict>
 <key>CFBundleURLName</key><string>BUNDLE_ID.stream</string>
 <key>CFBundleTypeRole</key><string>Viewer</string>
-<key>CFBundleURLSchemes</key><array><string>farstick</string></array>
+<key>CFBundleURLSchemes</key><array><string>nocouch</string></array>
 </dict></array>
 </dict></plist>
 PLIST
@@ -163,10 +163,10 @@ if [[ -z "$signing_identity" ]]; then
     signing_identity="-"
 fi
 codesign --force --deep --sign "$signing_identity" --identifier "$bundle_id" "$app_dir"
-if [[ -f "$app_dir/Contents/Helpers/farstickctl" ]]; then
+if [[ -f "$app_dir/Contents/Helpers/nocouchctl" ]]; then
     # --deep gave the tool the app's identifier; give it its own, then seal the app around it again
-    codesign --force --sign "$signing_identity" --identifier "$bundle_id.farstickctl" \
-        "$app_dir/Contents/Helpers/farstickctl"
+    codesign --force --sign "$signing_identity" --identifier "$bundle_id.nocouchctl" \
+        "$app_dir/Contents/Helpers/nocouchctl"
     codesign --force --sign "$signing_identity" --identifier "$bundle_id" "$app_dir"
 fi
 codesign --verify --deep --strict "$app_dir"

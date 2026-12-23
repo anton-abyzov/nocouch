@@ -69,24 +69,24 @@ import Testing
 
 @Test func launchURLsStreamAConsoleWithModeAndExit() throws {
     let id = UUID()
-    let url = try #require(URL(string: "farstick://stream/\(id.uuidString)?mode=fullscreen&exit=1"))
+    let url = try #require(URL(string: "nocouch://stream/\(id.uuidString)?mode=fullscreen&exit=1"))
     #expect(try LaunchRequestParser.parse(url: url) == .stream(LaunchStream(
         console: .id(id),
         display: .fullscreen(.fit),
         exit: .quitApp
     )))
     let named =
-        try #require(URL(string: "FARSTICK://Stream/Living%20Room?mode=stretch&route=remote&exit=false"))
+        try #require(URL(string: "NOCOUCH://Stream/Living%20Room?mode=stretch&route=remote&exit=false"))
     #expect(try LaunchRequestParser.parse(url: named) == .stream(LaunchStream(
         console: .name("Living Room"),
         route: .remote,
         display: .fullscreen(.stretch)
     )))
-    let percent = try #require(URL(string: "farstick://stream/100%25%20Fun"))
+    let percent = try #require(URL(string: "nocouch://stream/100%25%20Fun"))
     #expect(try LaunchRequestParser.parse(url: percent) == .stream(LaunchStream(console: .name("100% Fun"))))
-    let slash = try #require(URL(string: "farstick://stream/A%2FB"))
+    let slash = try #require(URL(string: "nocouch://stream/A%2FB"))
     #expect(try LaunchRequestParser.parse(url: slash) == .stream(LaunchStream(console: .name("A/B"))))
-    let plain = try #require(URL(string: "farstick://stream/Den?unknown=1"))
+    let plain = try #require(URL(string: "nocouch://stream/Den?unknown=1"))
     #expect(try LaunchRequestParser.parse(url: plain) == .stream(LaunchStream(console: .name("Den"))))
 }
 
@@ -95,23 +95,23 @@ import Testing
     #expect(throws: LaunchRequestError.unsupportedURL("https://stream/Den")) {
         try LaunchRequestParser.parse(url: other)
     }
-    let action = try #require(URL(string: "farstick://settings/Den"))
-    #expect(throws: LaunchRequestError.unsupportedURL("farstick://settings/Den")) {
+    let action = try #require(URL(string: "nocouch://settings/Den"))
+    #expect(throws: LaunchRequestError.unsupportedURL("nocouch://settings/Den")) {
         try LaunchRequestParser.parse(url: action)
     }
-    let missing = try #require(URL(string: "farstick://stream/"))
+    let missing = try #require(URL(string: "nocouch://stream/"))
     #expect(throws: LaunchRequestError.missingConsole) {
         try LaunchRequestParser.parse(url: missing)
     }
-    let mode = try #require(URL(string: "farstick://stream/Den?mode=huge"))
+    let mode = try #require(URL(string: "nocouch://stream/Den?mode=huge"))
     #expect(throws: LaunchRequestError.unknownMode("huge")) {
         try LaunchRequestParser.parse(url: mode)
     }
-    let exit = try #require(URL(string: "farstick://stream/Den?exit=maybe"))
+    let exit = try #require(URL(string: "nocouch://stream/Den?exit=maybe"))
     #expect(throws: LaunchRequestError.unknownExitValue("maybe")) {
         try LaunchRequestParser.parse(url: exit)
     }
-    let route = try #require(URL(string: "farstick://stream/Den?route=cloud"))
+    let route = try #require(URL(string: "nocouch://stream/Den?route=cloud"))
     #expect(throws: LaunchRequestError.unknownRoute("cloud")) {
         try LaunchRequestParser.parse(url: route)
     }

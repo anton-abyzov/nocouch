@@ -1,5 +1,5 @@
-import FarstickControl
 import Foundation
+import NoCouchControl
 import Testing
 
 private func request(_ line: String) throws -> LocalControlRequest {
@@ -154,7 +154,7 @@ private func code(_ line: String) -> LocalControlError.Code? {
     let contents = root.appendingPathComponent("Some.app/Contents")
     let helpers = contents.appendingPathComponent("Helpers")
     try FileManager.default.createDirectory(at: helpers, withIntermediateDirectories: true)
-    let tool = helpers.appendingPathComponent("farstickctl")
+    let tool = helpers.appendingPathComponent("nocouchctl")
     try Data().write(to: tool)
     #expect(LocalControlSocket.identifier(forTool: tool) == LocalControlSocket.releaseIdentifier)
     let plist = try PropertyListSerialization.data(

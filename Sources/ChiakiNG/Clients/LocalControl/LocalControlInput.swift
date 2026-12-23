@@ -1,8 +1,8 @@
 #if os(macOS)
     import ChiakiFeatures
     import ChiakiModels
-    import FarstickControl
     import Foundation
+    import NoCouchControl
 
     /// Carries out the requests the ``LocalControlServer`` reads from its clients.
     @MainActor

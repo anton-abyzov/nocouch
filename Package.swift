@@ -105,7 +105,7 @@ let package = Package(
     platforms: [.macOS("26.0"), .iOS("26.0")],
     products: [
         .executable(name: "ChiakiNG", targets: ["ChiakiNG"]),
-        .executable(name: "farstickctl", targets: ["farstickctl"])
+        .executable(name: "nocouchctl", targets: ["nocouchctl"])
     ],
     dependencies: [
         .package(url: "https://github.com/pointfreeco/swift-composable-architecture", exact: "1.26.2"),
@@ -120,13 +120,13 @@ let package = Package(
                 "ChiakiCore", "ChiakiBridge", "ChiakiModels", "ChiakiDiagnostics", "ChiakiPersistence",
                 "ChiakiCoreBridge",
                 "ChiakiClients", "ChiakiClientsLive", "ChiakiFeatures", "DesignSystem", "MenuFocus",
-                "FarstickControl", composableArchitecture, dependencies
+                "NoCouchControl", composableArchitecture, dependencies
             ],
             swiftSettings: coreInterop + kakusan,
             linkerSettings: [.linkedFramework("GameController")]
         ),
-        .target(name: "FarstickControl"),
-        .executableTarget(name: "farstickctl", dependencies: ["FarstickControl"]),
+        .target(name: "NoCouchControl"),
+        .executableTarget(name: "nocouchctl", dependencies: ["NoCouchControl"]),
         .target(name: "PlatformUI"),
         .target(
             name: "DesignSystem",
@@ -238,12 +238,12 @@ let package = Package(
                 "ChiakiNG", "ChiakiAssets", "PlatformUI", "Video", "ChiakiCore", "ChiakiModels",
                 "ChiakiDiagnostics", "ChiakiBridge", "ChiakiPersistence", "ChiakiCoreBridge", "ChiakiClients",
                 "ChiakiClientsLive", "ChiakiFeatures",
-                "DesignSystem", "MenuFocus", "ChiakiTestSupport", "FarstickControl", "farstickctl",
+                "DesignSystem", "MenuFocus", "ChiakiTestSupport", "NoCouchControl", "nocouchctl",
                 composableArchitecture
             ],
             swiftSettings: coreInterop + kakusan
         ),
-        .testTarget(name: "FarstickControlTests", dependencies: ["FarstickControl"]),
+        .testTarget(name: "NoCouchControlTests", dependencies: ["NoCouchControl"]),
         .testTarget(name: "ChiakiModelsTests", dependencies: ["ChiakiModels"]),
         .testTarget(name: "DesignSystemTests", dependencies: ["DesignSystem", "PlatformUI"]),
         .testTarget(

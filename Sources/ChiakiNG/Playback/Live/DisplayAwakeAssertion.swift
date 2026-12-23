@@ -24,7 +24,7 @@ enum DisplayAwakeAssertion {
             let result = IOPMAssertionCreateWithName(
                 kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
                 IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                "Farstick is streaming" as CFString,
+                "NoCouch is streaming" as CFString,
                 &assertion
             )
             guard result == kIOReturnSuccess else {
@@ -54,7 +54,7 @@ enum DisplayAwakeAssertion {
             }
             var assertion = activityAssertion
             let result = IOPMAssertionDeclareUserActivity(
-                "Farstick controller input" as CFString,
+                "NoCouch controller input" as CFString,
                 kIOPMUserActiveLocal,
                 &assertion
             )

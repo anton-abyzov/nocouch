@@ -1,4 +1,4 @@
-import FarstickControl
+import NoCouchControl
 import Testing
 
 private func parse(_ line: String) throws -> LocalControlCommandLine {

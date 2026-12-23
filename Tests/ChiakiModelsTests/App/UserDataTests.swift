@@ -78,8 +78,8 @@ private func reachesTheUser(_ path: String) -> Bool {
     let allowed = [
         "applicationSupportDirectory": [
             "Sources/ChiakiModels/App/UserData.swift",
-            // How farstickctl, a process of its own, finds the running app's socket. The app uses UserData
-            "Sources/FarstickControl/LocalControlSocket.swift"
+            // How nocouchctl, a process of its own, finds the running app's socket. The app uses UserData
+            "Sources/NoCouchControl/LocalControlSocket.swift"
         ],
         "Preferences/com.chiaki.Chiaki": ["Sources/ChiakiModels/App/UserData.swift"],
         "cachesDirectory": ["Sources/ChiakiModels/App/UserData.swift"],

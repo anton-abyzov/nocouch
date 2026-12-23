@@ -5,7 +5,7 @@ import Testing
 
 private let wakeNotReady = "The console did not become ready for Remote Play after the wake request."
 private let connectionRefused = "The console refused the connection. Check Remote Play is available."
-private let resourcesExhausted = "Farstick ran out of network sockets or file handles. "
+private let resourcesExhausted = "NoCouch ran out of network sockets or file handles. "
     + "Quit and reopen the app, then try again."
 
 private struct FormerCode {
@@ -208,7 +208,7 @@ private let formerRefusalMessages: [FormerRefusal] = [
     #expect(!failure.rejectsPairing)
     #expect(
         String(localized: PlaybackFailureMessage.text(for: failure))
-            == "PlayStation Network connected to a PS4 that isn’t paired with Farstick. "
+            == "PlayStation Network connected to a PS4 that isn’t paired with NoCouch. "
             + "Pair that PS4 at home first, or make this PS4 the primary console on your account."
     )
 }

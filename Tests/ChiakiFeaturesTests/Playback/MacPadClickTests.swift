@@ -31,7 +31,7 @@
                 contentRect: CGRect(origin: .zero, size: size), styleMask: [.titled], backing: .buffered,
                 defer: false
             )
-            let defaults = UserDefaults(suiteName: "farstick.tests.\(UUID().uuidString)")
+            let defaults = UserDefaults(suiteName: "nocouch.tests.\(UUID().uuidString)")
             window.contentView = NSHostingView(rootView: ZStack {
                 LinearGradient(colors: [.indigo, .black], startPoint: .top, endPoint: .bottom)
                 MacPadLayer()
@@ -144,7 +144,7 @@
                 let view = try pad.part(name)
                 #expect(CGRect(origin: .zero, size: size).contains(view.convert(view.bounds, to: nil)), "\(name)")
             }
-            if let folder = ProcessInfo.processInfo.environment["FARSTICK_SHOTS"] {
+            if let folder = ProcessInfo.processInfo.environment["NOCOUCH_SHOTS"] {
                 try pad.send(.rightMouseDown, to: "l3")
                 try pad.send(.rightMouseUp, to: "l3")
                 try pad.send(.leftMouseDown, to: "cross")

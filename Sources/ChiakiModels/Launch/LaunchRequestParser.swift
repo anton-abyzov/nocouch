@@ -1,9 +1,9 @@
 import Foundation
 
-/// Reads launch requests from command-line arguments and `farstick://stream/<console>` URLs.
+/// Reads launch requests from command-line arguments and `nocouch://stream/<console>` URLs.
 public enum LaunchRequestParser {
     /// The URL scheme the app handles.
-    public static let scheme = "farstick"
+    public static let scheme = "nocouch"
 
     private enum Command: Equatable {
         case list
@@ -149,7 +149,7 @@ public enum LaunchRequestParser {
         }
     }
 
-    /// Reads a stream URL such as `farstick://stream/Living%20Room?mode=zoom&exit=1&route=remote`.
+    /// Reads a stream URL such as `nocouch://stream/Living%20Room?mode=zoom&exit=1&route=remote`.
     ///
     /// - Parameter url: The URL the app was opened with.
     /// - Returns: A stream request.

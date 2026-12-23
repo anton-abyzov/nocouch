@@ -1,8 +1,8 @@
 import Darwin
-import FarstickControl
 import Foundation
+import NoCouchControl
 
-/// The exit codes `farstickctl --help` lists.
+/// The exit codes `nocouchctl --help` lists.
 private enum ExitCode {
     static let done: Int32 = 0
     static let refused: Int32 = 1
@@ -14,7 +14,7 @@ private func finish(_ response: LocalControlResponse, json: Bool) -> Never {
     if json, let line = try? LocalControlLine.encode(response) {
         FileHandle.standardOutput.write(line)
     } else if let error = response.error {
-        FileHandle.standardError.write(Data("farstickctl: \(error.reason)\n".utf8))
+        FileHandle.standardError.write(Data("nocouchctl: \(error.reason)\n".utf8))
     } else if let status = response.status {
         print(status.streaming
             ? "Stream: playing"

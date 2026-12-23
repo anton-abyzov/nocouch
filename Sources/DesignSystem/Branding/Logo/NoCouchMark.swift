@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// The Farstick mark: a thumbstick pushed out of its ring, with the signal leaving in the direction of the push.
+/// The NoCouch mark: a thumbstick pushed out of its ring, with the signal leaving in the direction of the push.
 ///
 /// The proportions are fractions of the side, so the app icon in `Tools/Packaging/app-icon.swift` draws the
 /// same shape.
-struct FarstickMark: View {
+struct NoCouchMark: View {
     /// How far the signal arcs have travelled, from 0 for none lit to 1 for both lit.
     var signal: Double = 1
 
@@ -54,7 +54,7 @@ struct FarstickMark: View {
 }
 
 /// The mark with its signal travelling while a connection is in progress, and still otherwise.
-struct FarstickAnimatedMark: View {
+struct NoCouchAnimatedMark: View {
     /// Whether a connection is in progress.
     let isConnecting: Bool
 
@@ -62,7 +62,7 @@ struct FarstickAnimatedMark: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isConnecting)) { timeline in
             let phase = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.4) / 1.4
-            FarstickMark(signal: isConnecting ? min(1, phase * 1.5) : 1)
+            NoCouchMark(signal: isConnecting ? min(1, phase * 1.5) : 1)
         }
     }
 }

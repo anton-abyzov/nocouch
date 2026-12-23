@@ -1214,13 +1214,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick is an **independent**, **unofficial** client. Signing in gives it access to your PlayStation account for remote play, your library and notifications. Your sign-in is kept only on this device and is sent only to PlayStation’s own servers, never to Farstick’s developers or anyone else. The source code is available for you to audit under the terms of the AGPLv3."
+            "value" : "NoCouch is an **independent**, **unofficial** client. Signing in gives it access to your PlayStation account for remote play, your library and notifications. Your sign-in is kept only on this device and is sent only to PlayStation’s own servers, never to NoCouch’s developers or anyone else. The source code is available for you to audit under the terms of the AGPLv3."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 是一个**独立**的**非官方**客户端。登录后，它可以访问你的 PlayStation 账户以进行远程游玩、读取游戏库和通知。你的登录信息仅保存在本设备上，且只发送给 PlayStation 自有的服务器，绝不会发送给 Farstick 的开发者或任何其他方。源代码可依据 AGPLv3 条款供你查阅审计。"
+            "value" : "NoCouch 是一个**独立**的**非官方**客户端。登录后，它可以访问你的 PlayStation 账户以进行远程游玩、读取游戏库和通知。你的登录信息仅保存在本设备上，且只发送给 PlayStation 自有的服务器，绝不会发送给 NoCouch 的开发者或任何其他方。源代码可依据 AGPLv3 条款供你查阅审计。"
           }
         }
       }
@@ -1905,13 +1905,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No registered console matches \"%(reference)@\". Run Farstick with --list to see them."
+            "value" : "No registered console matches \"%(reference)@\". Run NoCouch with --list to see them."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有与“%(reference)@”匹配的已注册主机。请运行 Farstick --list 查看主机列表。"
+            "value" : "没有与“%(reference)@”匹配的已注册主机。请运行 NoCouch --list 查看主机列表。"
           }
         }
       }
@@ -2058,13 +2058,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finish what is open in Farstick, then try again."
+            "value" : "Finish what is open in NoCouch, then try again."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先完成 Farstick 中打开的操作，然后重试。"
+            "value" : "请先完成 NoCouch 中打开的操作，然后重试。"
           }
         }
       }
@@ -2126,13 +2126,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show Farstick"
+            "value" : "Show NoCouch"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "显示 Farstick"
+            "value" : "显示 NoCouch"
           }
         }
       }
@@ -2211,13 +2211,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quit Farstick?"
+            "value" : "Quit NoCouch?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出 Farstick？"
+            "value" : "退出 NoCouch？"
           }
         }
       }
@@ -2228,13 +2228,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quit Farstick"
+            "value" : "Quit NoCouch"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出 Farstick"
+            "value" : "退出 NoCouch"
           }
         }
       }
@@ -3640,13 +3640,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Already in Farstick"
+            "value" : "Already in NoCouch"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已在 Farstick 中"
+            "value" : "已在 NoCouch 中"
           }
         }
       }
@@ -3674,13 +3674,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skipped: Farstick knows this console as a different PlayStation"
+            "value" : "Skipped: NoCouch knows this console as a different PlayStation"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已跳过：Farstick 中此主机是另一种 PlayStation"
+            "value" : "已跳过：NoCouch 中此主机是另一种 PlayStation"
           }
         }
       }
@@ -3793,13 +3793,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick could not read or save its own data. Nothing was imported."
+            "value" : "NoCouch could not read or save its own data. Nothing was imported."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 无法读取或保存自己的数据。未导入任何内容。"
+            "value" : "NoCouch 无法读取或保存自己的数据。未导入任何内容。"
           }
         }
       }
@@ -3844,13 +3844,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%(name)@: its hardware ID is missing or damaged. Pair it again in Farstick."
+            "value" : "%(name)@: its hardware ID is missing or damaged. Pair it again in NoCouch."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%(name)@：硬件 ID 缺失或已损坏。请在 Farstick 中重新配对。"
+            "value" : "%(name)@：硬件 ID 缺失或已损坏。请在 NoCouch 中重新配对。"
           }
         }
       }
@@ -3913,13 +3913,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick has a different pairing for this console and keeps it. To use chiaki-ng’s, delete the console in Farstick, then import again."
+            "value" : "NoCouch has a different pairing for this console and keeps it. To use chiaki-ng’s, delete the console in NoCouch, then import again."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 已有此主机的另一个配对，并会保留它。若要使用 chiaki-ng 的配对，请先在 Farstick 中删除该主机，然后重新导入。"
+            "value" : "NoCouch 已有此主机的另一个配对，并会保留它。若要使用 chiaki-ng 的配对，请先在 NoCouch 中删除该主机，然后重新导入。"
           }
         }
       }
@@ -3930,13 +3930,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%(name)@: its pairing keys are missing or damaged. Pair it again in Farstick."
+            "value" : "%(name)@: its pairing keys are missing or damaged. Pair it again in NoCouch."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%(name)@：配对密钥缺失或已损坏。请在 Farstick 中重新配对。"
+            "value" : "%(name)@：配对密钥缺失或已损坏。请在 NoCouch 中重新配对。"
           }
         }
       }
@@ -3947,13 +3947,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng’s settings hold no usable PSN account ID, and Farstick needs an account to keep pairings under. Enter your account ID first, then choose Import from chiaki-ng when you add a console."
+            "value" : "chiaki-ng’s settings hold no usable PSN account ID, and NoCouch needs an account to keep pairings under. Enter your account ID first, then choose Import from chiaki-ng when you add a console."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 的设置中没有可用的 PSN 账户 ID，而 Farstick 需要一个账户来保存配对。请先输入你的账户 ID，然后在添加主机时选择“从 chiaki-ng 导入”。"
+            "value" : "chiaki-ng 的设置中没有可用的 PSN 账户 ID，而 NoCouch 需要一个账户来保存配对。请先输入你的账户 ID，然后在添加主机时选择“从 chiaki-ng 导入”。"
           }
         }
       }
@@ -4067,13 +4067,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%(name)@: its login passcode. Farstick asks for it if the console does."
+            "value" : "%(name)@: its login passcode. NoCouch asks for it if the console does."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%(name)@：登录密码。主机要求时，Farstick 会询问你。"
+            "value" : "%(name)@：登录密码。主机要求时，NoCouch 会询问你。"
           }
         }
       }
@@ -4084,13 +4084,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick looks for the consoles on your home network, so keep them on or in rest mode. Playing away from home needs a PlayStation sign-in and is not part of the import."
+            "value" : "NoCouch looks for the consoles on your home network, so keep them on or in rest mode. Playing away from home needs a PlayStation sign-in and is not part of the import."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 会在你的家庭网络中查找这些主机，请让主机保持开机或处于休息模式。在外游玩需要登录 PlayStation，不包含在此次导入中。"
+            "value" : "NoCouch 会在你的家庭网络中查找这些主机，请让主机保持开机或处于休息模式。在外游玩需要登录 PlayStation，不包含在此次导入中。"
           }
         }
       }
@@ -4101,13 +4101,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick only reads chiaki-ng’s settings. Nothing in chiaki-ng changes."
+            "value" : "NoCouch only reads chiaki-ng’s settings. Nothing in chiaki-ng changes."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 只读取 chiaki-ng 的设置，不会更改 chiaki-ng 中的任何内容。"
+            "value" : "NoCouch 只读取 chiaki-ng 的设置，不会更改 chiaki-ng 中的任何内容。"
           }
         }
       }
@@ -4357,13 +4357,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick wakes this console and starts streaming when it opens."
+            "value" : "NoCouch wakes this console and starts streaming when it opens."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 打开时会唤醒此主机并开始串流。"
+            "value" : "NoCouch 打开时会唤醒此主机并开始串流。"
           }
         }
       }
@@ -10699,13 +10699,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick is a modified version of chiaki-ng, with changes made in December 2026. It is free software under the GNU Affero General Public License, version 3 or later, with an added permission for OpenSSL, and comes without warranty. The chiaki-ng maintainers do not support or endorse it."
+            "value" : "NoCouch is a modified version of chiaki-ng, with changes made in December 2026. It is free software under the GNU Affero General Public License, version 3 or later, with an added permission for OpenSSL, and comes without warranty. The chiaki-ng maintainers do not support or endorse it."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 是 chiaki-ng 的修改版本，修改于 2026 年 12 月。它是依据 GNU Affero 通用公共许可证第 3 版或更高版本（附加 OpenSSL 许可）发布的自由软件，不提供任何担保。chiaki-ng 维护者不为其提供支持或背书。"
+            "value" : "NoCouch 是 chiaki-ng 的修改版本，修改于 2026 年 12 月。它是依据 GNU Affero 通用公共许可证第 3 版或更高版本（附加 OpenSSL 许可）发布的自由软件，不提供任何担保。chiaki-ng 维护者不为其提供支持或背书。"
           }
         }
       }
@@ -12025,13 +12025,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep Controllers Working When Farstick Is in the Background"
+            "value" : "Keep Controllers Working When NoCouch Is in the Background"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 在后台时保持控制器可用"
+            "value" : "NoCouch 在后台时保持控制器可用"
           }
         }
       }
@@ -19584,13 +19584,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS notifications are off for Farstick, so alerts only show inside the app. Turn them on in System Settings, Notifications."
+            "value" : "macOS notifications are off for NoCouch, so alerts only show inside the app. Turn them on in System Settings, Notifications."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 的 macOS 通知已关闭，因此提醒仅在应用内显示。请在系统设置 › 通知中开启。"
+            "value" : "NoCouch 的 macOS 通知已关闭，因此提醒仅在应用内显示。请在系统设置 › 通知中开启。"
           }
         }
       }
@@ -19601,13 +19601,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick asks to show macOS notifications, so it can tell you about invitations and messages while it isn't in front."
+            "value" : "NoCouch asks to show macOS notifications, so it can tell you about invitations and messages while it isn't in front."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 请求显示 macOS 通知，以便在应用不在前台时提醒你有关邀请和消息。"
+            "value" : "NoCouch 请求显示 macOS 通知，以便在应用不在前台时提醒你有关邀请和消息。"
           }
         }
       }
@@ -20128,13 +20128,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Farstick to use the microphone in System Settings to use voice chat."
+            "value" : "Allow NoCouch to use the microphone in System Settings to use voice chat."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在系统设置中允许 Farstick 使用麦克风，以便使用语音聊天。"
+            "value" : "请在系统设置中允许 NoCouch 使用麦克风，以便使用语音聊天。"
           }
         }
       }
@@ -25689,13 +25689,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your local network couldn’t be reached. Check your connection, and that Farstick has Local Network access in System Settings › Privacy & Security."
+            "value" : "Your local network couldn’t be reached. Check your connection, and that NoCouch has Local Network access in System Settings › Privacy & Security."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法访问你的本地网络。请检查连接，并确认 Farstick 在系统设置 › 隐私与安全性中已获得本地网络访问权限。"
+            "value" : "无法访问你的本地网络。请检查连接，并确认 NoCouch 在系统设置 › 隐私与安全性中已获得本地网络访问权限。"
           }
         }
       }
@@ -25774,13 +25774,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick ran out of network sockets or file handles. Quit and reopen the app, then try again."
+            "value" : "NoCouch ran out of network sockets or file handles. Quit and reopen the app, then try again."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 的网络套接字或文件句柄已耗尽。请退出并重新打开应用后重试。"
+            "value" : "NoCouch 的网络套接字或文件句柄已耗尽。请退出并重新打开应用后重试。"
           }
         }
       }
@@ -26029,13 +26029,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PlayStation Network connected to a PS4 that isn’t paired with Farstick. Pair that PS4 at home first, or make this PS4 the primary console on your account."
+            "value" : "PlayStation Network connected to a PS4 that isn’t paired with NoCouch. Pair that PS4 at home first, or make this PS4 the primary console on your account."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PlayStation Network 连接到了一台未与 Farstick 配对的 PS4。请先在家中配对该 PS4，或将这台 PS4 设为账户的主要主机。"
+            "value" : "PlayStation Network 连接到了一台未与 NoCouch 配对的 PS4。请先在家中配对该 PS4，或将这台 PS4 设为账户的主要主机。"
           }
         }
       }
@@ -28920,13 +28920,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Microphone access is off. Allow Farstick in Settings under Privacy & Security, then try again."
+            "value" : "Microphone access is off. Allow NoCouch in Settings under Privacy & Security, then try again."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "麦克风权限已关闭。请在设置的隐私与安全性中允许 Farstick，然后重试。"
+            "value" : "麦克风权限已关闭。请在设置的隐私与安全性中允许 NoCouch，然后重试。"
           }
         }
       }
@@ -28937,13 +28937,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Microphone access is off. Allow Farstick in System Settings under Privacy & Security, then try again."
+            "value" : "Microphone access is off. Allow NoCouch in System Settings under Privacy & Security, then try again."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "麦克风权限已关闭。请在系统设置的隐私与安全性中允许 Farstick，然后重试。"
+            "value" : "麦克风权限已关闭。请在系统设置的隐私与安全性中允许 NoCouch，然后重试。"
           }
         }
       }
@@ -31396,57 +31396,6 @@
         }
       }
     },
-    "settings.about.contactButton" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Send an email"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "发送电子邮件"
-          }
-        }
-      }
-    },
-    "settings.about.contactPreference" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "(we prefer Discord)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "（推荐使用 Discord）"
-          }
-        }
-      }
-    },
-    "settings.about.contactTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contact"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "联系方式"
-          }
-        }
-      }
-    },
     "settings.about.contributorHint" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31481,57 +31430,6 @@
         }
       }
     },
-    "settings.about.discordButton" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Join the Discord"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "加入 Discord"
-          }
-        }
-      }
-    },
-    "settings.about.discordDetail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Join the chiaki-ng Discord for help, testing builds and release news."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "加入 chiaki-ng Discord 获取帮助、测试版和发布动态。"
-          }
-        }
-      }
-    },
-    "settings.about.discordTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discord"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discord"
-          }
-        }
-      }
-    },
     "settings.about.githubButton" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31555,13 +31453,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick’s source code, issues and license."
+            "value" : "NoCouch’s source code, issues and license."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 的源代码、问题反馈与许可证。"
+            "value" : "NoCouch 的源代码、问题反馈与许可证。"
           }
         }
       }
@@ -31640,13 +31538,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick is a modified version of chiaki-ng, with changes made in December 2026. It is free software under the GNU Affero General Public License, version 3 or later, with an added permission for OpenSSL, and comes without warranty. The chiaki-ng maintainers do not support or endorse it."
+            "value" : "NoCouch is a modified version of chiaki-ng, with changes made in December 2026. It is free software under the GNU Affero General Public License, version 3 or later, with an added permission for OpenSSL, and comes without warranty. The chiaki-ng maintainers do not support or endorse it."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 是 chiaki-ng 的修改版本，修改于 2026 年 12 月。它是依据 GNU Affero 通用公共许可证第 3 版或更高版本（附加 OpenSSL 许可）发布的自由软件，不提供任何担保。chiaki-ng 维护者不为其提供支持或背书。"
+            "value" : "NoCouch 是 chiaki-ng 的修改版本，修改于 2026 年 12 月。它是依据 GNU Affero 通用公共许可证第 3 版或更高版本（附加 OpenSSL 许可）发布的自由软件，不提供任何担保。chiaki-ng 维护者不为其提供支持或背书。"
           }
         }
       }
@@ -31708,13 +31606,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick's developers collect nothing. Your account and consoles stay on this device and are sent only to PlayStation's servers and your own consoles."
+            "value" : "NoCouch's developers collect nothing. Your account and consoles stay on this device and are sent only to PlayStation's servers and your own consoles."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 的开发者不收集任何数据。你的账户和主机信息仅保存在此设备上，且只发送到 PlayStation 的服务器和你自己的主机。"
+            "value" : "NoCouch 的开发者不收集任何数据。你的账户和主机信息仅保存在此设备上，且只发送到 PlayStation 的服务器和你自己的主机。"
           }
         }
       }
@@ -32848,13 +32746,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep controllers working when Farstick is in the background"
+            "value" : "Keep controllers working when NoCouch is in the background"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 在后台时保持控制器可用"
+            "value" : "NoCouch 在后台时保持控制器可用"
           }
         }
       }
@@ -35024,13 +34922,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Programs you run on this Mac under your user account, such as farstickctl or a voice agent, can press controller buttons in the playing stream. Each request is one short press of 5 seconds at most. Nothing outside this Mac can connect. While Farstick is not in front, presses only work with background input turned on."
+            "value" : "Programs you run on this Mac under your user account, such as nocouchctl or a voice agent, can press controller buttons in the playing stream. Each request is one short press of 5 seconds at most. Nothing outside this Mac can connect. While NoCouch is not in front, presses only work with background input turned on."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你在这台 Mac 上以自己的用户账户运行的程序（例如 farstickctl 或语音助手）可以在正在播放的串流中按下控制器按键。每个请求只是一次短按，最长 5 秒。这台 Mac 之外的任何设备都无法连接。Farstick 不在前台时，仅在开启后台输入后按键才有效。"
+            "value" : "你在这台 Mac 上以自己的用户账户运行的程序（例如 nocouchctl 或语音助手）可以在正在播放的串流中按下控制器按键。每个请求只是一次短按，最长 5 秒。这台 Mac 之外的任何设备都无法连接。NoCouch 不在前台时，仅在开启后台输入后按键才有效。"
           }
         }
       }
@@ -38543,13 +38441,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick shows the new language the next time it opens."
+            "value" : "NoCouch shows the new language the next time it opens."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 将在下次启动时显示新语言。"
+            "value" : "NoCouch 将在下次启动时显示新语言。"
           }
         }
       }

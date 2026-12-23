@@ -4,7 +4,7 @@
     import DesignSystem
     import SwiftUI
 
-    /// A card with a toggle that lets `farstickctl` and other programs of the same Mac user press controls in the
+    /// A card with a toggle that lets `nocouchctl` and other programs of the same Mac user press controls in the
     /// stream, disabled when the controls draft is not editable.
     struct LocalControlCard: View {
         /// The controls settings feature whose draft the toggle edits.

@@ -91,9 +91,9 @@
         private static let bottomMargin: CGFloat = 76
 
         let gamepad: StoreOf<VirtualGamepadFeature>
-        @AppStorage("farstick.pad.scale") private var scale = 1.0
-        @AppStorage("farstick.pad.x") private var offsetX = 0.0
-        @AppStorage("farstick.pad.y") private var offsetY = 0.0
+        @AppStorage("nocouch.pad.scale") private var scale = 1.0
+        @AppStorage("nocouch.pad.x") private var offsetX = 0.0
+        @AppStorage("nocouch.pad.y") private var offsetY = 0.0
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         var body: some View {

@@ -27,11 +27,11 @@ help:
 	  'make run             Build, sign and launch the .app' \
 	  'make release         Build an optimized signed .app' \
 	  'make notarize TAG=alpha Build, Developer ID sign and notarize the .app, then package a notarized DMG in dist' \
-	  'make dmg             Package the already notarized .build/Farstick.app as a notarized DMG in dist' \
+	  'make dmg             Package the already notarized .build/NoCouch.app as a notarized DMG in dist' \
 	  'make mac-sandbox     Build the sandboxed App Store app, Apple Development signed, to run locally' \
 	  'make mac-pkg         Build the App Store app and its signed installer package in dist' \
 	  'make mac-testflight  Build the App Store package, validate it and upload it to App Store Connect' \
-  'make app TAG=grill   Build a .app whose version reads v2.0.1-grill' \
+  'make app TAG=grill   Build a .app whose version reads v0.1.0-grill' \
 	  'make core            Build and test the native core only' \
 	  'make swift-build     Build the Swift executable only' \
 	  'make core-ios        Cross-build pinned dependencies and the native core; IOS_PLATFORM=ios for devices' \

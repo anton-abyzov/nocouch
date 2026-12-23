@@ -4,7 +4,7 @@
     import Observation
     import SwiftUI
 
-    /// What a local control client, such as `farstickctl`, is pressing in the stream now, for the badge that shows
+    /// What a local control client, such as `nocouchctl`, is pressing in the stream now, for the badge that shows
     /// it.
     ///
     /// The stream's input writes it and ``LocalControlBadge`` reads it; it never feeds input itself.

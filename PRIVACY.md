@@ -1,12 +1,12 @@
-# Farstick Privacy Policy
+# NoCouch Privacy Policy
 
 Effective 16 December 2026.
 
-Farstick is an independent, unofficial, open-source Remote Play client for PlayStation consoles. It is not affiliated with or endorsed by Sony Interactive Entertainment. This policy covers the Farstick app on macOS. Farstick is a modified version of chiaki-ng, and this policy is adapted from the one chiaki-ng publishes.
+NoCouch is an independent, unofficial, open-source Remote Play client for PlayStation consoles. It is not affiliated with or endorsed by Sony Interactive Entertainment. This policy covers the NoCouch app on macOS. NoCouch is a modified version of chiaki-ng, and this policy is adapted from the one chiaki-ng publishes.
 
 ## The short version
 
-Farstick's developers do not collect, receive or store any of your data. The app has no accounts of its own, no analytics, no advertising, no tracking and no third-party data collection. What the app keeps stays on your device. What it sends goes only to PlayStation's servers, your own consoles and the people you choose to play or talk with.
+NoCouch's developers do not collect, receive or store any of your data. The app has no accounts of its own, no analytics, no advertising, no tracking and no third-party data collection. What the app keeps stays on your device. What it sends goes only to PlayStation's servers, your own consoles and the people you choose to play or talk with.
 
 ## What the app keeps on your device
 
@@ -24,7 +24,7 @@ This data is kept in the app's own storage on your device. The account and conso
 - **Your consoles.** Your controller input, and your microphone audio when you use voice chat, are sent to the PlayStation console you are streaming from. The console's video and audio are sent back to your device.
 - **People you play or talk with.** Messages you send go through PlayStation Network to the friends you send them to. When you use voice chat in a party, your voice goes to the other party members, either directly or through PlayStation's voice servers. A direct connection can show your network address to those members; turning on **Hide my IP address in party voice chat** in the Network settings sends your voice only through PlayStation's servers.
 
-None of this passes through servers run by Farstick's developers. The app does not sell or share your data with anyone else.
+None of this passes through servers run by NoCouch's developers. The app does not sell or share your data with anyone else.
 
 ## Permissions the app asks for
 
@@ -42,14 +42,14 @@ Logs never leave your device on their own. If you choose to copy or save an erro
 
 Your data stays on your device until you remove it. To remove an account, use **Delete account from this device** in the app's account settings. To remove everything:
 
-- **App and data:** delete the app, then delete the folders named `io.github.anton-abyzov.farstick` in `~/Library/Application Support`, `~/Library/Logs` and `~/Library/Caches`.
+- **App and data:** delete the app, then delete the folders named `io.github.anton-abyzov.nocouch` in `~/Library/Application Support`, `~/Library/Logs` and `~/Library/Caches`.
 - **Database key:** the key stays in your login Keychain until you delete it in Keychain Access. Its name ends in `.credentials`.
 
 You can also revoke the app's access to your PlayStation account by changing your PlayStation Network password or signing out of all devices in your Sony account settings.
 
 ## Children
 
-Farstick is not directed at children and does not knowingly collect any data from anyone, including children.
+NoCouch is not directed at children and does not knowingly collect any data from anyone, including children.
 
 ## Changes
 
@@ -57,4 +57,4 @@ If this policy changes, the new version will be published here with a new effect
 
 ## Contact
 
-Questions about this policy can be asked through the project's GitHub issues at https://github.com/anton-abyzov/farstick/issues.
+Questions about this policy can be asked through the project's GitHub issues at https://github.com/anton-abyzov/nocouch/issues.
