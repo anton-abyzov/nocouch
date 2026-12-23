@@ -36,7 +36,7 @@ fi
 # version still in App Review
 app_version="${CHIAKI_APP_VERSION:-$(<"$project_dir/Scripts/mac-app-version")}"
 if [[ ! "$app_version" =~ '^[0-9]+\.[0-9]+(\.[0-9]+)?$' ]]; then
-    echo 'VERSION must be two or three numbers separated by dots, such as 2.0.1' >&2
+    echo 'VERSION must be two or three numbers separated by dots, such as 0.1.0' >&2
     exit 1
 fi
 "$swift_command" build --package-path "$project_dir" --configuration "$configuration" "${swift_flags[@]}"

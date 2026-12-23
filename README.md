@@ -48,7 +48,7 @@ To build from source you also need Xcode 27 with the macOS 27 SDK, and Homebrew.
 
 1. Download the `.dmg` from the [latest release](https://github.com/anton-abyzov/nocouch/releases/latest).
 2. Open it and drag NoCouch to Applications.
-3. Open NoCouch. The app is signed with an Apple Developer ID and notarized, so macOS opens it without a security workaround.
+3. Open NoCouch. It is signed with an Apple Developer ID (EasyChamp, Inc.) and notarized, so macOS opens it without a security workaround.
 
 Each release lists the SHA-256 of its download.
 
@@ -151,11 +151,11 @@ Checked on December 23, 2026, on one Apple silicon Mac with macOS 27.3. Until 0.
 | On-screen controller, L3 + R3, locks, release rules, short taps | Simulated: automated tests, with real mouse events sent to the app's own views | Pass |
 | Mac key layout, chiaki-ng import, local control | Simulated: automated tests with made-up settings files, without a console | Pass |
 | Swift tests, apart from the menu-focus group | 2,012 tests | All pass |
-| Menu-focus tests, inherited from chiaki-ng-swift | 251 tests | 15 failed. 14 of them also fail in unmodified chiaki-ng-swift on this Mac. The other was a timing fault in the test itself, now fixed |
+| Menu-focus tests, inherited from chiaki-ng-swift | 251 tests | 14 fail. The same 14 fail in unmodified chiaki-ng-swift on this Mac |
 | Build from a clean checkout | `make release` on a Mac | Pass |
 | Install beside chiaki-ng | Real app: started from Applications and quit | Pass. chiaki-ng's app and settings file were unchanged |
 | Local control off by default | Real app: `nocouchctl` run while it was open | Refused, as it should be |
-| Signature | `codesign --verify --deep --strict` | Pass with an Apple Development certificate. `spctl` rejects it, because the app has no Developer ID and is not notarized |
+| Signature of the download | `codesign --verify --deep --strict`, `spctl` and `stapler validate` | Pass. Signed with the Developer ID of EasyChamp, Inc. and notarized by Apple |
 
 ## Limitations
 
