@@ -215,6 +215,10 @@ public struct VirtualGamepadFeature {
             settle(control, in: &state)
             return .merge(effects)
         case .moved(let stick, let x, let y):
+            // A drag can outlast the gamepad while it fades away
+            guard state.presence != .hidden, !state.yieldsToOverlay else {
+                return .none
+            }
             state.lockedSticks.remove(stick)
             state.pad.move(stick, x: x, y: y)
             return use(&state)

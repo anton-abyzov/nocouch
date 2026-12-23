@@ -32,6 +32,9 @@ public struct ChiakiNGImportFeature {
         /// What chiaki-ng's settings held when they were last read, or `nil` when they could not be.
         public internal(set) var preview: ChiakiNGImportPreview?
 
+        /// Why chiaki-ng's settings, which are there, could not be read.
+        public internal(set) var checkFailure: ChiakiNGImportFailure?
+
         /// How far the import got.
         public internal(set) var phase = Phase.closed
 
@@ -44,9 +47,9 @@ public struct ChiakiNGImportFeature {
         /// Creates the state before chiaki-ng's settings were looked for.
         public init() {}
 
-        /// Whether chiaki-ng's settings hold consoles, so the import is offered.
+        /// Whether chiaki-ng is set up on this Mac, so the import is offered or can say why it is not possible.
         public var isOffered: Bool {
-            preview?.holdsConsoles == true
+            preview?.isWorthShowing == true || checkFailure != nil
         }
 
         /// Whether the card is shown.
@@ -142,15 +145,24 @@ public struct ChiakiNGImportFeature {
                 guard !state.isPresented else {
                     return .none
                 }
-                return .run { [client] send in
-                    await send(.checked(client.preview()))
+                return .run { [client, profile = state.selectedAccount] send in
+                    await send(.checked(client.preview(profile)))
                 }
                 .cancellable(id: CancelID.check, cancelInFlight: true)
             case .checked(let result):
                 guard !state.isPresented else {
                     return .none
                 }
-                state.preview = try? result.get()
+                switch result {
+                case .success(let preview):
+                    state.preview = preview
+                    state.checkFailure = nil
+                case .failure(let failure):
+                    state.preview = nil
+                    state.checkFailure = failure == .notFound
+                        ? nil
+                        : failure
+                }
                 return .none
             case let .importFinished(id, result):
                 guard state.phase == .importing(id) else {
@@ -177,7 +189,7 @@ public struct ChiakiNGImportFeature {
             guard state.phase == .closed, state.isOffered else {
                 return .none
             }
-            state.phase = .reviewing
+            state.phase = state.checkFailure.map(State.Phase.failed) ?? .reviewing
             return .cancel(id: CancelID.check)
         case .confirm:
             return confirm(&state)

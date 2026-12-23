@@ -209,7 +209,7 @@ extension ConsolesClient {
         @Dependency(\.accountService) var accountService
         let repositories = try await accountService.storage()
         let console = try repositories.consoles.playTarget(
-            profile: account, address: target.address, remoteDeviceID: target.remoteDeviceID
+            profile: account, address: target.address, remoteDeviceID: target.remoteDeviceID, console: target.id
         )
         let name = target.name ?? target.address
         do {
@@ -252,7 +252,8 @@ extension ConsolesClient {
             let target = try await accountService.storage().consoles.playTarget(
                 profile: account,
                 address: console.address,
-                remoteDeviceID: console.remoteDeviceID
+                remoteDeviceID: console.remoteDeviceID,
+                console: console.id
             )
             try ConsoleBridge().unpair(target.accountID, from: target.hardwareID)
             return .success(())

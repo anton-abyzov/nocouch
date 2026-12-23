@@ -74,7 +74,8 @@ public enum PadQuickAction: CaseIterable, Sendable {
         case .options:
             "o"
         case .touchpad:
-            "t"
+            // Command-Shift-T already shows the on-screen touchpad
+            "y"
         case .bothSticks:
             "r"
         }

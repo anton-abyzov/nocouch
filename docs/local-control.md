@@ -41,7 +41,7 @@ Add `--json` to get the answer as one line of JSON. Use `--socket PATH` when the
 | 0 | Done |
 | 1 | Refused, or let go before the hold ended |
 | 2 | Wrong usage, including a value outside its limits |
-| 3 | Farstick could not be reached: it is not running, or local control is off |
+| 3 | Farstick could not be reached: it is not running, local control is off, or another copy of the app has the socket |
 
 ## Limits
 
@@ -60,11 +60,12 @@ Presses are never saved for later. They are refused, with a reason, when:
 
 - local control is off;
 - no stream is playing;
+- the stream is reconnecting to the console;
 - the stream is not taking input, because its menu or a panel is open or because Farstick is not the app in front.
 
 The last case matters in a terminal: typing the command puts the terminal in front. To use local control while another app is in front, also turn on **Keep controllers working when Farstick is in the background** in Settings > Controls.
 
-A press that is already held is let go, and its command exits with 1, when the stream loses input or ends, when another client sends `release`, or when the setting is turned off.
+A press that is already held is let go, and its command exits with 1, when the stream loses input, loses its connection or ends, when another client sends `release`, or when the setting is turned off.
 
 ## Safety
 

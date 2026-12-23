@@ -40,7 +40,12 @@ private final class RawClient: @unchecked Sendable {
     init(_ path: String) throws {
         descriptor = try LocalControlSocket.open()
         let connected = try LocalControlSocket.withAddress(path) { connect(descriptor, $0, $1) }
-        try #require(connected == 0)
+        guard connected == 0 else {
+            // Thrown and not required, because a test may fill the queue of waiting clients on purpose
+            let reason = errno
+            close(descriptor)
+            throw POSIXError(POSIXErrorCode(rawValue: reason) ?? .EIO)
+        }
         var wait = timeval(tv_sec: 5, tv_usec: 0)
         setsockopt(descriptor, SOL_SOCKET, SO_RCVTIMEO, &wait, socklen_t(MemoryLayout<timeval>.size))
     }
@@ -239,6 +244,19 @@ private let press = "{\"version\":1,\"type\":\"press\",\"controls\":[\"l3\",\"r3
         #expect(input.take() == ControllerState())
         #expect(await answer?.error?.code == .interrupted)
         #expect(await eventually { !FileManager.default.fileExists(atPath: path) })
+    }
+
+    @Test func aSecondCopyWaitsForTheFirstAndTakesOverWhenItTriesAgain() async throws {
+        let first = LocalControlServer(socket: socket, sink: FakeSink())
+        #expect(await start(first) == nil)
+        let second = LocalControlServer(socket: socket, sink: FakeSink())
+        #expect(await start(second) != nil)
+        first.stopAndWait()
+        #expect(await start(second) == nil)
+        second.stopAndWait()
+        // The lock file stays, but nobody holds it
+        #expect(await start(first) == nil)
+        first.stopAndWait()
     }
 
     @Test func clientsThatHangUpBeforeTheirAnswerDoNoHarm() async throws {

@@ -1,4 +1,5 @@
 import ChiakiClients
+import ChiakiClientsLive
 import ChiakiFeatures
 import ChiakiModels
 import FarstickControl
@@ -254,5 +255,54 @@ private func bits(_ controls: PlayStationControl...) -> UInt32 {
         players.stop()
         try press(hold: 40)
         #expect(answers == [.inputPaused, nil, .interrupted, .interrupted, .noStream])
+    }
+
+    @Test func aReconnectingStreamRefusesAndEndsHoldsUntilItIsBack() throws {
+        let input = LocalControlInput()
+        let owner = Stream()
+        let stream = ObjectIdentifier(owner)
+        input.setEnabled(true)
+        input.attach(stream)
+        input.follow(stream, active: true)
+        var answers: [LocalControlError.Code?] = []
+        func press() throws {
+            input.handle(.press(try LocalControlPress(["cross"], holdMilliseconds: 5000)), from: UUID()) {
+                answers.append($0.error?.code)
+            }
+        }
+        try press()
+        #expect(input.take().buttons != 0)
+        input.connection(stream, lost: true)
+        #expect(answers == [.interrupted])
+        #expect(input.take() == ControllerState())
+        // Gaining focus meanwhile does not make up for the lost connection
+        input.follow(stream, active: true)
+        try press()
+        #expect(answers == [.interrupted, .inputPaused])
+        input.connection(stream, lost: false)
+        try press()
+        #expect(input.take().buttons != 0)
+        input.detach(stream)
+    }
+
+    @Test func aQuickActionChosenJustBeforeTheStreamHasInputAgainReachesIt() throws {
+        let sent = Sent()
+        let services = InputServices(leases: StreamLeases()) { sent.actions.append($0) }
+        let native = try NativeStreamPlayer(inputs: services).native
+        let players = StreamPlayers(
+            environment: InputEnvironment(player: native, services: services),
+            configuration: ControlsConfiguration(),
+            options: StreamInputOptions()
+        )
+        players.change(to: .active)
+        #expect(!sent.actions.contains(.releasedAll))
+        players.change(to: .suspended)
+        #expect(sent.actions.filter { $0 == .releasedAll }.count == 1)
+        players.change(to: .active)
+        #expect(sent.actions.filter { $0 == .releasedAll }.count == 1)
+    }
+
+    @MainActor private final class Sent {
+        var actions: [VirtualGamepadFeature.Action] = []
     }
 }

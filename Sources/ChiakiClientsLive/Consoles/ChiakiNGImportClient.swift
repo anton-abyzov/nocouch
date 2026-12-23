@@ -21,9 +21,9 @@ extension ChiakiNGImportClient {
     ) -> ChiakiNGImportClient {
         let importer = ChiakiNGImporter(service: service, file: file)
         return ChiakiNGImportClient(
-            preview: {
+            preview: { fallback in
                 do throws(ChiakiNGImportFailure) {
-                    let preview = try await importer.preview()
+                    let preview = try await importer.preview(fallback: fallback)
                     await log(.info, "\(preview.consoles.count) console(s) can be read, "
                         + "\(preview.problems.count) note(s)")
                     return .success(preview)
@@ -107,9 +107,10 @@ struct ChiakiNGImporter: Sendable {
 
     /// Reads what could be imported, compared with what is saved.
     ///
+    /// - Parameter fallback: The profile the consoles go to when the settings name no account.
     /// - Returns: The consoles, the problems and whether the settings name the account.
     /// - Throws: Why the settings or this app's database could not be read.
-    func preview() async throws(ChiakiNGImportFailure) -> ChiakiNGImportPreview {
+    func preview(fallback: UUID? = nil) async throws(ChiakiNGImportFailure) -> ChiakiNGImportPreview {
         let settings = try settings()
         let account: ChiakiNGImportPreview.Account
         let owner: AccountID?
@@ -117,9 +118,9 @@ struct ChiakiNGImporter: Sendable {
         case .found(let found):
             (account, owner) = (.found, found)
         case .missing:
-            (account, owner) = (.missing, nil)
+            (account, owner) = (.missing, try await accountID(of: fallback))
         case .invalid:
-            (account, owner) = (.invalid, nil)
+            (account, owner) = (.invalid, try await accountID(of: fallback))
         }
         guard !settings.consoles.isEmpty else {
             return ChiakiNGImportPreview(consoles: [], problems: settings.problems, account: account)
@@ -220,6 +221,13 @@ struct ChiakiNGImporter: Sendable {
         } catch {
             throw .storage
         }
+    }
+
+    private func accountID(of profile: UUID?) async throws(ChiakiNGImportFailure) -> AccountID? {
+        guard let profile else {
+            return nil
+        }
+        return try await profiles().first { $0.id == profile }?.accountID
     }
 
     private func createProfile(

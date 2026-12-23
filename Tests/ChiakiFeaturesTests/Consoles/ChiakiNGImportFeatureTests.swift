@@ -55,11 +55,18 @@ import Testing
         await store.receive(.checked(.failure(.notFound)))
         #expect(!store.state.isOffered)
         await store.send(.view(.open))
-        let empty = ChiakiNGImportPreview(consoles: [], problems: [.otherProfiles(count: 1)], account: .found)
+        let empty = ChiakiNGImportPreview(consoles: [], problems: [.addresses(count: 1)], account: .found)
         await store.send(.checked(.success(empty))) {
             $0.preview = empty
         }
         #expect(!store.state.isOffered)
+        let elsewhere = ChiakiNGImportPreview(
+            consoles: [], problems: [.otherProfiles(count: 1)], account: .found
+        )
+        await store.send(.checked(.success(elsewhere))) {
+            $0.preview = elsewhere
+        }
+        #expect(store.state.isOffered)
         let broken = ChiakiNGImportPreview(
             consoles: [], problems: [.console(name: "Den", reason: .pairingKeys)], account: .found
         )
@@ -67,6 +74,29 @@ import Testing
             $0.preview = broken
         }
         #expect(store.state.isOffered)
+    }
+
+    @Test(arguments: [ChiakiNGImportFailure.unreadable, .malformed])
+    func settingsThatCannotBeReadAreExplained(_ failure: ChiakiNGImportFailure) async {
+        let store = TestStore(initialState: ChiakiNGImportFeature.State()) {
+            ChiakiNGImportFeature()
+        }
+        await store.send(.checked(.failure(failure))) {
+            $0.checkFailure = failure
+        }
+        #expect(store.state.isOffered)
+        #expect(!store.state.canConfirm)
+        await store.send(.view(.open)) {
+            $0.phase = .failed(failure)
+        }
+        await store.send(.view(.close)) {
+            $0.phase = .closed
+        }
+        await store.receive(.check)
+        await store.receive(.checked(.failure(.notFound))) {
+            $0.checkFailure = nil
+        }
+        #expect(!store.state.isOffered)
     }
 
     @Test func nothingIsImportedBeforeTheUserConfirms() async {
@@ -78,7 +108,7 @@ import Testing
             ChiakiNGImportFeature()
         } withDependencies: {
             $0.uuid = .incrementing
-            $0.chiakiNGImport.preview = {
+            $0.chiakiNGImport.preview = { _ in
                 .success(found)
             }
             $0.chiakiNGImport.importConsoles = { request in

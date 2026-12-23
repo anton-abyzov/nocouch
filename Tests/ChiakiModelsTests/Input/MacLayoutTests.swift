@@ -58,3 +58,19 @@ import Testing
     mapper.settle(at: 1)
     #expect(mapper.state.buttons == PlayStationControl.cross.bit)
 }
+
+@Test func aMouseButtonIsHeldFromItsPressToItsRelease() {
+    var preset = InputPreset.mac
+    preset.bindings.append(InputBinding(source: .mouseButton, code: 0, label: "", target: .rightTrigger))
+    var mapper = InputMapper()
+    mapper.minimumHold = 0.06
+    #expect(!mapper.holds(source: .mouseButton, code: 0))
+    mapper.press(source: .mouseButton, code: 0, down: true, preset: preset, at: 1)
+    #expect(mapper.holds(source: .mouseButton, code: 0))
+    #expect(!mapper.holds(source: .macKey, code: 0))
+    mapper.press(source: .mouseButton, code: 0, down: false, preset: preset, at: 1.01)
+    #expect(!mapper.holds(source: .mouseButton, code: 0))
+    #expect(mapper.state.rightTrigger == 255)
+    mapper.settle(at: 1.07)
+    #expect(mapper.state == ControllerState())
+}

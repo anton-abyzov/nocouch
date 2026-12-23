@@ -1,38 +1,168 @@
 <p align="center">
-  <img src="Assets/Images/Branding/chiaking-apple.svg" alt="chiaki-ng" width="420">
+  <img src="docs/images/icon.png" alt="Farstick icon" width="112">
 </p>
 
-<h1 align="center">chiaki-ng-swift</h1>
+<h1 align="center">Farstick</h1>
 
+<p align="center">
+  Play your own PlayStation 5 or PlayStation 4 from a Mac, and click every button on the controller.
+</p>
+
+<p align="center">
+  <img src="docs/images/controller.png" alt="The Farstick on-screen controller over an empty test picture. L3 is locked down and Cross is pressed." width="860">
+</p>
+
+Farstick is a native Mac remote-play app. It is a modified version of [chiaki-ng-swift](https://github.com/chiaki-ng/chiaki-ng-swift), the chiaki-ng project's own SwiftUI app, based on its commit `a1793d9` and changed in December 2026. The streaming, video, audio, pairing and controller support come from chiaki-ng. Farstick adds the parts that make it easy to set up and drive from a Mac.
+
+> Farstick is independent and unofficial. It is not affiliated with, endorsed by or supported by Sony Interactive Entertainment or the chiaki-ng project. "PlayStation", "PS5" and "DualSense" are trademarks of Sony Interactive Entertainment.
+
+## What Farstick adds
+
+| You want to | chiaki-ng-swift on a Mac | Farstick |
+| --- | --- | --- |
+| Click a controller button with the mouse | The on-screen controller is for iPhone and iPad only | A full controller on the stream: all 18 buttons and both sticks |
+| Press L3 and R3 together | Two keys at once, or a real controller | One click on **L3+R3**, or right-click one button to lock it and click the other |
+| Reach PS, Create, Options or the touchpad quickly | Stream menu or keys | Quick bar at the left edge, a **Controller** menu and shortcuts |
+| Play with the keyboard | Starts in "type on console" mode, with keys spread over the keyboard | Starts in controller mode with a WASD + IJKL layout, and the on-screen controller shows each key |
+| Bring over consoles from chiaki-ng | Pair again | **Import from chiaki-ng**, which only reads chiaki-ng's settings |
+| Let a script or voice agent press a button | Not available | Opt-in [local control](docs/local-control.md), for your macOS user only |
+| Build on a clean Mac | Stops when a pinned download is missing from the mirror | Falls back to the pinned original source and checks its hash |
+
+Two input rules sit under all of this:
+
+- **A short tap still counts.** Key and on-screen presses last at least 60 ms, so the console sees a quick tap.
+- **Nothing stays stuck.** Every held on-screen button is let go when you hide the controller, open the menu, end the stream or leave the window (unless you turned on background input).
 
 ## Requirements
 
-- macOS 26 or newer on Apple silicon
-- Xcode 27 with the macOS 27 SDK
-- Homebrew
-- Git SSH access to the core submodule's repository (see `.gitmodules`)
+- A Mac with Apple silicon and macOS 26 or newer
+- A PS5 or PS4 that you own, with Remote Play turned on
+- A good network. Wired Ethernet for the console is best
 
-## License
+To build from source you also need Xcode 27 with the macOS 27 SDK, and Homebrew.
 
-chiaki-ng is licensed under the GNU Affero General Public License version 3 or (at your option) any later version, with exceptions for OpenSSL and additional permissions granted to the chiaki-ng maintainers for distribution through application stores such as the Apple App Store. See [LICENSE](LICENSE).
+## Install
 
+There is no public download yet. Build it from source:
 
-## Contributing
+```sh
+git clone --recurse-submodules https://github.com/anton-abyzov/farstick.git
+cd farstick
+make deps       # Homebrew tools and Swift packages
+make release    # builds .build/Farstick.app
+ditto .build/Farstick.app /Applications/Farstick.app
+```
 
-Contributions are welcome. Before your first pull request is merged, CLA Assistant will ask you to sign the [chiaki-ng Contributor License Agreement](https://gist.github.com/streetpea/d97e8adea343ab183cb31ab78139fcd8). It lets the project keep chiaki-ng under the AGPL with the  OpenSSL and required application store exclusions.
+The first build also compiles FFmpeg, SDL and the other pinned libraries, so it takes a while. Later builds are much faster.
 
-The following projects greatly assisted with the implementation of this project, particularly Pylux.
-- [Pylux](https://github.com/ForWard-Technologies-LLC/Pylux)
-- [Cloudpad](https://github.com/Chazq2023/CloudPad-Android)
-- [DS5Dongle](https://github.com/awalol/DS5Dongle)
-- [DS5Bridge](https://github.com/SundayMoments/DS5_Bridge)
-- [Zacksly](https://zacksly.itch.io/ps5-button-icons-and-controls)
+Without a signing certificate the build is signed ad hoc. It runs on the Mac that built it, but macOS may ask for Keychain and privacy access again after each rebuild. To use your own certificate, set `CHIAKI_CODE_SIGN_IDENTITY` to its name.
 
+Farstick installs beside chiaki-ng. It has its own bundle ID, Keychain item, data folder and `farstick://` links, so your chiaki-ng app and its pairings stay as they are.
 
-## Supported Devices
+## Set up from scratch
 
-Currently, we only aim to target MacOS 26+ on Apple Silicon.
+### If you already use chiaki-ng
 
-## Contact
+1. Open Farstick and choose **Import from chiaki-ng**.
+2. Check the list. It shows what can be imported, and why anything cannot.
+3. Click **Import**.
 
-Please reach out here: [![chiaki-ng discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Fv10%2Finvites%2FtAMbRuwXDH%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&label=chiaki-ng%20discord&logo=discord&color=5865F2)](https://discord.gg/tAMbRuwXDH)
+Farstick reads chiaki-ng's default profile and changes nothing in it. Pairing keys are never written to the log.
+
+### If this is your first remote-play app
+
+1. **On the console,** turn on Remote Play. On PS5: Settings → System → Remote Play → Enable Remote Play. To wake the console from the Mac, also allow it to stay connected to the internet and be turned on from the network in rest mode.
+2. **In Farstick,** add your account. **PSN account** signs you in with a phone or browser, and is needed to play away from home. **Base64 PSN ID** uses only your account ID, for play on your home network.
+3. **Find your console.** Keep both devices on the same network. If the console is not listed, choose **Manual entry** and type its IP address.
+4. **On the PS5,** open Settings → System → Remote Play → Link Device. On a PS4: Settings → Remote Play Connection Settings → Add Device.
+5. **In Farstick,** type the eight-digit PIN and choose **Pair console**. Use the same PlayStation account on both sides.
+6. Select the console to start the stream.
+
+A console runs one Remote Play session at a time. Close chiaki-ng or the official app before you start Farstick.
+
+## Use the controller
+
+Press <kbd>⌘</kbd><kbd>⇧</kbd><kbd>K</kbd> during a stream to show or hide it, or move the pointer to the quick bar at the left edge.
+
+| Action | How |
+| --- | --- |
+| Press a button | Click it. Hold the mouse button to hold it |
+| Lock a button down | Right-click it. Right-click again to let go |
+| Tilt a stick | Drag it |
+| Leave a stick tilted | Drag with the right mouse button |
+| Move or resize the controller | Drag its top bar, or click the arrows |
+| Let go of everything | The open-lock button, or <kbd>⌘</kbd><kbd>⇧</kbd><kbd>0</kbd> |
+
+### Quick actions
+
+| Action | Shortcut |
+| --- | --- |
+| PS | <kbd>⌘</kbd><kbd>⇧</kbd><kbd>P</kbd> |
+| Hold PS (1.2 seconds) | <kbd>⌘</kbd><kbd>⇧</kbd><kbd>H</kbd> |
+| Create | <kbd>⌘</kbd><kbd>⇧</kbd><kbd>C</kbd> |
+| Options | <kbd>⌘</kbd><kbd>⇧</kbd><kbd>O</kbd> |
+| Touchpad click | <kbd>⌘</kbd><kbd>⇧</kbd><kbd>Y</kbd> |
+| L3 + R3 | <kbd>⌘</kbd><kbd>⇧</kbd><kbd>R</kbd> |
+
+### Mac key layout
+
+| Control | Key | Control | Key |
+| --- | --- | --- | --- |
+| Left stick | W A S D | Right stick | I J K L |
+| Cross | Space | Circle | C |
+| Square | R | Triangle | F |
+| L1 / R1 | Q / E | L2 / R2 | U / O |
+| L3 / R3 | X / M | D-pad | Arrow keys |
+| Options | Return | Create | Tab |
+| Touchpad click | T | PS | P |
+
+Change any key in Settings → Controls. chiaki-ng's Standard layout is there too. DualSense, DualShock 4 and other controllers work as they do in chiaki-ng-swift.
+
+## Persi Jarvis and scripts
+
+Turn on Settings → Controls → **Allow local control**, then:
+
+```sh
+/Applications/Farstick.app/Contents/Helpers/farstickctl status
+/Applications/Farstick.app/Contents/Helpers/farstickctl press l3 r3 --hold 200
+```
+
+Presses count only while the stream has input. A command typed in a terminal puts the terminal in front, so also turn on **Keep controllers working when Farstick is in the background**.
+
+A voice agent such as Persi Jarvis can run the same command when you ask it to press something. It is off by default, works only for your macOS user on this Mac, and holds a control for 5 seconds at most. There are no macros, loops or recordings. Farstick provides the command; it does not include a voice agent. See [docs/local-control.md](docs/local-control.md).
+
+## What has been tested
+
+<!-- tested -->
+
+## Limitations
+
+- chiaki-ng-swift is a young beta that changes often, and Farstick inherits its open issues.
+- With one pointer you can click one thing at a time. Lock buttons for chords, or use keys or a real controller for fast action.
+- Import covers chiaki-ng's default profile, not its other profiles, login passcodes or settings. Playing away from home needs a PlayStation sign-in.
+- While another app is in front, keyboard and mouse do not reach the stream.
+- Some games and scenes block Remote Play. Farstick does not work around that.
+- Apple silicon only. The iPhone and iPad code from upstream is still in the repository, but Farstick does not build or test it.
+
+## Development
+
+```sh
+make run          # debug build with its own identity, "Farstick Debug"
+make test-swift   # Swift tests
+make test-core    # native core tests
+make lint         # formatting, documentation and strings
+```
+
+Swift modules keep their `Chiaki*` names, so changes from upstream merge cleanly.
+
+## Credits and license
+
+Farstick stands on the work of others:
+
+- [chiaki-ng](https://github.com/streetpea/chiaki-ng), [chiaki-ng-swift](https://github.com/chiaki-ng/chiaki-ng-swift) and [chiaki-ng-core](https://github.com/chiaki-ng/chiaki-ng-core), by Street Pea and the [chiaki-ng contributors](Assets/Licenses/Attributions/chiaki-ng-CONTRIBUTORS.txt)
+- [Chiaki](https://git.sr.ht/~thestr4ng3r/chiaki), by Florian Märkl
+- The projects that chiaki-ng-swift thanks: [Pylux](https://github.com/ForWard-Technologies-LLC/Pylux), [Cloudpad](https://github.com/Chazq2023/CloudPad-Android), [DS5Dongle](https://github.com/awalol/DS5Dongle), [DS5Bridge](https://github.com/SundayMoments/DS5_Bridge) and [Zacksly](https://zacksly.itch.io/ps5-button-icons-and-controls)
+
+Farstick is licensed under the GNU Affero General Public License, version 3 or later, with the OpenSSL permission that chiaki-ng grants. See [LICENSE](LICENSE). The app-store permission in that file belongs to the chiaki-ng maintainers and does not cover Farstick. Other notices are in [Assets/Licenses](Assets/Licenses).
+
+Please report Farstick problems here, not to chiaki-ng.

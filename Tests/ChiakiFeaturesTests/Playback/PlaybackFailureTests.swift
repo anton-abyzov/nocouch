@@ -208,7 +208,7 @@ private let formerRefusalMessages: [FormerRefusal] = [
     #expect(!failure.rejectsPairing)
     #expect(
         String(localized: PlaybackFailureMessage.text(for: failure))
-            == "PlayStation Network connected to a PS4 that isn’t paired with chiaki-ng. "
+            == "PlayStation Network connected to a PS4 that isn’t paired with Farstick. "
             + "Pair that PS4 at home first, or make this PS4 the primary console on your account."
     )
 }

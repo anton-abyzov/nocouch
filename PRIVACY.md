@@ -42,9 +42,8 @@ Logs never leave your device on their own. If you choose to copy or save an erro
 
 Your data stays on your device until you remove it. To remove an account, use **Delete account from this device** in the app's account settings. To remove everything:
 
-- **iPhone and iPad:** delete the app. This removes everything it stored.
-- **Mac, downloaded version:** delete the app, then delete the folders named `io.github.anton-abyzov.farstick` in `~/Library/Application Support`, `~/Library/Logs` and `~/Library/Caches`.
-- **Either Mac version:** the database key stays in your login Keychain until you delete it in Keychain Access. Its name ends in `.credentials`.
+- **App and data:** delete the app, then delete the folders named `io.github.anton-abyzov.farstick` in `~/Library/Application Support`, `~/Library/Logs` and `~/Library/Caches`.
+- **Database key:** the key stays in your login Keychain until you delete it in Keychain Access. Its name ends in `.credentials`.
 
 You can also revoke the app's access to your PlayStation account by changing your PlayStation Network password or signing out of all devices in your Sony account settings.
 

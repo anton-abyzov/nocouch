@@ -1,4 +1,5 @@
 #if os(macOS)
+    import AppKit
     import ChiakiModels
     import FarstickControl
     import Foundation
@@ -13,6 +14,7 @@
         private let socket: @MainActor () -> URL
         private var server: LocalControlServer?
         private var enabled = false
+        private var activation: (any NSObjectProtocol)?
 
         /// Creates the service, turned off.
         ///
@@ -34,6 +36,7 @@
         /// - Parameter enabled: The saved choice.
         func apply(enabled: Bool) {
             guard enabled != self.enabled else {
+                retry()
                 return
             }
             self.enabled = enabled
@@ -46,6 +49,24 @@
             let server = server ?? LocalControlServer(socket: socket(), sink: input)
             self.server = server
             server.start()
+            guard activation == nil else {
+                return
+            }
+            activation = NotificationCenter.default.addObserver(
+                forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.retry()
+                }
+            }
+        }
+
+        /// Listens again after a start that failed or a socket that was lost, such as to another copy of the app.
+        /// Does nothing while the server is listening or local control is off.
+        func retry() {
+            if enabled {
+                server?.start()
+            }
         }
 
         /// Turns local control off and waits until its socket is gone, for when the app quits.

@@ -61,7 +61,7 @@ extension AccountServiceResetTests {
             }
 
             func request(fallback: UUID? = nil) async throws -> ChiakiNGImportRequest {
-                let preview = try await client.preview().get()
+                let preview = try await client.preview(nil).get()
                 return ChiakiNGImportRequest(
                     consoles: Set(preview.consoles.map(\.id)), fallbackProfile: fallback, newProfile: UUID(),
                     newProfileName: "PSN account"
@@ -133,7 +133,7 @@ extension AccountServiceResetTests {
                 try fixture.write(values)
                 let before = try Data(contentsOf: fixture.file)
 
-                let preview = try await fixture.client.preview().get()
+                let preview = try await fixture.client.preview(nil).get()
                 #expect(preview.account == .found)
                 #expect(preview.consoles.map(\.name) == ["Den", "Attic"])
                 #expect(preview.consoles.map(\.kind) == [.ps5, .ps4])
@@ -169,7 +169,7 @@ extension AccountServiceResetTests {
             try await Self.run { fixture in
                 try fixture.write(Self.settings())
                 _ = try await fixture.imported()
-                let seen = try await fixture.client.preview().get()
+                let seen = try await fixture.client.preview(nil).get()
                 #expect(seen.consoles.map(\.standing) == [.alreadyImported])
                 let again = try await fixture.imported()
                 #expect(again.consoles.map(\.outcome) == [.alreadyImported])
@@ -186,7 +186,7 @@ extension AccountServiceResetTests {
                 _ = try await fixture.imported()
                 let original = try ChiakiNGSettingsFile(parsing: Data(contentsOf: fixture.file))
                 try fixture.write(Self.settings(key: 0x32))
-                #expect(try await fixture.client.preview().get().consoles.map(\.standing) == [.keepsExisting])
+                #expect(try await fixture.client.preview(nil).get().consoles.map(\.standing) == [.keepsExisting])
                 #expect(try await fixture.imported().consoles.map(\.outcome) == [.keptExisting])
                 let pairings = try await fixture.service.storage().consoles.savedConsoles().pairings
                 #expect(pairings.count == 1)
@@ -232,7 +232,7 @@ extension AccountServiceResetTests {
         @Test func withoutAnAccountOnlyAChosenProfileIsUsed() async throws {
             try await Self.run { fixture in
                 try fixture.write(Self.settings(account: nil))
-                #expect(try await fixture.client.preview().get().account == .missing)
+                #expect(try await fixture.client.preview(nil).get().account == .missing)
                 let refused = try await fixture.client.importConsoles(fixture.request())
                 #expect(refused == .failure(.accountNeeded))
                 #expect(try await fixture.service.storage().consoles.savedConsoles().consoles.isEmpty)
@@ -247,6 +247,38 @@ extension AccountServiceResetTests {
             }
         }
 
+        @Test func theReviewComparesWithTheChosenProfileWhenTheFileNamesNoAccount() async throws {
+            try await Self.run { fixture in
+                try fixture.write(Self.settings())
+                let report = try await fixture.imported()
+                let profile = try #require(report.profile)
+                try fixture.write(Self.settings(account: nil, key: 0x32))
+                #expect(try await fixture.client.preview(nil).get().consoles.map(\.standing) == [.new])
+                #expect(try await fixture.client.preview(profile.id).get().consoles.map(\.standing)
+                    == [.keepsExisting])
+            }
+        }
+
+        @Test func anImportedConsoleWithoutAnAddressIsFoundByItsID() async throws {
+            try await Self.run { fixture in
+                try fixture.write(Self.settings())
+                let profile = try #require(try await fixture.imported().profile)
+                let consoles = try await fixture.service.storage().consoles
+                let listed = try #require(try consoles.registeredConsoles().first)
+                #expect(throws: PersistenceError.self) {
+                    try consoles.playTarget(profile: profile.id, address: listed.address)
+                }
+                let target = try consoles.playTarget(
+                    profile: profile.id, address: listed.address, console: listed.id
+                )
+                #expect(target.hardwareID == HardwareID(bytes: Self.first))
+                #expect(target.address == nil)
+                #expect(throws: PersistenceError.self) {
+                    try consoles.playTarget(profile: UUID(), address: listed.address, console: listed.id)
+                }
+            }
+        }
+
         @Test func aFileThatChangedAfterTheReviewIsNotImported() async throws {
             try await Self.run { fixture in
                 try fixture.write(Self.settings())
@@ -255,7 +287,7 @@ extension AccountServiceResetTests {
                 #expect(await fixture.client.importConsoles(request) == .failure(.changed))
                 try FileManager.default.removeItem(at: fixture.file)
                 #expect(await fixture.client.importConsoles(request) == .failure(.notFound))
-                #expect(await fixture.client.preview() == .failure(.notFound))
+                #expect(await fixture.client.preview(nil) == .failure(.notFound))
                 #expect(try await fixture.service.storage().accounts.list().isEmpty)
             }
         }

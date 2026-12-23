@@ -78,6 +78,7 @@
         private let pauseReason: @MainActor () -> String
         private var enabled = false
         private var route = Route.none
+        private var connectionLost = false
         private var holds: [Hold] = []
 
         /// Creates an input that refuses everything until it is enabled and a stream has input.
@@ -109,6 +110,23 @@
         func attach(_ stream: ObjectIdentifier) {
             releaseAll("Another stream started.")
             route = .paused(stream)
+            connectionLost = false
+        }
+
+        /// Follows the connection to the console, letting everything go when it is lost. A stream other than the
+        /// attached one is ignored.
+        ///
+        /// - Parameters:
+        ///   - stream: The stream's players.
+        ///   - lost: Whether the stream is reconnecting.
+        func connection(_ stream: ObjectIdentifier, lost: Bool) {
+            guard route.stream == stream else {
+                return
+            }
+            connectionLost = lost
+            if lost {
+                releaseAll(Self.reconnecting.reason)
+            }
         }
 
         /// Follows a stream gaining or losing input, letting everything go when it loses it. A stream other than
@@ -138,6 +156,7 @@
                 return
             }
             route = .none
+            connectionLost = false
             releaseAll("The stream ended.")
         }
 
@@ -261,9 +280,15 @@
             case .paused:
                 pausedError
             case .active:
-                nil
+                connectionLost
+                    ? Self.reconnecting
+                    : nil
             }
         }
+
+        private static let reconnecting = LocalControlError(
+            .inputPaused, "The stream is reconnecting to the console. Wait until the picture is back."
+        )
 
         private var pausedError: LocalControlError {
             let detail = pauseReason()

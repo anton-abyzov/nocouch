@@ -29,6 +29,8 @@ extension MenuFocusTests {
             }
             previous = window.firstResponder
         }
+        // Past the local control card, which sits between the light bar and the last card
+        await harness.send(.up)
         await harness.send(.up)
         let lightBar = harness.focusedFrame
         await harness.send(.up)

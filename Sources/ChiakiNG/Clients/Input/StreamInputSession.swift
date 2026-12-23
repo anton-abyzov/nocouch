@@ -134,6 +134,13 @@ final class StreamInputSession {
         players.gameLight(pad: pad, color: color)
     }
 
+    /// Follows the connection to the console.
+    ///
+    /// - Parameter lost: Whether the core is reconnecting.
+    func connectionChanged(lost: Bool) {
+        players.connectionChanged(lost: lost)
+    }
+
     /// Follows the couch events that change the controllers' lights.
     ///
     /// - Parameter couch: The event.

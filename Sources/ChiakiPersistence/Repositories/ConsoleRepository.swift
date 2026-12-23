@@ -146,25 +146,28 @@ public final class ConsoleRepository: ConsoleStoring {
         }
     }
 
-    /// The console and account a profile streams to, found by the console's address or by PSN's device id.
+    /// The console and account a profile streams to, found by the console's id, its address or PSN's device id.
     ///
     /// - Parameters:
     ///   - profile: The paired profile's id.
     ///   - address: The console's last address, used when `remoteDeviceID` is `nil`.
     ///   - remoteDeviceID: PSN's identifier for the console.
+    ///   - console: The console's row id, if known, which is matched first.
     /// - Returns: The play target.
     /// - Throws: ``PersistenceError/invalidInput`` when no such pairing is saved.
     public func playTarget(
         profile: UUID,
         address: String,
-        remoteDeviceID: Data? = nil
+        remoteDeviceID: Data? = nil,
+        console: UUID? = nil
     ) throws(PersistenceError) -> PlayTarget {
         let row = try database.read { database in
             try Row.fetchOne(
                 database, sql: PairingRow.selectPlayTarget, arguments: [
                     profile.uuidString,
                     remoteDeviceID,
-                    address
+                    address,
+                    console?.uuidString
                 ]
             )
         }

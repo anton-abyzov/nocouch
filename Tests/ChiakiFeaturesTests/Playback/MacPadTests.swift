@@ -184,3 +184,24 @@ private let releases: [VirtualGamepadFeature.Action] = [
     configuration.keyboardMode = .typeOnConsole
     #expect(PadKeyHints(configuration) == .none)
 }
+
+@MainActor @Test func aDragThatOutlastsTheControllerDoesNotLeaveAStickTilted() async {
+    let link = VirtualGamepadLink()
+    let store = await mountedPad(link: link)
+    await store.send(.moved(.left, x: 0, y: -1))
+    await store.send(.preferred(.hidden))
+    #expect(link.pad == ControllerState())
+    await store.send(.moved(.left, x: 0, y: -1))
+    await store.send(.stickLocked(.left))
+    #expect(link.pad == ControllerState())
+    #expect(store.state.lockedSticks.isEmpty)
+    await store.skipInFlightEffects(strict: false)
+}
+
+@Test func noQuickActionSharesItsShortcutWithAnotherOrWithTheTouchpads() {
+    let letters = PadQuickAction.allCases.map { String($0.shortcut.character).uppercased() }
+    #expect(Set(letters).count == letters.count)
+    #expect(!letters.contains(TouchpadShortcut.standard.key?.label ?? ""))
+    // Show or hide the controller, and Release Everything
+    #expect(!letters.contains("K") && !letters.contains("0"))
+}

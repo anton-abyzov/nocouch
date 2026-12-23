@@ -255,7 +255,11 @@ final class StreamPlayers {
         logger.enqueue(.controllerDiagnostic(message))
         phase = next
         overlay.interrupt()
-        environment.sendVirtualGamepad(.releasedAll)
+        if next != .active {
+            // Not on the way back: a click that brings the window forward, or a choice from the menu bar, presses
+            // just before the stream has input again
+            environment.sendVirtualGamepad(.releasedAll)
+        }
         #if os(macOS)
             environment.localControl.follow(ObjectIdentifier(self), active: next == .active)
         #endif
@@ -268,6 +272,15 @@ final class StreamPlayers {
         configureFeedback()
         syncMotionSensors()
         overlay.seed(from: playerOne.device, active: next == .active)
+    }
+
+    /// Follows the connection to the console, which takes no input while it is down.
+    ///
+    /// - Parameter lost: Whether the core is reconnecting.
+    func connectionChanged(lost: Bool) {
+        #if os(macOS)
+            environment.localControl.connection(ObjectIdentifier(self), lost: lost)
+        #endif
     }
 
     /// Clears player one's feedback, the keyboard and pad `0`'s input.

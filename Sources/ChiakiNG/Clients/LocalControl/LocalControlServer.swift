@@ -44,6 +44,7 @@
             let descriptor: Int32
             let source: DispatchSourceRead
             let file: FileIdentity
+            let lock: Int32
         }
 
         private struct FileIdentity: Equatable {
@@ -123,6 +124,7 @@
             if Self.identity(of: path) == listener.file {
                 unlink(path)
             }
+            close(listener.lock)
             log(.info, "Local control is off")
         }
 
@@ -134,6 +136,30 @@
                 )
             }
             try prepareFolder()
+            let lock = try takeLock()
+            do throws(LocalControlSocketError) {
+                try listen(holding: lock)
+            } catch {
+                close(lock)
+                throw error
+            }
+        }
+
+        /// Takes the lock that only one copy of the app holds, from before it looks for an old socket until its own
+        /// is gone. The system drops it when a copy crashes; the file stays.
+        private func takeLock() throws(LocalControlSocketError) -> Int32 {
+            let lock = open(folder + "/lock", O_CREAT | O_RDWR | O_CLOEXEC | O_NOFOLLOW, 0o600)
+            guard lock >= 0 else {
+                throw LocalControlSocketError.system("Opening the socket's lock")
+            }
+            guard flock(lock, LOCK_EX | LOCK_NB) == 0 else {
+                close(lock)
+                throw LocalControlSocketError("Another copy of the app already has the socket.")
+            }
+            return lock
+        }
+
+        private func listen(holding lock: Int32) throws(LocalControlSocketError) {
             try removeStaleSocket()
             let descriptor = try LocalControlSocket.open()
             Self.unblock(descriptor)
@@ -157,7 +183,7 @@
                 source.setCancelHandler {
                     close(descriptor)
                 }
-                listener = Listener(descriptor: descriptor, source: source, file: file)
+                listener = Listener(descriptor: descriptor, source: source, file: file, lock: lock)
                 source.activate()
             } catch {
                 close(descriptor)

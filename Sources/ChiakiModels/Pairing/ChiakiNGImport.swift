@@ -79,8 +79,9 @@ public struct ChiakiNGImportPreview: Equatable, Sendable {
         self.account = account
     }
 
-    /// Whether the settings hold any console, readable or not, so that importing is worth offering.
-    public var holdsConsoles: Bool {
+    /// Whether the settings hold any console, readable or not, or keep some in other profiles, so that there is
+    /// something to import or to explain.
+    public var isWorthShowing: Bool {
         !consoles.isEmpty || problems.contains(where: \.concernsConsole)
     }
 }
@@ -117,12 +118,12 @@ public enum ChiakiNGImportProblem: Hashable, Sendable {
     /// Other chiaki-ng profiles, which keep their consoles in files that are not read.
     case otherProfiles(count: Int)
 
-    /// Whether a console is left out because of the problem.
+    /// Whether consoles are, or can be, left out because of the problem.
     public var concernsConsole: Bool {
         switch self {
-        case .console, .tooManyConsoles:
+        case .console, .tooManyConsoles, .otherProfiles:
             true
-        case .loginPasscode, .addresses, .otherProfiles:
+        case .loginPasscode, .addresses:
             false
         }
     }

@@ -7,8 +7,8 @@ import Foundation
 /// The live value, in `ChiakiClientsLive`, only ever reads the file. Nothing it returns holds a pairing key,
 /// and nothing is saved before ``importConsoles`` is called with what the user confirmed.
 public struct ChiakiNGImportClient: Sendable {
-    /// Reads what could be imported.
-    public var preview: @Sendable () async -> Result<ChiakiNGImportPreview, ChiakiNGImportFailure>
+    /// Reads what could be imported. The profile is the one used when the settings name no account.
+    public var preview: @Sendable (_ fallbackProfile: UUID?) async -> Result<ChiakiNGImportPreview, ChiakiNGImportFailure>
 
     /// Reads the file again and saves the consoles the user confirmed. A saved pairing is never replaced.
     public var importConsoles: @Sendable (
@@ -21,7 +21,7 @@ public struct ChiakiNGImportClient: Sendable {
     ///   - preview: Reads what could be imported.
     ///   - importConsoles: Saves the confirmed consoles.
     public init(
-        preview: @escaping @Sendable () async -> Result<ChiakiNGImportPreview, ChiakiNGImportFailure>,
+        preview: @escaping @Sendable (UUID?) async -> Result<ChiakiNGImportPreview, ChiakiNGImportFailure>,
         importConsoles: @escaping @Sendable (
             ChiakiNGImportRequest
         ) async -> Result<ChiakiNGImportReport, ChiakiNGImportFailure>
@@ -34,7 +34,7 @@ public struct ChiakiNGImportClient: Sendable {
 extension ChiakiNGImportClient: TestDependencyKey {
     /// Finds no chiaki-ng settings, and reports an issue when a test imports without overriding it.
     public static let testValue = ChiakiNGImportClient(
-        preview: {
+        preview: { _ in
             .failure(.notFound)
         },
         importConsoles: { _ in

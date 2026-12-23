@@ -65,7 +65,8 @@ final class ConsoleStreamLauncher {
             target = try await accountService.storage().consoles.playTarget(
                 profile: console.profile.uuid,
                 address: console.address,
-                remoteDeviceID: console.remoteDeviceID
+                remoteDeviceID: console.remoteDeviceID,
+                console: console.console?.uuid
             )
         } catch {
             throw .credentials
@@ -284,8 +285,10 @@ final class ConsoleStreamLauncher {
                 attempt = retry + 1
                 Self.log(.warning, "The core is retrying the start, attempt \(retry + 1)")
             case .event(.reconnecting(let reconnect)):
+                input.connectionChanged(lost: true)
                 Self.log(.warning, "The connection dropped; the core is reconnecting, attempt \(reconnect)")
             case .event(.reconnected):
+                input.connectionChanged(lost: false)
                 Self.log(.info, "The core reconnected the session")
             case .event(.couch(let couch)):
                 input.observe(couch)

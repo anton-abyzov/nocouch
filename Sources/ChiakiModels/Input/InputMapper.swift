@@ -56,6 +56,17 @@ public struct InputMapper: Sendable {
         }
     }
 
+    /// Whether a key or button is down and its release has not been recorded.
+    ///
+    /// - Parameters:
+    ///   - source: The kind of input.
+    ///   - code: The key or button code.
+    /// - Returns: `true` between its press and its release.
+    public func holds(source: InputSource, code: Int) -> Bool {
+        let key = "\(source.rawValue):\(code)"
+        return held[key] != nil && endsAt[key] == nil
+    }
+
     /// Lets go of the keys that went up before ``minimumHold`` was over and have now been down long enough.
     ///
     /// - Parameter time: The current time.
