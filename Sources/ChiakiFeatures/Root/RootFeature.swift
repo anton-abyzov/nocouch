@@ -112,6 +112,9 @@ public struct RootFeature {
         /// A stream asked for on the command line or by a file.
         public var launch = LaunchFeature.State()
 
+        /// The import of consoles from chiaki-ng.
+        public var chiakiNGImport = ChiakiNGImportFeature.State()
+
         /// Creates the state.
         ///
         /// - Parameters:
@@ -306,6 +309,9 @@ public struct RootFeature {
         /// A stream asked for on the command line or by a file.
         case launch(LaunchFeature.Action)
 
+        /// The import of consoles from chiaki-ng.
+        case chiakiNGImport(ChiakiNGImportFeature.Action)
+
         /// What the user did, or a change of the root view's lifecycle.
         @CasePathable
         public enum View: Equatable {
@@ -493,6 +499,7 @@ public struct RootFeature {
             RootPresentationReducer()
             RootAccountsReducer()
             RootPairingReducer()
+            RootChiakiNGImportReducer()
             RootStreamReducer()
             RootLifecycleRelay()
             RootDiscoveryRelay()
@@ -631,6 +638,9 @@ private struct RootSurfaces: Reducer {
         }
         Scope(state: \.virtualGamepad, action: \.virtualGamepad) {
             VirtualGamepadFeature()
+        }
+        Scope(state: \.chiakiNGImport, action: \.chiakiNGImport) {
+            ChiakiNGImportFeature()
         }
     }
 }

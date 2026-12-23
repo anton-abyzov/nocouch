@@ -112,6 +112,7 @@ final class AppComposition {
         values.liveLog = logging.liveLogClient
         values.accounts = .native(accounts, coordinator: input.coordinator)
         values.consoles = .live(accounts, changes: consoleCatalogChanges)
+        values.chiakiNGImport = .live(accounts)
         values.streamLeases = streamLeases
         values.platform = PlatformClient.live(
             leases: streamLeases,

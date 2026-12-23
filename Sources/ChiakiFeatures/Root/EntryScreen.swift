@@ -36,6 +36,12 @@ struct EntryScreen: View {
             }
         } else {
             column
+            #if os(macOS)
+                .modifier(ChiakiNGImportPresentation(
+                    store: store.scope(state: \.chiakiNGImport, action: \.chiakiNGImport),
+                    offered: store.route == .welcome || store.route.is(\.addConsole)
+                ))
+            #endif
         }
     }
 
@@ -369,11 +375,25 @@ private struct EntryRouteContent: View {
 
     @Environment(\.streamerMode) private var streamerMode
 
+    private var importFromChiakiNG: (() -> Void)? {
+        guard EntryPresentation(state: store.state).offersChiakiNGImport else {
+            return nil
+        }
+        return {
+            store.send(.chiakiNGImport(.view(.open)))
+        }
+    }
+
     /// The route's screen.
     var body: some View {
         switch store.route {
         case .welcome:
-            WelcomeView(hasProfiles: !store.profiles.isEmpty, focusedAction: focusedAction, send: send)
+            WelcomeView(
+                hasProfiles: !store.profiles.isEmpty,
+                focusedAction: focusedAction,
+                importFromChiakiNG: importFromChiakiNG,
+                send: send
+            )
         case .signIn:
             if let signIn = store.scope(state: \.route.signIn, action: \.route.signIn) {
                 SignInView(store: signIn, focusedInput: focusedInput)
@@ -396,14 +416,16 @@ private struct EntryRouteContent: View {
                         failure: store.pairingFailure,
                         focusedInput: focusedInput,
                         focusedAction: focusedAction,
-                        kindFocus: consoleKindFocus
+                        kindFocus: consoleKindFocus,
+                        importFromChiakiNG: importFromChiakiNG
                     )
                 } else {
                     AddConsoleView(
                         store: addConsole,
                         discovery: store.discovery,
                         failure: store.pairingFailure.map(PairingFailureMessage.text(for:))
-                            ?? store.registrationFailure.map(RegistrationFailureMessage.text(for:))
+                            ?? store.registrationFailure.map(RegistrationFailureMessage.text(for:)),
+                        importFromChiakiNG: importFromChiakiNG
                     )
                 }
             }
@@ -488,6 +510,15 @@ private struct EntryPresentation {
         state.selectedProfile?.kind != .npsso
     }
 
+    /// Whether the consoles paired in chiaki-ng can be imported, which only a Mac can hold.
+    var offersChiakiNGImport: Bool {
+        #if os(macOS)
+            state.chiakiNGImport.isOffered
+        #else
+            false
+        #endif
+    }
+
     /// Whether accounts load, save or sign in.
     var accountWorkInProgress: Bool {
         switch state.accounts.operation {
@@ -508,7 +539,8 @@ private struct EntryPresentation {
             canSubmitPIN: state.route.pairing?.canSubmitPIN == true,
             signInAcknowledged: state.route.signIn?.acknowledged == true,
             opensSignInCode: touch && state.route.signIn?.code != nil,
-            offersSignInBrowser: state.route.signIn?.offersBrowser != false
+            offersSignInBrowser: state.route.signIn?.offersBrowser != false,
+            offersChiakiNGImport: offersChiakiNGImport
         )
     }
 
@@ -617,6 +649,9 @@ enum EntryFocusGraph {
         /// Whether the sign-in offers the web sign-in page, which a phone does not, so its QR code screen has no
         /// web browser button.
         var offersSignInBrowser = true
+
+        /// Whether the consoles paired in chiaki-ng can be imported.
+        var offersChiakiNGImport = false
     }
 
     /// Where focus starts on a screen.
@@ -678,6 +713,16 @@ enum EntryFocusGraph {
             : []
     }
 
+    /// The stop that shows the consoles paired in chiaki-ng, when there are any.
+    ///
+    /// - Parameter conditions: What the screen shows.
+    /// - Returns: The stop, or none.
+    private static func importStop(_ conditions: Conditions) -> [Stop] {
+        conditions.offersChiakiNGImport
+            ? [.action("Import from chiaki-ng")]
+            : []
+    }
+
     /// The controls Up and Down walk through on a screen, top to bottom.
     ///
     /// - Parameters:
@@ -701,9 +746,9 @@ enum EntryFocusGraph {
                 + (conditions.validConsoleAddress
                     ? [.input(.consoleContinue)]
                     : [])
-                    + [.action("Back")]
+                    + importStop(conditions) + [.action("Back")]
         case .welcome:
-            return [.action("PSN account"), .action("Base64 PSN ID profile")]
+            return [.action("PSN account"), .action("Base64 PSN ID profile")] + importStop(conditions)
                 + (KakusanBuild.included
                     ? [.action("Join a game")]
                     : [])

@@ -227,6 +227,20 @@ public actor AccountService {
         }
     }
 
+    /// Hands consoles and pairings that were saved straight to the database to the open core.
+    ///
+    /// The core keeps every console and pairing it already holds.
+    ///
+    /// - Returns: `false` when the core is not open or could not read the saved consoles.
+    /// - Throws: The error ``storage()`` throws.
+    public func rememberSavedConsoles() async throws -> Bool {
+        _ = try await storage()
+        guard case .open(let session) = core else {
+            return false
+        }
+        return session.rememberSavedConsoles() != nil
+    }
+
     /// Refreshes every PlayStation account, sharing one run between concurrent callers.
     ///
     /// - Returns: The accounts with the issue each refresh met.
