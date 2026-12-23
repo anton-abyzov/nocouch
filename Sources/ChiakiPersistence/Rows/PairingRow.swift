@@ -13,14 +13,17 @@ struct PairingRow: FetchableRecord, Sendable {
     ORDER BY r.rowid
     """
 
-    /// Reads what is needed to stream from an account's paired console, matched by PSN device id or, without
-    /// one, by address.
+    /// Reads what is needed to stream from an account's paired console, matched only by its row id when that is
+    /// known, so that another console on the same address is never taken for it, and otherwise by PSN device id
+    /// or, without one, by address. An imported console may have neither.
     static let selectPlayTarget = """
     SELECT p.psn_account_id, c.hardware_id, c.name, c.last_address, c.generation, r.remote_device_id
     FROM registrations r
     JOIN consoles c ON c.id = r.console_id
     JOIN profiles p ON p.id = r.profile_id
-    WHERE r.profile_id = ? AND ((?2 IS NULL AND c.last_address = ?3) OR r.remote_device_id = ?2)
+    WHERE r.profile_id = ?1
+      AND CASE WHEN ?4 IS NOT NULL THEN c.id = ?4
+               ELSE (?2 IS NULL AND c.last_address = ?3) OR r.remote_device_id = ?2 END
     """
 
     /// Selects every pairing whose console has a hardware id.

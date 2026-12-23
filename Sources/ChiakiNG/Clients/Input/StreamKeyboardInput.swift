@@ -57,6 +57,7 @@ final class StreamKeyboardInput {
         self.rawKeyboard = rawKeyboard
         self.microphone = microphone
         mapper = InputMapper(touchSurface: surface)
+        mapper.minimumHold = VirtualGamepadLink.minimumHold / .seconds(1)
         #if os(macOS)
             gate = StreamKeyboardGate(environment: environment)
         #endif
@@ -64,7 +65,9 @@ final class StreamKeyboardInput {
 
     /// The controller state the bound keys and buttons currently hold.
     var state: ControllerState {
-        mapper.state(at: ProcessInfo.processInfo.systemUptime, ramp: .keyboard)
+        let now = ProcessInfo.processInfo.systemUptime
+        mapper.settle(at: now)
+        return mapper.state(at: now, ramp: .keyboard)
     }
 
     /// Whether the keyboard types on the console rather than playing as a controller.
@@ -205,7 +208,10 @@ final class StreamKeyboardInput {
             touchpad: TouchpadInput
         ) -> Outcome {
             let isKey = event.type == .keyDown || event.type == .keyUp
-            if !isKey, touchpad.contains(event) {
+            if [.leftMouseUp, .rightMouseUp, .otherMouseUp].contains(event.type) {
+                return releaseMouse(event, configuration: configuration)
+            }
+            if !isKey, touchpad.contains(event) || PadPointerView.takes(event) {
                 return .passed
             }
             let source: InputSource = isKey
@@ -233,16 +239,23 @@ final class StreamKeyboardInput {
             if !isKey && clickOutsideStream(event) {
                 return .passed
             }
-            let down = [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type)
-            mapper.press(source: source, code: code, down: down, preset: preset,
+            mapper.press(source: source, code: code, down: event.type != .keyUp, preset: preset,
                          at: ProcessInfo.processInfo.systemUptime)
             return .mapped
         }
 
-        private func clickOutsideStream(_ event: NSEvent) -> Bool {
-            guard [.leftMouseDown, .rightMouseDown, .otherMouseDown].contains(event.type) else {
-                return false
+        /// Gives the end of a click to whoever got its start, wherever the pointer is by now: a mapped control when
+        /// it is held, and otherwise the view under the first click.
+        private func releaseMouse(_ event: NSEvent, configuration: ControlsConfiguration) -> Outcome {
+            guard mapper.holds(source: .mouseButton, code: event.buttonNumber) else {
+                return .passed
             }
+            mapper.press(source: .mouseButton, code: event.buttonNumber, down: false,
+                         preset: configuration.keyboardPreset, at: ProcessInfo.processInfo.systemUptime)
+            return .mapped
+        }
+
+        private func clickOutsideStream(_ event: NSEvent) -> Bool {
             let view = environment.player.view
             let point = view.convert(event.locationInWindow, from: nil)
             return !view.bounds.contains(point)

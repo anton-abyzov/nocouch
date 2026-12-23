@@ -87,7 +87,7 @@ struct ChiakiNGApp: App {
         }
     }
     var body: some Scene {
-        WindowGroup("chiaki-ng", id: "main") {
+        WindowGroup(AppIdentity.name, id: "main") {
             if diagnostic == .playback {
                 ZStack {
                     Color.black
@@ -106,6 +106,7 @@ struct ChiakiNGApp: App {
                     .screenLayout()
                 #if os(macOS)
                     .frame(minWidth: 480, minHeight: 480)
+                    .environment(\.localControlActivity, Self.input.localControl.input.activity)
                 #else
                     .preferredColorScheme(.dark)
                 #endif
@@ -141,6 +142,9 @@ struct ChiakiNGApp: App {
             .commands {
                 MainWindowCommands(navigator: Self.input.menuNavigator)
                 SettingsPanelCommands(navigator: Self.input.menuNavigator)
+                #if os(macOS)
+                    ControllerCommands(gamepad: Self.store.scope(state: \.virtualGamepad, action: \.virtualGamepad))
+                #endif
                 #if DEBUG
                     DeveloperCommands()
                 #endif

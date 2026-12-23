@@ -27,7 +27,7 @@ help:
 	  'make run             Build, sign and launch the .app' \
 	  'make release         Build an optimized signed .app' \
 	  'make notarize TAG=alpha Build, Developer ID sign and notarize the .app, then package a notarized DMG in dist' \
-	  'make dmg             Package the already notarized .build/chiaki-ng.app as a notarized DMG in dist' \
+	  'make dmg             Package the already notarized .build/Farstick.app as a notarized DMG in dist' \
 	  'make mac-sandbox     Build the sandboxed App Store app, Apple Development signed, to run locally' \
 	  'make mac-pkg         Build the App Store app and its signed installer package in dist' \
 	  'make mac-testflight  Build the App Store package, validate it and upload it to App Store Connect' \

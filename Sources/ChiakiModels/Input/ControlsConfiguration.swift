@@ -5,6 +5,21 @@ import Foundation
 /// Decoding derives ``keyboardMode`` from the older keyboard switch when it is missing and defaults anything
 /// added later. ``validated()`` enforces every limit before a configuration is saved.
 public struct ControlsConfiguration: Codable, Equatable, Sendable {
+    /// What a new installation starts with.
+    ///
+    /// On a Mac the keyboard plays, with the layout made for it, and the on-screen controller waits until it is
+    /// asked for. Elsewhere this is the plain configuration.
+    public static var firstRun: Self {
+        var configuration = Self()
+        #if os(macOS)
+            configuration.presets = [.mac, .standard]
+            configuration.selectedPresetID = InputPreset.macID
+            configuration.keyboardMode = .controller
+            configuration.virtualGamepad = .hidden
+        #endif
+        return configuration
+    }
+
     /// The controller key that means "keyboard only".
     public static let keyboardOnlyKey = "keyboard-only"
 
@@ -72,6 +87,9 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
     /// Whether input reaches the stream while the app is in the background.
     public var backgroundInput = false
 
+    /// Whether programs of the same Mac user may press controls in the stream through the local control socket.
+    public var localControl = false
+
     /// Whether the device's own motion sensors drive the controller's motion.
     public var deviceMotion = false
 
@@ -91,7 +109,7 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
         case presets, controllers, remembered, playerPresets, onScreenTouchpad, touchpadTapClicks,
              touchpadShortcut,
              streamMenuShortcut, backgroundInput,
-             deviceMotion, virtualGamepad, lightbar
+             deviceMotion, virtualGamepad, lightbar, localControl
     }
 
     /// Decodes a configuration, upgrading the older keyboard switch.
@@ -120,6 +138,7 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
         streamMenuShortcut = try values.decodeIfPresent(StreamMenuShortcut.self, forKey: .streamMenuShortcut)
             ?? .standard
         backgroundInput = try values.decodeIfPresent(Bool.self, forKey: .backgroundInput) ?? false
+        localControl = try values.decodeIfPresent(Bool.self, forKey: .localControl) ?? false
         deviceMotion = try values.decodeIfPresent(Bool.self, forKey: .deviceMotion) ?? false
         virtualGamepad = try values.decodeIfPresent(VirtualGamepadPresence.self, forKey: .virtualGamepad)
             ?? .automatic
@@ -155,6 +174,7 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
         try values.encode(touchpadShortcut, forKey: .touchpadShortcut)
         try values.encode(streamMenuShortcut, forKey: .streamMenuShortcut)
         try values.encode(backgroundInput, forKey: .backgroundInput)
+        try values.encode(localControl, forKey: .localControl)
         try values.encode(deviceMotion, forKey: .deviceMotion)
         try values.encode(virtualGamepad, forKey: .virtualGamepad)
         try values.encode(lightbar, forKey: .lightbar)
@@ -391,7 +411,7 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
 extension ControlsConfiguration: PersistedSettingValue {
     /// The key of the controls configuration. The app stores it in its own table, not under this name.
     public static var settingKey: SettingKey<ControlsConfiguration> {
-        SettingKey(name: "input.configuration.v1", defaultValue: ControlsConfiguration()) {
+        SettingKey(name: "input.configuration.v1", defaultValue: .firstRun) {
             try $0.validated()
         }
     }
@@ -488,6 +508,7 @@ extension ControlsConfiguration {
 
     private static func adapted(_ preset: InputPreset, touchpad: Bool, gyro: Bool) -> InputPreset {
         let standardLike = preset.bindings == InputPreset.standard.bindings
+            || preset.bindings == InputPreset.mac.bindings
         var adapted = preset
         if !touchpad {
             adapted = standardLike

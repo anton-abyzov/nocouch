@@ -27,6 +27,8 @@ public struct StreamSurfaceView: View {
             EmbeddedVideoSurface(surface: view, videoFit: videoFit)
             #if os(iOS)
                 VirtualGamepadLayer()
+            #else
+                MacPadLayer()
             #endif
         }
     }

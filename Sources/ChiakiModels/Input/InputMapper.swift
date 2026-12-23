@@ -11,7 +11,13 @@ public struct InputMapper: Sendable {
     ]
 
     private var held: [String: PlayStationControl] = [:]
+    private var downAt: [String: TimeInterval] = [:]
+    private var endsAt: [String: TimeInterval] = [:]
     private var pressedAt: [PlayStationControl: TimeInterval] = [:]
+
+    /// The shortest time a press lasts. A key that goes up sooner is let go by ``settle(at:)`` once the time is
+    /// over, so a quick tap is not lost between two reads.
+    public var minimumHold: TimeInterval = 0
 
     /// The touchpad the touchpad bindings press on.
     public var touchSurface: TouchpadSurface
@@ -35,22 +41,56 @@ public struct InputMapper: Sendable {
                                at time: TimeInterval = 0) {
         let key = "\(source.rawValue):\(code)"
         if !down {
-            guard let target = held.removeValue(forKey: key) else {
+            if minimumHold > 0, held[key] != nil, let start = downAt[key], time - start < minimumHold {
+                endsAt[key] = start + minimumHold
                 return
             }
-            if !held.values.contains(target) {
-                pressedAt.removeValue(forKey: target)
-            }
+            release(key)
         } else if let binding = preset.bindings.first(where: { $0.source == source && $0.code == code }) {
             if Self.stickDirections.contains(binding.target), pressedAt[binding.target] == nil {
                 pressedAt[binding.target] = time
             }
             held[key] = binding.target
+            downAt[key] = time
+            endsAt[key] = nil
+        }
+    }
+
+    /// Whether a key or button is down and its release has not been recorded.
+    ///
+    /// - Parameters:
+    ///   - source: The kind of input.
+    ///   - code: The key or button code.
+    /// - Returns: `true` between its press and its release.
+    public func holds(source: InputSource, code: Int) -> Bool {
+        let key = "\(source.rawValue):\(code)"
+        return held[key] != nil && endsAt[key] == nil
+    }
+
+    /// Lets go of the keys that went up before ``minimumHold`` was over and have now been down long enough.
+    ///
+    /// - Parameter time: The current time.
+    public mutating func settle(at time: TimeInterval) {
+        for (key, end) in endsAt where time >= end {
+            release(key)
+        }
+    }
+
+    private mutating func release(_ key: String) {
+        downAt[key] = nil
+        endsAt[key] = nil
+        guard let target = held.removeValue(forKey: key) else {
+            return
+        }
+        if !held.values.contains(target) {
+            pressedAt.removeValue(forKey: target)
         }
     }
 
     /// Releases everything.
     public mutating func reset() {
+        downAt.removeAll(keepingCapacity: true)
+        endsAt.removeAll(keepingCapacity: true)
         held.removeAll(keepingCapacity: true)
         pressedAt.removeAll(keepingCapacity: true)
     }

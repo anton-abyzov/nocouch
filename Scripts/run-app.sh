@@ -6,26 +6,26 @@ configuration="${CONFIGURATION:-debug}"
 swift_command="${SWIFT:-swift}"
 case "$configuration" in
     debug)
-        bundle_id=io.github.chiaki-ng.chiaki-ng.debug
-        bundle_name='chiaki-ng Debug'
+        bundle_id=io.github.anton-abyzov.farstick.debug
+        bundle_name='Farstick Debug'
         ;;
     release)
-        bundle_id=io.github.chiaki-ng.chiaki-ng
-        bundle_name=chiaki-ng
+        bundle_id=io.github.anton-abyzov.farstick
+        bundle_name=Farstick
         ;;
     *) echo 'CONFIGURATION must be debug or release' >&2; exit 1 ;;
 esac
 app_store="${CHIAKI_APP_STORE:-0}"
 swift_flags=()
-app_dir="$project_dir/.build/chiaki-ng.app"
+app_dir="$project_dir/.build/Farstick.app"
 if [[ "$app_store" == 1 ]]; then
     if [[ "$configuration" != release ]]; then
         echo 'CHIAKI_APP_STORE=1 needs CONFIGURATION=release' >&2
         exit 1
     fi
-    bundle_id=io.github.chiaki-ng.chiaki-ng.appstore
+    bundle_id=io.github.anton-abyzov.farstick.appstore
     swift_flags=(--scratch-path "$project_dir/.build/app-store" -Xswiftc -DCHIAKI_APP_STORE)
-    app_dir="$project_dir/.build/app-store/chiaki-ng.app"
+    app_dir="$project_dir/.build/app-store/Farstick.app"
 fi
 version_tag="${CHIAKI_VERSION_TAG:-}"
 if [[ -n "$version_tag" && ! "$version_tag" =~ '^[A-Za-z0-9][A-Za-z0-9.-]*$' ]]; then
@@ -55,6 +55,11 @@ cp "$bin_dir/ChiakiNG" "$app_dir/Contents/MacOS/ChiakiNG"
 # macOS 26 SDK and run it in compatibility mode. Record the real SDK version.
 xcrun vtool -set-build-version macos 26.0 "$(xcrun --sdk macosx --show-sdk-version)" -replace \
     -output "$app_dir/Contents/MacOS/ChiakiNG" "$app_dir/Contents/MacOS/ChiakiNG"
+# The sandbox of the App Store build keeps its control socket out of the tool's reach
+if [[ "$app_store" != 1 ]]; then
+    mkdir -p "$app_dir/Contents/Helpers"
+    cp "$bin_dir/farstickctl" "$app_dir/Contents/Helpers/farstickctl"
+fi
 for resource_bundle in "$bin_dir"/*.bundle; do
     ditto "$resource_bundle" "$app_dir/Contents/Resources/$(basename "$resource_bundle")"
 done
@@ -62,8 +67,8 @@ cat > "$app_dir/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>chiaki-ng</string>
-<key>CFBundleDisplayName</key><string>chiaki-ng</string>
+<key>CFBundleName</key><string>Farstick</string>
+<key>CFBundleDisplayName</key><string>Farstick</string>
 <key>CFBundleIdentifier</key><string>BUNDLE_ID</string>
 <key>CFBundleExecutable</key><string>ChiakiNG</string>
 <key>CFBundlePackageType</key><string>APPL</string>
@@ -92,7 +97,7 @@ cat > "$app_dir/Contents/Info.plist" <<'PLIST'
 <key>CFBundleURLTypes</key><array><dict>
 <key>CFBundleURLName</key><string>BUNDLE_ID.stream</string>
 <key>CFBundleTypeRole</key><string>Viewer</string>
-<key>CFBundleURLSchemes</key><array><string>chiaki-ng</string></array>
+<key>CFBundleURLSchemes</key><array><string>farstick</string></array>
 </dict></array>
 </dict></plist>
 PLIST
@@ -102,12 +107,11 @@ localizations=("$app_dir"/Contents/Resources/ChiakiNG_ChiakiFeatures.bundle/Cont
 for localization in "${localizations[@]}"; do
     /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations: string $localization" "$app_dir/Contents/Info.plist"
 done
-icon_source="$project_dir/Assets/Images/Branding/chiaking-color.png"
 icon_dir="$project_dir/.build/app-icon/${version_tag:-untagged}"
 icon_cache="$icon_dir/AppIcon.icns"
-if [[ ! -f "$icon_cache" || "$icon_source" -nt "$icon_cache" || "$project_dir/Tools/Packaging/app-icon.swift" -nt "$icon_cache" ]]; then
+if [[ ! -f "$icon_cache" || "$project_dir/Tools/Packaging/app-icon.swift" -nt "$icon_cache" ]]; then
     rm -rf "$icon_dir"
-    swift "$project_dir/Tools/Packaging/app-icon.swift" "$icon_source" "$icon_dir/AppIcon.iconset" ${version_tag:+"$version_tag"}
+    swift "$project_dir/Tools/Packaging/app-icon.swift" "$icon_dir/AppIcon.iconset" ${version_tag:+"$version_tag"}
     iconutil -c icns "$icon_dir/AppIcon.iconset" -o "$icon_cache"
 fi
 cp "$icon_cache" "$app_dir/Contents/Resources/AppIcon.icns"
@@ -159,6 +163,12 @@ if [[ -z "$signing_identity" ]]; then
     signing_identity="-"
 fi
 codesign --force --deep --sign "$signing_identity" --identifier "$bundle_id" "$app_dir"
+if [[ -f "$app_dir/Contents/Helpers/farstickctl" ]]; then
+    # --deep gave the tool the app's identifier; give it its own, then seal the app around it again
+    codesign --force --sign "$signing_identity" --identifier "$bundle_id.farstickctl" \
+        "$app_dir/Contents/Helpers/farstickctl"
+    codesign --force --sign "$signing_identity" --identifier "$bundle_id" "$app_dir"
+fi
 codesign --verify --deep --strict "$app_dir"
 if [[ "${CHIAKI_LAUNCH_APP:-1}" == 1 ]]; then
     open -n "$app_dir"

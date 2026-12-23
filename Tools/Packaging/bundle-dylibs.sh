@@ -95,7 +95,7 @@ while (( ${#queue[@]} > 0 )); do
     done
 done
 
-mach_o_files=("$executable_dir/ChiakiNG" "$frameworks_dir"/*.dylib)
+mach_o_files=("$executable_dir/ChiakiNG" "$app_dir"/Contents/Helpers/*(N) "$frameworks_dir"/*.dylib)
 for mach_o in "${mach_o_files[@]}"; do
     rpaths=("${(@f)$(otool -l "$mach_o" | awk '/LC_RPATH/{getline; getline; print $2}')}" )
     for rpath in "${rpaths[@]}"; do

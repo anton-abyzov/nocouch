@@ -42,6 +42,7 @@ private func reachesTheUser(_ path: String) -> Bool {
     #expect(first.support != second.support)
     #expect(first.keys == .memory)
     #expect(!reachesTheUser(first.support.path))
+    #expect(!reachesTheUser(first.chiakiNGSettings.path))
 }
 
 @Test func anyOneHarnessSignalKeepsAProcessOffUserData() {
@@ -75,7 +76,12 @@ private func reachesTheUser(_ path: String) -> Bool {
         .deletingLastPathComponent()
     let sources = root.appendingPathComponent("Sources")
     let allowed = [
-        "applicationSupportDirectory": ["Sources/ChiakiModels/App/UserData.swift"],
+        "applicationSupportDirectory": [
+            "Sources/ChiakiModels/App/UserData.swift",
+            // How farstickctl, a process of its own, finds the running app's socket. The app uses UserData
+            "Sources/FarstickControl/LocalControlSocket.swift"
+        ],
+        "Preferences/com.chiaki.Chiaki": ["Sources/ChiakiModels/App/UserData.swift"],
         "cachesDirectory": ["Sources/ChiakiModels/App/UserData.swift"],
         "homeDirectoryForCurrentUser": ["Sources/ChiakiModels/App/UserData.swift"],
         "NSHomeDirectory": [],

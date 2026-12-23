@@ -62,6 +62,8 @@ extension MenuFocusTests {
         await harness.open()
         _ = await moveToBottom(harness, limit: 160)
         #expect(store.controls.isEditable)
+        // Past the local control card, which sits between the light bar and the last card
+        await harness.send(.up)
         await harness.send(.up)
         #expect(store.controls.draft.lightbar == .followGame)
         await harness.send(.left)

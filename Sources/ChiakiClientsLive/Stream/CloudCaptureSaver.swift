@@ -119,7 +119,7 @@ public actor CloudCaptureSaver {
         } catch .signInRequired {
             await log(.warning, "A cloud capture waits to be saved until the account signs in again")
         } catch .photos(denied: true) {
-            await log(.warning, "A cloud capture waits to be saved until chiaki-ng may add to Photos")
+            await log(.warning, "A cloud capture waits to be saved until Farstick may add to Photos")
         } catch .insecureAddress {
             try? await accounts.storage().captures.finish(galleryID: gallery)
             await log(.warning, "Gave up saving a cloud capture because PSN's download address isn't https")

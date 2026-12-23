@@ -361,6 +361,14 @@ extension SDLInputCoordinator {
         return route
     }
 
+    /// Why the stream has no input now, as part of a sentence, or an empty string while it has input.
+    var streamPauseReason: String {
+        let (route, reason) = routeWithReason
+        return route == .stream
+            ? ""
+            : reason
+    }
+
     private var menusFollowUse: Bool {
         stream == nil || navigation.route == .menu
     }

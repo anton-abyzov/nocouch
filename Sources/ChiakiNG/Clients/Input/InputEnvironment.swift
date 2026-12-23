@@ -40,6 +40,11 @@ struct InputEnvironment {
     /// Keeps the system from taking the controllers' home and share buttons.
     let systemGestures: ControllerSystemGestureOwner
 
+    #if os(macOS)
+        /// The controls local control clients hold.
+        let localControl: LocalControlInput
+    #endif
+
     #if os(iOS)
         /// The phone's own rumble, used when no controller is connected.
         let phoneRumble: PhoneRumble
@@ -70,6 +75,9 @@ struct InputEnvironment {
         lights = services.lights
         microphoneLight = services.microphoneLight
         systemGestures = services.systemGestures
+        #if os(macOS)
+            localControl = services.localControl.input
+        #endif
         #if os(iOS)
             phoneRumble = services.phoneRumble
             phoneMotion = services.phoneMotion

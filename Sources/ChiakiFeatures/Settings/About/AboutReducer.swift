@@ -9,7 +9,9 @@ import Foundation
 @Reducer public struct AboutReducer {
     /// A place the page links to.
     public enum Link: Equatable, Sendable, CaseIterable {
-        /// The chiaki-ng organisation on GitHub.
+        /// Farstick's own source code.
+        case source
+        /// The chiaki-ng organisation on GitHub, whose native app Farstick is derived from.
         case github
         /// The chiaki-ng Discord server.
         case discord
@@ -31,6 +33,8 @@ import Foundation
         /// Where the link goes.
         public var url: URL {
             switch self {
+            case .source:
+                URL(string: "https://github.com/anton-abyzov/farstick")!
             case .github:
                 URL(string: "https://github.com/chiaki-ng")!
             case .discord:
@@ -48,7 +52,7 @@ import Foundation
             case .leadMaintainer:
                 URL(string: "https://github.com/streetpea")!
             case .privacyPolicy:
-                URL(string: "https://github.com/chiaki-ng/chiaki-ng-swift/blob/main/PRIVACY.md")!
+                URL(string: "https://github.com/anton-abyzov/farstick/blob/main/PRIVACY.md")!
             }
         }
     }

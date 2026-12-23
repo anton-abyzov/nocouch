@@ -32,9 +32,44 @@ public struct InputPreset: Codable, Equatable, Sendable, Identifiable {
     /// The preset's name as shown: the standard preset's name in the current language while it keeps its
     /// default name, otherwise the saved name as it is.
     public var title: LocalizedStringResource {
-        id == Self.defaultID && name == Self.standardName
-            ? .controlsPresetStandardName
-            : .verbatim(name)
+        switch (id, name) {
+        case (Self.defaultID, Self.standardName):
+            .controlsPresetStandardName
+        case (Self.macID, Self.macName):
+            .controlsPresetMacName
+        default:
+            .verbatim(name)
+        }
+    }
+
+    /// The built-in Mac layout's identifier, stable across versions.
+    public static let macID = UUID(uuidString: "5B1D3C0E-6F0B-4F52-9E0B-FA2571C40001")!
+
+    /// The layout a new Mac installation starts with: the left hand on W A S D, the right hand on I J K L, and
+    /// every control on a key that all Mac keyboards have.
+    ///
+    /// Controllers keep the bindings of ``standard``.
+    public static var mac: Self {
+        let keys: [(PlayStationControl, Int, String)] = [
+            (.leftStickUp, 13, "W"), (.leftStickLeft, 0, "A"), (.leftStickDown, 1, "S"), (.leftStickRight, 2, "D"),
+            (.rightStickUp, 34, "I"), (.rightStickLeft, 38, "J"), (.rightStickDown, 40, "K"),
+            (.rightStickRight, 37, "L"),
+            (.cross, 49, "Space"), (.circle, 8, "C"), (.square, 15, "R"), (.triangle, 3, "F"),
+            (.leftShoulder, 12, "Q"), (.rightShoulder, 14, "E"), (.leftTrigger, 32, "U"), (.rightTrigger, 31, "O"),
+            (.leftStickButton, 7, "X"), (.rightStickButton, 46, "M"),
+            (.dpadUp, 126, "↑"), (.down, 125, "↓"), (.left, 123, "←"), (.right, 124, "→"),
+            (.options, 36, "Return"), (.share, 48, "Tab"), (.touchpad, 17, "T"), (.system, 35, "P")
+        ]
+        let bindings = keys.map { target, code, label in
+            InputBinding(source: .macKey, code: code, label: label, target: target)
+        }
+        return Self(id: macID, name: macName, bindings: bindings + standard.bindings.filter {
+            $0.source == .gamepadButton
+        })
+    }
+
+    private static var macName: String {
+        LocalizedStringResource.controlsPresetMacName.english
     }
 
     private static var standardName: String {

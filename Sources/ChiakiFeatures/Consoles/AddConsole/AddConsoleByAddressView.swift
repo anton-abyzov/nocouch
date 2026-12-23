@@ -22,6 +22,9 @@ public struct AddConsoleByAddressView: View {
     /// The focus of the generation switch.
     public let kindFocus: MenuFocusState<RegistrationFlow.ConsoleKind?>.Binding
 
+    /// Shows the consoles paired in chiaki-ng, or `nil` when there are none to import.
+    public let importFromChiakiNG: (() -> Void)?
+
     @Environment(\.screenLayout) private var layout
 
     /// Creates an add console by address view.
@@ -32,18 +35,21 @@ public struct AddConsoleByAddressView: View {
     ///   - focusedInput: The screen's input focus.
     ///   - focusedAction: The screen's action focus.
     ///   - kindFocus: The focus of the generation switch.
+    ///   - importFromChiakiNG: Shows the consoles paired in chiaki-ng, or `nil` when there are none.
     public init(
         store: StoreOf<AddConsoleFeature>,
         failure: PairingFailure?,
         focusedInput: MenuFocusState<EntryFocus?>.Binding,
         focusedAction: MenuFocusState<String?>.Binding,
-        kindFocus: MenuFocusState<RegistrationFlow.ConsoleKind?>.Binding
+        kindFocus: MenuFocusState<RegistrationFlow.ConsoleKind?>.Binding,
+        importFromChiakiNG: (() -> Void)? = nil
     ) {
         self.store = store
         self.failure = failure
         self.focusedInput = focusedInput
         self.focusedAction = focusedAction
         self.kindFocus = kindFocus
+        self.importFromChiakiNG = importFromChiakiNG
     }
 
     /// The view.
@@ -58,6 +64,14 @@ public struct AddConsoleByAddressView: View {
                 .font(.caption)
                 .foregroundStyle(.red)
                 .padding(.top, 12)
+        }
+        if let importFromChiakiNG {
+            FlowSecondaryButton(
+                label: .consolesChiakiImportAction,
+                focus: "Import from chiaki-ng",
+                focusedAction: focusedAction,
+                perform: importFromChiakiNG
+            )
         }
         FlowSecondaryButton(label: .commonBack, focus: "Back", focusedAction: focusedAction) {
             store.send(.view(.back))

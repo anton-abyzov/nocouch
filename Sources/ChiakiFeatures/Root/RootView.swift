@@ -89,6 +89,7 @@ public struct RootView: View {
         .environment(\.libraryRailEdge, railEdge)
         .environment(\.topControlsLayout, topControlsLayout)
         .environment(\.streamMenuShortcut, store.settings.controls.configuration.streamMenuShortcut)
+        .environment(\.padKeyHints, PadKeyHints(store.settings.controls.configuration))
         .environment(\.requestQuit, RequestQuitAction { origin in
             store.send(.view(.quitRequested(origin)))
         })

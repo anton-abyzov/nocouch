@@ -81,7 +81,7 @@ enum FeatureFocusStores {
         tab: SettingsRoute? = nil,
         reach: PSNReach = .signedIn,
         network: NetworkSettingsFeature.State? = nil,
-        settings: SettingsClient = .inMemory()
+        settings: SettingsClient = .inMemory([ControlsConfiguration()])
     ) -> StoreOf<SettingsFeature> {
         var state = SettingsFeature.State()
         state.psnReach = reach

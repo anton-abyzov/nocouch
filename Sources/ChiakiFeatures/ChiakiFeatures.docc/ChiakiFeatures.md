@@ -118,6 +118,7 @@ remember feature to rename a remembered device.
 - ``FlowPrimaryButton``
 - ``FlowSecondaryButton``
 - ``AddConsoleFeature``
+- ``ChiakiNGImportFeature``
 - ``AccountConsolesFeature``
 - ``DiscoveryFeature``
 - ``AutoConnectFeature``
@@ -203,4 +204,5 @@ remember feature to rename a remembered device.
 - ``ControllerGlyphs``
 - ``VirtualGamepadFeature``
 - ``VirtualGamepadLink``
+- ``LocalControlActivity``
 - ``VirtualTouchpadModel``

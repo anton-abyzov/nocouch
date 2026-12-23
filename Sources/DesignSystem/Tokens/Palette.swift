@@ -6,7 +6,7 @@ import SwiftUI
 /// highlights all share it, so the brand colour has one definition.
 public enum Palette {
     /// The lime accent used for focus, selection and calls to action.
-    public static let accent = Color(red: 205.0 / 255, green: 220.0 / 255, blue: 40.0 / 255)
+    public static let accent = Color(red: 255.0 / 255, green: 178.0 / 255, blue: 46.0 / 255)
 
     /// The slate blue of the app's ambient motif, used for information and notices over a stream.
     public static let slate = Color(red: 0.16, green: 0.35, blue: 0.48)

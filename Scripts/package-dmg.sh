@@ -12,11 +12,11 @@ fi
 if [[ -z "$notary_profile" && -f "$notary_profile_file" ]]; then
     notary_profile="$(cat "$notary_profile_file")"
 fi
-app="${CHIAKI_APP:-$project_dir/.build/chiaki-ng.app}"
+app="${CHIAKI_APP:-$project_dir/.build/Farstick.app}"
 version_tag="$(/usr/libexec/PlistBuddy -c 'Print :ChiakiVersionTag' "$app/Contents/Info.plist" 2>/dev/null || true)"
 commit="$(/usr/libexec/PlistBuddy -c 'Print :ChiakiCommit' "$app/Contents/Info.plist" 2>/dev/null || true)"
 app_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
-artifact_name="${CHIAKI_ARTIFACT_NAME:-chiaki-ng-v$app_version${version_tag:+-$version_tag}${commit:+-$commit}-arm64-macOS26}"
+artifact_name="${CHIAKI_ARTIFACT_NAME:-Farstick-v$app_version${version_tag:+-$version_tag}${commit:+-$commit}-arm64-macOS26}"
 archive="$project_dir/dist/$artifact_name.dmg"
 
 if [[ -z "$identity" || -z "$notary_profile" ]]; then
@@ -33,20 +33,20 @@ work_dir="$(mktemp -d "$project_dir/.build/dmg.XXXXXX")"
 trap 'rm -rf "$work_dir"' EXIT
 staging="$work_dir/staging"
 mkdir -p "$staging" "$project_dir/dist"
-ditto "$app" "$staging/chiaki-ng.app"
+ditto "$app" "$staging/Farstick.app"
 swift "$project_dir/Tools/Packaging/dmg-background.swift" "$work_dir" ${version_tag:+"$version_tag"}
 tiffutil -cathidpicheck "$work_dir/dmg-background.png" "$work_dir/dmg-background@2x.png" \
     -out "$work_dir/dmg-background.tiff"
 create-dmg \
-    --volname "chiaki-ng" \
+    --volname "Farstick" \
     --volicon "$app/Contents/Resources/AppIcon.icns" \
     --background "$work_dir/dmg-background.tiff" \
     --window-pos 200 120 \
     --window-size 660 400 \
     --icon-size 128 \
     --text-size 13 \
-    --icon "chiaki-ng.app" 180 190 \
-    --hide-extension "chiaki-ng.app" \
+    --icon "Farstick.app" 180 190 \
+    --hide-extension "Farstick.app" \
     --app-drop-link 480 190 \
     --no-internet-enable \
     "$archive" \

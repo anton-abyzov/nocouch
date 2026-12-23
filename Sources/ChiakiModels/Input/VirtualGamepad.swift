@@ -1,7 +1,7 @@
 /// The on-screen gamepad's state, built from control presses and stick moves.
 public struct VirtualGamepad: Equatable, Sendable {
     /// One of the two sticks.
-    public enum Stick: Equatable, Sendable {
+    public enum Stick: Hashable, Sendable {
         /// The left stick.
         case left
 

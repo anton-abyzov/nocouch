@@ -68,11 +68,16 @@ public struct ChiakiLogo: View {
             replay += 1
         } label: {
             Group {
-                if reduceMotion {
-                    artwork
-                } else {
-                    animatedArtwork
-                }
+                #if os(macOS)
+                    FarstickAnimatedMark(isConnecting: isConnecting && !reduceMotion && ambientMotion.isRunning)
+                        .foregroundStyle(.white)
+                #else
+                    if reduceMotion {
+                        artwork
+                    } else {
+                        animatedArtwork
+                    }
+                #endif
             }
             .frame(width: geometry.width, height: size, alignment: .center)
             .rotationEffect(.degrees(turns * 360))

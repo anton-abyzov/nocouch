@@ -62,7 +62,8 @@ def fetch(name):
         partial.unlink(missing_ok=True)
         result = subprocess.run(["/usr/bin/curl", "--fail", "--silent", "--show-error", "--location",
                                  "--retry", "3", "--output", str(partial), url])
-        if result.returncode == 0 and digest_of(partial) == digest:
+        # Apple's curl 8.14.1 exits with 0 on an HTTP error when --fail is combined with --retry, so check for the file
+        if result.returncode == 0 and partial.is_file() and digest_of(partial) == digest:
             partial.replace(archive)
             return archive
         print(f"Skipping {url}: download failed or SHA-256 did not match", file=sys.stderr)

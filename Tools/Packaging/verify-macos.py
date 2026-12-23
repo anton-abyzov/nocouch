@@ -14,7 +14,11 @@ def version(value):
 
 
 failures = []
-files = [app / "Contents/MacOS/ChiakiNG", *sorted((app / "Contents/Frameworks").glob("*.dylib"))]
+files = [
+    app / "Contents/MacOS/ChiakiNG",
+    *sorted((app / "Contents/Helpers").glob("*")),
+    *sorted((app / "Contents/Frameworks").glob("*.dylib")),
+]
 for binary in files:
     architectures = subprocess.check_output(["lipo", "-archs", str(binary)], text=True).split()
     if "arm64" not in architectures:

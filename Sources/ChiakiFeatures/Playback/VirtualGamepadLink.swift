@@ -87,6 +87,16 @@ import SwiftUI
         return seen
     }
 
+    /// Forgets presses that came and went while no stream took input, so they do not reach a later one.
+    public func discardMissed() {
+        latched = pad
+        // A press let go before its minimum hold must not come back in the next take
+        sent = ControllerState()
+        buttonsPressedAt.removeAll()
+        leftTriggerPressedAt = nil
+        rightTriggerPressedAt = nil
+    }
+
     private func holding(since: ContinuousClock.Instant?, at: ContinuousClock.Instant) -> Bool {
         guard let since else {
             return false

@@ -89,7 +89,7 @@ public enum LaunchFailure: Equatable, Sendable {
         switch self {
         case .consoleNotFound(let reference):
             "No registered console matches \"\(reference.description)\". "
-                + "Run chiaki-ng with --list to see them."
+                + "Run Farstick with --list to see them."
         case .consolesUnavailable:
             "Saved consoles could not be loaded, so the requested stream was not started."
         case .remoteUnavailable(let name):
@@ -118,7 +118,7 @@ public enum LaunchFailure: Equatable, Sendable {
         case .accountChanging:
             "An account is being changed. Try again when it has finished."
         case .screenBusy:
-            "Finish what is open in chiaki-ng, then try again."
+            "Finish what is open in Farstick, then try again."
         }
     }
 

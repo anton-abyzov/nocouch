@@ -100,6 +100,11 @@ extension MenuFocusTests {
             harness.close()
         }
         await harness.open()
+        // A capture is refused until the saved controls have loaded
+        for _ in 0..<100 where !store.controls.isEditable {
+            await harness.pause(20)
+        }
+        #expect(store.controls.isEditable)
         store.send(.controls(.capture(.cross)))
         await harness.settle()
         #expect(store.controls.capture != nil)

@@ -84,6 +84,9 @@ final class StreamPlayers {
     /// Binds the pipeline, chooses player one and starts reading the keyboard.
     func begin() {
         lights.adopt(configured: configuration.lightbars)
+        #if os(macOS)
+            environment.localControl.attach(ObjectIdentifier(self))
+        #endif
         pipelineToken = environment.pipeline.bind(player: environment.player) { [weak self] action in
             self?.perform(action)
         }
@@ -97,9 +100,9 @@ final class StreamPlayers {
                 self?.type(code, pressed: pressed)
             }
         #else
-            overlay.attachKeyboard { [weak self] event in
+            overlay.attachKeyboard({ [weak self] event in
                 self?.consumes(event) ?? true
-            }
+            }, configuration)
         #endif
     }
 
@@ -118,6 +121,10 @@ final class StreamPlayers {
     /// Stops the input, before the stream's coordinator attachment is released.
     func stop() {
         phase = .stopped
+        environment.sendVirtualGamepad(.releasedAll)
+        #if os(macOS)
+            environment.localControl.detach(ObjectIdentifier(self))
+        #endif
         lights.end()
         overlay.abandon()
         #if os(iOS)
@@ -249,13 +256,32 @@ final class StreamPlayers {
         logger.enqueue(.controllerDiagnostic(message))
         phase = next
         overlay.interrupt()
-        environment.sendVirtualGamepad(.releasedAll)
+        // A click that brings the window forward, or a choice from the menu bar, presses just before the stream has
+        // input again, so only locks go then: a right click can set one while another app is in front
+        environment.sendVirtualGamepad(next == .active
+            ? .unlockedAll
+            : .releasedAll)
+        #if os(macOS)
+            environment.localControl.follow(ObjectIdentifier(self), active: next == .active)
+        #endif
         clear()
+        // The lane keeps its last overlay while it is not live, so what was just released must leave it before the
+        // lane goes live again, or it would reach the console for a moment
+        overlay.publish(active: next == .active)
         environment.pipeline.setLive(pad: 0, next == .active)
         overlay.submitSeat(active: next == .active)
         configureFeedback()
         syncMotionSensors()
         overlay.seed(from: playerOne.device, active: next == .active)
+    }
+
+    /// Follows the connection to the console, which takes no input while it is down.
+    ///
+    /// - Parameter lost: Whether the core is reconnecting.
+    func connectionChanged(lost: Bool) {
+        #if os(macOS)
+            environment.localControl.connection(ObjectIdentifier(self), lost: lost)
+        #endif
     }
 
     /// Clears player one's feedback, the keyboard and pad `0`'s input.
