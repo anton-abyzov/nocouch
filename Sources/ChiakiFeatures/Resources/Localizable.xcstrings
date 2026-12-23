@@ -31481,57 +31481,6 @@
         }
       }
     },
-    "settings.about.discordButton" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Join the Discord"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "加入 Discord"
-          }
-        }
-      }
-    },
-    "settings.about.discordDetail" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Join the chiaki-ng Discord for help, testing builds and release news."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "加入 chiaki-ng Discord 获取帮助、测试版和发布动态。"
-          }
-        }
-      }
-    },
-    "settings.about.discordTitle" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discord"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discord"
-          }
-        }
-      }
-    },
     "settings.about.githubButton" : {
       "extractionState" : "manual",
       "localizations" : {
