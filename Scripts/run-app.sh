@@ -55,6 +55,11 @@ cp "$bin_dir/ChiakiNG" "$app_dir/Contents/MacOS/ChiakiNG"
 # macOS 26 SDK and run it in compatibility mode. Record the real SDK version.
 xcrun vtool -set-build-version macos 26.0 "$(xcrun --sdk macosx --show-sdk-version)" -replace \
     -output "$app_dir/Contents/MacOS/ChiakiNG" "$app_dir/Contents/MacOS/ChiakiNG"
+# The sandbox of the App Store build keeps its control socket out of the tool's reach
+if [[ "$app_store" != 1 ]]; then
+    mkdir -p "$app_dir/Contents/Helpers"
+    cp "$bin_dir/farstickctl" "$app_dir/Contents/Helpers/farstickctl"
+fi
 for resource_bundle in "$bin_dir"/*.bundle; do
     ditto "$resource_bundle" "$app_dir/Contents/Resources/$(basename "$resource_bundle")"
 done
@@ -158,6 +163,12 @@ if [[ -z "$signing_identity" ]]; then
     signing_identity="-"
 fi
 codesign --force --deep --sign "$signing_identity" --identifier "$bundle_id" "$app_dir"
+if [[ -f "$app_dir/Contents/Helpers/farstickctl" ]]; then
+    # --deep gave the tool the app's identifier; give it its own, then seal the app around it again
+    codesign --force --sign "$signing_identity" --identifier "$bundle_id.farstickctl" \
+        "$app_dir/Contents/Helpers/farstickctl"
+    codesign --force --sign "$signing_identity" --identifier "$bundle_id" "$app_dir"
+fi
 codesign --verify --deep --strict "$app_dir"
 if [[ "${CHIAKI_LAUNCH_APP:-1}" == 1 ]]; then
     open -n "$app_dir"

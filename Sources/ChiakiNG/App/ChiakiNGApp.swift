@@ -106,6 +106,7 @@ struct ChiakiNGApp: App {
                     .screenLayout()
                 #if os(macOS)
                     .frame(minWidth: 480, minHeight: 480)
+                    .environment(\.localControlActivity, Self.input.localControl.input.activity)
                 #else
                     .preferredColorScheme(.dark)
                 #endif

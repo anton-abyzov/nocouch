@@ -42,6 +42,8 @@ trap 'rm -rf "$work_dir"' EXIT
 find "$app/Contents/Frameworks" -type f -name '*.dylib' -print0 | while IFS= read -r -d '' library; do
     codesign --force --timestamp --options runtime --sign "$identity" "$library"
 done
+codesign --force --timestamp --options runtime --sign "$identity" \
+    --identifier io.github.anton-abyzov.farstick.farstickctl "$app/Contents/Helpers/farstickctl"
 entitlements="$project_dir/Tools/Packaging/ChiakiNG.entitlements"
 codesign --force --timestamp --options runtime --entitlements "$entitlements" --sign "$identity" \
     "$app/Contents/MacOS/ChiakiNG"

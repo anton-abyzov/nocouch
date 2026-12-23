@@ -288,6 +288,9 @@ extension StreamView {
                     }
                 )
             }
+            #if os(macOS)
+                LocalControlBadge()
+            #endif
             StreamExitConfirmationOverlay(
                 store: store.scope(state: \.menu, action: \.menu),
                 stream: traceOwner,

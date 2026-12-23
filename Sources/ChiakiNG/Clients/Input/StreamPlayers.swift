@@ -84,6 +84,9 @@ final class StreamPlayers {
     /// Binds the pipeline, chooses player one and starts reading the keyboard.
     func begin() {
         lights.adopt(configured: configuration.lightbars)
+        #if os(macOS)
+            environment.localControl.attach(ObjectIdentifier(self))
+        #endif
         pipelineToken = environment.pipeline.bind(player: environment.player) { [weak self] action in
             self?.perform(action)
         }
@@ -118,6 +121,9 @@ final class StreamPlayers {
     /// Stops the input, before the stream's coordinator attachment is released.
     func stop() {
         phase = .stopped
+        #if os(macOS)
+            environment.localControl.detach(ObjectIdentifier(self))
+        #endif
         lights.end()
         overlay.abandon()
         #if os(iOS)
@@ -250,7 +256,13 @@ final class StreamPlayers {
         phase = next
         overlay.interrupt()
         environment.sendVirtualGamepad(.releasedAll)
+        #if os(macOS)
+            environment.localControl.follow(ObjectIdentifier(self), active: next == .active)
+        #endif
         clear()
+        // The lane keeps its last overlay while it is not live, so what was just released must leave it before the
+        // lane goes live again, or it would reach the console for a moment
+        overlay.publish(active: next == .active)
         environment.pipeline.setLive(pad: 0, next == .active)
         overlay.submitSeat(active: next == .active)
         configureFeedback()

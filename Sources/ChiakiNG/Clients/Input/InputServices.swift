@@ -41,6 +41,11 @@ final class InputServices: ControllerNavigation {
     /// The menu navigator that drives controller and keyboard focus in every window.
     let menuNavigator: PlatformMenuNavigator
 
+    #if os(macOS)
+        /// Lets programs of the same Mac user press controls in the stream, when turned on.
+        let localControl: LocalControlService
+    #endif
+
     #if os(iOS)
         /// The phone's own rumble, used when no controller is connected.
         let phoneRumble: PhoneRumble
@@ -91,6 +96,11 @@ final class InputServices: ControllerNavigation {
         microphoneLight = MicrophoneLight(backend: backend)
         systemGestures = ControllerSystemGestureOwner()
         menuNavigator = navigator
+        #if os(macOS)
+            localControl = LocalControlService(input: LocalControlInput { [weak coordinator] in
+                coordinator?.streamPauseReason ?? ""
+            })
+        #endif
         #if os(iOS)
             phoneRumble = PhoneRumble()
             phoneMotion = PhoneMotion(pipeline: pipeline)
@@ -118,6 +128,9 @@ final class InputServices: ControllerNavigation {
     /// Stops polling controllers and shuts the controller layer down.
     func stop() {
         coordinator.stop()
+        #if os(macOS)
+            localControl.stop()
+        #endif
         backend.shutdown()
     }
 
@@ -169,6 +182,9 @@ final class InputServices: ControllerNavigation {
         coordinator.preferredControllerKey = configuration.selectedControllerKey
         coordinator.controlsConfiguration = configuration
         NativeStreamPlayer.attachedInput(in: leases)?.reload(configuration: configuration)
+        #if os(macOS)
+            localControl.apply(enabled: configuration.localControl)
+        #endif
     }
 
     /// Starts capturing the next button press for a binding.
