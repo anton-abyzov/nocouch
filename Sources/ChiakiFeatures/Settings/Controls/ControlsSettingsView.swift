@@ -35,6 +35,7 @@ struct ControlsSettingsView: View {
             StreamMenuShortcutCard(store: store)
             LightbarCard(store: store)
             #if os(macOS)
+                LocalControlCard(store: store)
                 BackgroundInputCard(store: store)
             #else
                 VirtualGamepadCard(store: store)

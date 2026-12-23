@@ -28115,6 +28115,23 @@
         }
       }
     },
+    "playback.localControl.badge" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local control: %(controls)@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地控制：%(controls)@"
+          }
+        }
+      }
+    },
     "playback.menu.colourBrightness" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -34980,6 +34997,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "监听中"
+          }
+        }
+      }
+    },
+    "settings.controls.localControl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow local control"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许本地控制"
+          }
+        }
+      }
+    },
+    "settings.controls.localControlFooter" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programs you run on this Mac under your user account, such as farstickctl or a voice agent, can press controller buttons in the playing stream. Each request is one short press of 5 seconds at most. Nothing outside this Mac can connect. While Farstick is not in front, presses only work with background input turned on."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你在这台 Mac 上以自己的用户账户运行的程序（例如 farstickctl 或语音助手）可以在正在播放的串流中按下控制器按键。每个请求只是一次短按，最长 5 秒。这台 Mac 之外的任何设备都无法连接。Farstick 不在前台时，仅在开启后台输入后按键才有效。"
           }
         }
       }

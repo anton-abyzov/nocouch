@@ -87,6 +87,9 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
     /// Whether input reaches the stream while the app is in the background.
     public var backgroundInput = false
 
+    /// Whether programs of the same Mac user may press controls in the stream through the local control socket.
+    public var localControl = false
+
     /// Whether the device's own motion sensors drive the controller's motion.
     public var deviceMotion = false
 
@@ -106,7 +109,7 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
         case presets, controllers, remembered, playerPresets, onScreenTouchpad, touchpadTapClicks,
              touchpadShortcut,
              streamMenuShortcut, backgroundInput,
-             deviceMotion, virtualGamepad, lightbar
+             deviceMotion, virtualGamepad, lightbar, localControl
     }
 
     /// Decodes a configuration, upgrading the older keyboard switch.
@@ -135,6 +138,7 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
         streamMenuShortcut = try values.decodeIfPresent(StreamMenuShortcut.self, forKey: .streamMenuShortcut)
             ?? .standard
         backgroundInput = try values.decodeIfPresent(Bool.self, forKey: .backgroundInput) ?? false
+        localControl = try values.decodeIfPresent(Bool.self, forKey: .localControl) ?? false
         deviceMotion = try values.decodeIfPresent(Bool.self, forKey: .deviceMotion) ?? false
         virtualGamepad = try values.decodeIfPresent(VirtualGamepadPresence.self, forKey: .virtualGamepad)
             ?? .automatic
@@ -170,6 +174,7 @@ public struct ControlsConfiguration: Codable, Equatable, Sendable {
         try values.encode(touchpadShortcut, forKey: .touchpadShortcut)
         try values.encode(streamMenuShortcut, forKey: .streamMenuShortcut)
         try values.encode(backgroundInput, forKey: .backgroundInput)
+        try values.encode(localControl, forKey: .localControl)
         try values.encode(deviceMotion, forKey: .deviceMotion)
         try values.encode(virtualGamepad, forKey: .virtualGamepad)
         try values.encode(lightbar, forKey: .lightbar)

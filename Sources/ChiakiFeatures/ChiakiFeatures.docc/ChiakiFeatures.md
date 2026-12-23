@@ -204,4 +204,5 @@ remember feature to rename a remembered device.
 - ``ControllerGlyphs``
 - ``VirtualGamepadFeature``
 - ``VirtualGamepadLink``
+- ``LocalControlActivity``
 - ``VirtualTouchpadModel``

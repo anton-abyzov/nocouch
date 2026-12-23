@@ -25,6 +25,10 @@ its input poller applies each poll. They compose the focused input types (``Play
 ``TouchpadInput``, ``MotionInput`` and ``LightbarController``) through one
 ``InputEnvironment`` over the app's input services.
 
+On macOS, ``LocalControlService`` lets programs of the same user press controls in the stream once the person turns
+it on. ``LocalControlServer`` reads their requests from a Unix socket and ``LocalControlInput`` holds the controls,
+which ``KeyboardTouchOverlay`` merges into pad `0`.
+
 ``AccountSignInBrowser`` shows the account sign-in page and drives it with a controller.
 
 ## Topics
@@ -81,3 +85,10 @@ its input poller applies each poll. They compose the focused input types (``Play
 - ``MicrophoneLight``
 - ``ControllerSystemGestureOwner``
 - ``PlaybackMenuInputPolicy``
+
+### Local control
+
+- ``LocalControlService``
+- ``LocalControlServer``
+- ``LocalControlSink``
+- ``LocalControlInput``

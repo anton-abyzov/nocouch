@@ -276,6 +276,9 @@ final class KeyboardTouchOverlay {
             : ControllerState()
         var overlaid = keys
         overlaid.merge(environment.virtualGamepadLink.take())
+        #if os(macOS)
+            overlaid.merge(environment.localControl.take())
+        #endif
         environment.pipeline.setOverlay(pad: 0, GameInputLane.Overlay(
             keys: overlaid,
             touches: touchpad.admits(.physical, keyboardPad: seats.keyboardPad)
