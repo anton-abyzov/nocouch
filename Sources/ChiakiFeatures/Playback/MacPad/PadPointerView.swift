@@ -47,6 +47,11 @@
             false
         }
 
+        /// Presses on the click that brings the window forward, so a press is never lost to it.
+        override public func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+            true
+        }
+
         /// Dragging a control must not move the window.
         override public var mouseDownCanMoveWindow: Bool {
             false
@@ -136,6 +141,9 @@
         /// The tooltip.
         var help: LocalizedStringResource?
 
+        /// The name of the control, which tests find the view by.
+        var name: String?
+
         /// What the pointer does.
         let handlers: PadPointerHandlers
 
@@ -147,6 +155,7 @@
 
         func updateNSView(_ view: PadPointerView, context: Context) {
             view.handlers = handlers
+            view.identifier = name.map { NSUserInterfaceItemIdentifier($0) }
             view.toolTip = help.map { String(localized: $0) }
         }
     }

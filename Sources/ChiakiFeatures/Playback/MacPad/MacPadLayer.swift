@@ -215,7 +215,7 @@
                 Spacer(minLength: 0)
                 MacPadButton(
                     control: .share, symbol: "square.and.arrow.up",
-                    outline: .capsule, width: 62, height: 38
+                    outline: Capsule(style: .circular), width: 62, height: 38
                 )
                 MacPadButton(
                     control: .touchpad, symbol: "hand.tap",
@@ -223,7 +223,7 @@
                 )
                 MacPadButton(
                     control: .options, symbol: "line.3.horizontal",
-                    outline: .capsule, width: 62, height: 38
+                    outline: Capsule(style: .circular), width: 62, height: 38
                 )
                 Spacer(minLength: 0)
                 shoulder(.rightShoulder, .playbackGlyphsR1)
@@ -245,7 +245,7 @@
                     text: stick == .left
                         ? .playbackGlyphsL3
                         : .playbackGlyphsR3,
-                    outline: .capsule, width: 92, height: 40
+                    outline: Capsule(style: .circular), width: 92, height: 40
                 )
             }
         }

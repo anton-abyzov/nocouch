@@ -92,7 +92,7 @@
                 locked: gamepad?.locked.contains(control) == true
             ))
             .overlay {
-                PadPointerSurface(help: .playbackPadButtonHelp(control: String(localized: control.label)), handlers:
+                PadPointerSurface(help: .playbackPadButtonHelp(control: String(localized: control.label)), name: control.rawValue, handlers:
                     PadPointerHandlers(
                         pressed: { _ in
                             gamepad?.send(.pressed(control, down: true))
@@ -169,7 +169,7 @@
             }
             .frame(width: Self.base, height: Self.base)
             .overlay {
-                PadPointerSurface(help: .playbackPadStickHelp, handlers: PadPointerHandlers(
+                PadPointerSurface(help: .playbackPadStickHelp, name: stick == .left ? "leftStick" : "rightStick", handlers: PadPointerHandlers(
                     pressed: move,
                     dragged: { point, _ in
                         move(to: point)
@@ -255,7 +255,7 @@
                 : 0)
                 .frame(minWidth: 34)
                 .frame(height: 30)
-                .modifier(PadKeycap(outline: Capsule(), pressed: down || active, locked: false))
+                .modifier(PadKeycap(outline: Capsule(style: .circular), pressed: down || active, locked: false))
                 .overlay {
                     PadPointerSurface(help: title, handlers: PadPointerHandlers(
                         pressed: { _ in
