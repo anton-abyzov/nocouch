@@ -170,6 +170,12 @@ import Testing
         }
     }
 
+    @Test func anUnansweredRequestLogsItsReasonAndStatus() {
+        #expect(CoreUnanswered(reason: .signInExpired, httpStatus: 400)
+            .logDescription == "signInExpired, HTTP 400")
+        #expect(CoreUnanswered(reason: .unavailable).logDescription == "unavailable")
+    }
+
     @Test func theCoreIsToldAnExpiryOnlyWhenTheSignInCarriesOne() {
         #expect(UsersBridge.milliseconds(of: Date(timeIntervalSince1970: 5_106_401)) == 5_106_401_000)
         #expect(UsersBridge

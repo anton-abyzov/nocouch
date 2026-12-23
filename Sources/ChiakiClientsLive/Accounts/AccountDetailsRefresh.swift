@@ -45,11 +45,13 @@ enum AccountDetailsRefresh {
                     ? .signInRequired
                     : .unavailable
                 issues[profile.id] = issue
+                let cause = (error as? CoreUnanswered).map { "PSN did not answer (\($0.logDescription))" }
+                    ?? LogFormat.error(error)
                 @Dependency(\.logger) var logger
                 await logger.log(.diagnostic(
                     .accounts, .warning,
                     "Refreshing \(name) failed after \(LogFormat.milliseconds(start.duration(to: clock.now))) ms: "
-                        + "\(LogFormat.error(error)); the account is marked "
+                        + "\(cause); the account is marked "
                         + (issue == .signInRequired
                             ? "as needing sign-in"
                             : "unavailable")

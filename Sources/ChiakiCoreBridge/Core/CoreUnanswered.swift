@@ -57,6 +57,13 @@ public struct CoreUnanswered: Error, Hashable, Sendable {
         self.httpStatus = httpStatus
     }
 
+    /// The reason and HTTP status for the log, such as `signInExpired, HTTP 400`.
+    public var logDescription: String {
+        httpStatus == 0
+            ? "\(reason)"
+            : "\(reason), HTTP \(httpStatus)"
+    }
+
     /// Whether the user must sign in again before the request can succeed.
     public var needsSignIn: Bool {
         switch reason {
