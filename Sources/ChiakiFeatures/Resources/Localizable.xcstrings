@@ -3582,6 +3582,639 @@
         }
       }
     },
+    "consoles.chiakiImport.action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import from chiaki-ng"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 chiaki-ng 导入"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.addresses" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld address added by hand. It belongs to no console above or is not usable."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld addresses added by hand. They belong to no console above or are not usable."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld 个手动添加的地址。它们不属于上述主机，或无法使用。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.already" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already in Farstick"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 Farstick 中"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.differentKind" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skipped: Farstick knows this console as a different PlayStation"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过：Farstick 中此主机是另一种 PlayStation"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.enterAccount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter account ID"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入账户 ID"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not be saved"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.failureChanged" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The consoles in chiaki-ng changed while you were looking. Nothing was imported. Close this and look again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查看期间 chiaki-ng 中的主机发生了变化。未导入任何内容。请关闭此窗口后重新查看。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.failureMalformed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chiaki-ng’s settings are damaged. Nothing was imported."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chiaki-ng 的设置已损坏。未导入任何内容。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.failureNotFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chiaki-ng’s settings are no longer there. Nothing was imported."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chiaki-ng 的设置已不存在。未导入任何内容。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.failureStorage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farstick could not read or save its own data. Nothing was imported."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farstick 无法读取或保存自己的数据。未导入任何内容。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.failureUnreadable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chiaki-ng’s settings could not be read. Nothing was imported."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取 chiaki-ng 的设置。未导入任何内容。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.fallback" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chiaki-ng’s settings hold no usable PSN account ID. If you continue, the consoles are added to the selected account, “%(profile)@”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chiaki-ng 的设置中没有可用的 PSN 账户 ID。如果继续，主机将添加到所选账户“%(profile)@”。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.hardware" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(name)@: its hardware ID is missing or damaged. Pair it again in Farstick."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(name)@：硬件 ID 缺失或已损坏。请在 Farstick 中重新配对。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring over the consoles you already paired in chiaki-ng, without pairing them again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直接导入已在 chiaki-ng 中配对的主机，无需重新配对。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.imported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Imported %(count)lld console"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Imported %(count)lld consoles"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已导入 %(count)lld 台主机"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.keepsExisting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farstick has a different pairing for this console and keeps it. To use chiaki-ng’s, delete the console in Farstick, then import again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farstick 已有此主机的另一个配对，并会保留它。若要使用 chiaki-ng 的配对，请先在 Farstick 中删除该主机，然后重新导入。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.keys" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(name)@: its pairing keys are missing or damaged. Pair it again in Farstick."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(name)@：配对密钥缺失或已损坏。请在 Farstick 中重新配对。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.needsAccount" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chiaki-ng’s settings hold no usable PSN account ID, and Farstick needs an account to keep pairings under. Enter your account ID first, then choose Import from chiaki-ng when you add a console."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "chiaki-ng 的设置中没有可用的 PSN 账户 ID，而 Farstick 需要一个账户来保存配对。请先输入你的账户 ID，然后在添加主机时选择“从 chiaki-ng 导入”。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.notImported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not imported"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未导入"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.nothingImported" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing was imported"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未导入任何内容"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.otherProfiles" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld other chiaki-ng profile. Only the default profile is read."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld other chiaki-ng profiles. Only the default profile is read."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld 个其他 chiaki-ng 配置文件。仅读取默认配置文件。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.ownerChosen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to “%(profile)@”, the account you had selected. Play on your home network uses the pairing keys, not the account."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加到你所选的账户“%(profile)@”。在家庭网络中游玩使用的是配对密钥，而不是账户。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.ownerInFile" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to “%(profile)@”, the account saved in chiaki-ng. chiaki-ng does not record which account paired a console, so it may have been a different one. Play on your home network uses the pairing keys, not the account."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加到“%(profile)@”，即 chiaki-ng 中保存的账户。chiaki-ng 不会记录主机由哪个账户配对，因此可能是另一个账户。在家庭网络中游玩使用的是配对密钥，而不是账户。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.passcode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(name)@: its login passcode. Farstick asks for it if the console does."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(name)@：登录密码。主机要求时，Farstick 会询问你。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.reach" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farstick looks for the consoles on your home network, so keep them on or in rest mode. Playing away from home needs a PlayStation sign-in and is not part of the import."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farstick 会在你的家庭网络中查找这些主机，请让主机保持开机或处于休息模式。在外游玩需要登录 PlayStation，不包含在此次导入中。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.readsOnly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farstick only reads chiaki-ng’s settings. Nothing in chiaki-ng changes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farstick 只读取 chiaki-ng 的设置，不会更改 chiaki-ng 中的任何内容。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.ready" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to import"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以导入"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.replaced" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(name)@: an earlier entry for a console that is listed again."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(name)@：该主机较早的条目，列表中后面另有一条。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.tooMany" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld more console in a list that is too long to read."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld more consoles in a list that is too long to read."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "列表过长，另有 %(count)lld 台主机未读取。"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.unknownType" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(name)@: its console type is missing or unknown."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(name)@：主机类型缺失或未知。"
+          }
+        }
+      }
+    },
+    "consoles.chiakiImport.unnamed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unnamed console"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未命名的主机"
+          }
+        }
+      }
+    },
     "consoles.connection.homeNetwork" : {
       "extractionState" : "manual",
       "localizations" : {

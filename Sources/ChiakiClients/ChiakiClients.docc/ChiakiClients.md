@@ -47,6 +47,7 @@ shared and saved files and the system's alerts.
 ### Consoles
 
 - ``ConsolesClient``
+- ``ChiakiNGImportClient``
 
 ### Kakusan
 

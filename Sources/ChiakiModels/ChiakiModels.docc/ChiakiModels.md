@@ -55,6 +55,12 @@ use its types without inheriting a framework or the C++ interoperability mode.
 - ``PairingProgress``
 - ``PairingStep``
 - ``StoredPairing``
+- ``ChiakiNGSettingsFile``
+- ``ChiakiNGImportPreview``
+- ``ChiakiNGImportProblem``
+- ``ChiakiNGImportRequest``
+- ``ChiakiNGImportReport``
+- ``ChiakiNGImportFailure``
 
 ### Progress
 

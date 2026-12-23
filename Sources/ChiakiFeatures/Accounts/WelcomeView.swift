@@ -11,6 +11,9 @@ struct WelcomeView: View {
     /// The screen's action focus.
     let focusedAction: MenuFocusState<String?>.Binding
 
+    /// Shows the consoles paired in chiaki-ng, or `nil` when there are none to import.
+    var importFromChiakiNG: (() -> Void)?
+
     /// Sends what the user chose to the root.
     let send: (RootFeature.Action.View) -> Void
 
@@ -40,6 +43,13 @@ struct WelcomeView: View {
                 send(.chooseAccountID)
             },
         ]
+        if let importFromChiakiNG {
+            choices.append(FlowTileChoice(
+                label: .consolesChiakiImportAction, symbol: "square.and.arrow.down",
+                hint: .consolesChiakiImportHint,
+                focus: "Import from chiaki-ng", perform: importFromChiakiNG
+            ))
+        }
         if KakusanBuild.included {
             choices.append(FlowTileChoice(
                 label: .accountsWelcomeJoinGame, symbol: "person.2.wave.2",

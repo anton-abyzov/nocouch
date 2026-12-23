@@ -118,6 +118,7 @@ remember feature to rename a remembered device.
 - ``FlowPrimaryButton``
 - ``FlowSecondaryButton``
 - ``AddConsoleFeature``
+- ``ChiakiNGImportFeature``
 - ``AccountConsolesFeature``
 - ``DiscoveryFeature``
 - ``AutoConnectFeature``

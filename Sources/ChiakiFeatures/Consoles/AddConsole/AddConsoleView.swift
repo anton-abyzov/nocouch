@@ -22,6 +22,8 @@ public struct AddConsoleView: View {
     public let discovery: DiscoveryFeature.State
     /// The message of the last failed pairing attempt, shown under the mode switch.
     public let failure: LocalizedStringResource?
+    /// Shows the consoles paired in chiaki-ng, or `nil` when there are none to import.
+    public let importFromChiakiNG: (() -> Void)?
     /// Routes controller moves and Back presses to the handlers this screen registers.
     @Environment(\.menuNavigator) var navigator
     /// The focused button, field or console row.
@@ -45,6 +47,7 @@ public struct AddConsoleView: View {
     ///   - store: The add-console feature; the address and generation fields are bound to it.
     ///   - discovery: The shared local-network scan, whose consoles and ranges the automatic mode lists.
     ///   - failure: The message of the last failed pairing attempt, shown under the mode switch.
+    ///   - importFromChiakiNG: Shows the consoles paired in chiaki-ng, or `nil` when there are none.
     ///   - focus: The focused button, field or console row.
     ///   - modeFocus: The focused segment of the mode switch.
     ///   - kindFocus: The focused segment of the manual generation switch.
@@ -53,6 +56,7 @@ public struct AddConsoleView: View {
         store: StoreOf<AddConsoleFeature>,
         discovery: DiscoveryFeature.State,
         failure: LocalizedStringResource?,
+        importFromChiakiNG: (() -> Void)? = nil,
         focus: AddConsoleFocus? = nil,
         modeFocus: AddConsoleMode? = nil,
         kindFocus: RegistrationFlow.ConsoleKind? = nil,
@@ -61,6 +65,7 @@ public struct AddConsoleView: View {
         self.store = store
         self.discovery = discovery
         self.failure = failure
+        self.importFromChiakiNG = importFromChiakiNG
         self.focus = focus
         self.modeFocus = modeFocus
         self.kindFocus = kindFocus
@@ -106,6 +111,14 @@ public struct AddConsoleView: View {
                     focusRow(.mode)
                 }
             )
+            if let importFromChiakiNG {
+                FlowSecondaryButton(
+                    label: .consolesChiakiImportAction,
+                    focus: AddConsoleFocus.importFromChiakiNG,
+                    focusedAction: $focus,
+                    perform: importFromChiakiNG
+                )
+            }
             FlowSecondaryButton(label: .commonBack, focus: AddConsoleFocus.back, focusedAction: $focus) {
                 store.send(.view(.back))
             }
@@ -238,7 +251,8 @@ public struct AddConsoleView: View {
             mode: store.mode,
             layout: psnLayout,
             scanFailed: discovery.phase == .failed,
-            available: availableConsoles
+            available: availableConsoles,
+            offersImport: importFromChiakiNG != nil
         )
         switch rows.neighbour(of: row, going: direction) {
         case .row(let next):
@@ -320,11 +334,13 @@ private struct AddConsoleRows {
     ///   - layout: The PSN picker's focusable rows.
     ///   - scanFailed: Whether the local-network scan failed, which shows its Retry button.
     ///   - available: The scanned consoles the account can pair.
+    ///   - offersImport: Whether importing from chiaki-ng is offered above Back.
     init(
         mode: AddConsoleMode,
         layout: AccountConsolePickerFocus,
         scanFailed: Bool,
-        available: [DiscoveredConsole]
+        available: [DiscoveredConsole],
+        offersImport: Bool
     ) {
         var rows: [AddConsoleView.Row] = [.mode]
         switch mode {
@@ -345,6 +361,9 @@ private struct AddConsoleRows {
             rows += available.map {
                 .control(.discovered($0.id))
             }
+        }
+        if offersImport {
+            rows.append(.control(.importFromChiakiNG))
         }
         rows.append(.control(.back))
         self.rows = rows
@@ -683,6 +702,9 @@ public enum AddConsoleFocus: Hashable {
 
     /// A console on the PSN account, by its device id.
     case psnConsole(Data)
+
+    /// The button that shows the consoles paired in chiaki-ng.
+    case importFromChiakiNG
 
     /// The Back button.
     case back
