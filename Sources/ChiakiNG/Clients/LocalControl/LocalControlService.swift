@@ -1,8 +1,8 @@
 #if os(macOS)
     import AppKit
     import ChiakiModels
-    import FarstickControl
     import Foundation
+    import NoCouchControl
 
     /// Local control as the app's settings see it: the socket server and the input it feeds, both off until the
     /// person turns them on.

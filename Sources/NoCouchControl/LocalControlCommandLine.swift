@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a `farstickctl` command line asks for.
+/// What a `nocouchctl` command line asks for.
 public struct LocalControlCommandLine: Equatable, Sendable {
     /// The thing to do.
     public enum Command: Equatable, Sendable {
@@ -92,14 +92,14 @@ public struct LocalControlCommandLine: Equatable, Sendable {
 
     /// The help text.
     public static let usage = """
-    farstickctl presses controller buttons in the Farstick stream that is playing on this Mac.
-    Turn on "Allow local control" in Farstick's Settings > Controls first.
+    nocouchctl presses controller buttons in the NoCouch stream that is playing on this Mac.
+    Turn on "Allow local control" in NoCouch's Settings > Controls first.
 
     Usage:
-      farstickctl status
-      farstickctl press CONTROL... [--hold MS]
-      farstickctl stick left|right X Y [--hold MS]
-      farstickctl release
+      nocouchctl status
+      nocouchctl press CONTROL... [--hold MS]
+      nocouchctl stick left|right X Y [--hold MS]
+      nocouchctl release
 
     Controls (1 to \(LocalControlLimits.controlsPerPress), pressed together):
       \(LocalControlButton.allCases.map(\.rawValue).joined(separator: " "))
@@ -116,6 +116,6 @@ public struct LocalControlCommandLine: Equatable, Sendable {
       --socket PATH  Use this socket, for an app started with its own data folder.
       --help         Print this text.
 
-    Exit codes: 0 done, 1 refused or cut short, 2 wrong usage, 3 Farstick not reachable.
+    Exit codes: 0 done, 1 refused or cut short, 2 wrong usage, 3 NoCouch not reachable.
     """
 }

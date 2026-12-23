@@ -55,7 +55,7 @@ import Testing
         #expect(AboutReducer.Link.discord.url.absoluteString == "https://discord.gg/tAMbRuwXDH")
         #expect(AboutReducer.Link.leadMaintainer.url.absoluteString == "https://github.com/streetpea")
         #expect(AboutReducer.Link.privacyPolicy.url.absoluteString
-            == "https://github.com/anton-abyzov/farstick/blob/main/PRIVACY.md")
+            == "https://github.com/anton-abyzov/nocouch/blob/main/PRIVACY.md")
     }
 }
 

@@ -9,7 +9,7 @@ let label = arguments.count > 2
 let amber = NSColor(srgbRed: 1, green: 178.0 / 255, blue: 46.0 / 255, alpha: 1)
 let ink = NSColor(srgbRed: 0.055, green: 0.075, blue: 0.10, alpha: 1)
 
-/// Draws the Farstick mark, the same shape as `FarstickMark` in DesignSystem, in a square of the given side.
+/// Draws the NoCouch mark, the same shape as `NoCouchMark` in DesignSystem, in a square of the given side.
 func drawMark(in square: NSRect) {
     let side = square.width
     func point(_ x: CGFloat, _ y: CGFloat) -> NSPoint {

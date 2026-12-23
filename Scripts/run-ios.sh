@@ -4,7 +4,7 @@ project_dir="$(cd "$(dirname "$0")/.." && pwd)"
 configuration="${CONFIGURATION:-debug}"
 swift_command="${SWIFT:-swift}"
 platform="${CHIAKI_PLATFORM:-ios-simulator}"
-bundle_id="${IOS_BUNDLE_ID:-io.github.anton-abyzov.farstick}"
+bundle_id="${IOS_BUNDLE_ID:-io.github.anton-abyzov.nocouch}"
 case "$platform" in
     ios)
         sdk_name=iphoneos
@@ -35,7 +35,7 @@ if [[ "$app_store" == 1 ]]; then
         echo 'CHIAKI_APP_STORE=1 needs CHIAKI_PLATFORM=ios and CONFIGURATION=release' >&2
         exit 1
     fi
-    bundle_id=io.github.anton-abyzov.farstick.appstore
+    bundle_id=io.github.anton-abyzov.nocouch.appstore
     scratch_path="$project_dir/.build/app-store-$platform"
     swift_flags=(-Xswiftc -DCHIAKI_APP_STORE)
 fi
@@ -49,7 +49,7 @@ export CHIAKI_PLATFORM="$platform"
 sdk_path="$(xcrun --sdk "$sdk_name" --show-sdk-path)"
 bin_dir="$("$swift_command" build --package-path "$project_dir" --scratch-path "$scratch_path" \
     --configuration "$configuration" --triple "$triple" --sdk "$sdk_path" "${swift_flags[@]}" --show-bin-path)"
-app_dir="$scratch_path/Farstick.app"
+app_dir="$scratch_path/NoCouch.app"
 rm -rf "$app_dir"
 mkdir -p "$app_dir/Frameworks"
 dependency_prefix="$(python3 "$project_dir/Tools/Dependencies/build.py" "--platform=$platform" --prefix)"
@@ -200,7 +200,7 @@ if [[ "${IOS_IPA:-0}" == 1 ]]; then
     ipa_path="$project_dir/.build/ios/chiaki-ng.ipa"
     rm -rf "$ipa_root" "$ipa_path"
     mkdir -p "$ipa_root/Payload"
-    ditto "$app_dir" "$ipa_root/Payload/Farstick.app"
+    ditto "$app_dir" "$ipa_root/Payload/NoCouch.app"
     ditto -c -k --keepParent "$ipa_root/Payload" "$ipa_path"
     rm -rf "$ipa_root"
     printf 'Built %s\n' "$ipa_path"

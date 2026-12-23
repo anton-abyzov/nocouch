@@ -1,12 +1,12 @@
 # Local control
 
-Local control lets a program on your Mac press controller buttons in the stream that Farstick is playing. It is made for your own use: a script in your shell, or an assistant such as Persi Jarvis that hears "press L3 and R3" and does it once.
+Local control lets a program on your Mac press controller buttons in the stream that NoCouch is playing. It is made for your own use: a script in your shell, or an assistant such as Persi Jarvis that hears "press L3 and R3" and does it once.
 
 It does not automate gameplay. One request is one short press or one short stick push. There are no loops, macros, recordings, timing tricks or screen reading, and there is no way to queue presses for later.
 
 ## Turn it on
 
-1. Open Settings > Controls in Farstick.
+1. Open Settings > Controls in NoCouch.
 2. Turn on **Allow local control**. It is off by default.
 
 Turning it off closes the socket and lets go of everything local control was holding.
@@ -14,18 +14,18 @@ Turning it off closes the socket and lets go of everything local control was hol
 The command is inside the app. To call it by its short name, link it into a folder on your `PATH`:
 
 ```sh
-ln -s /Applications/Farstick.app/Contents/Helpers/farstickctl ~/bin/farstickctl
+ln -s /Applications/NoCouch.app/Contents/Helpers/nocouchctl ~/bin/nocouchctl
 ```
 
 ## Commands
 
 ```sh
-farstickctl status                     # is a stream playing, and does it take input now
-farstickctl press cross                # one press
-farstickctl press l3 r3 --hold 200     # both sticks clicked together for 200 ms
-farstickctl stick left 0 1 --hold 300  # left stick up for 300 ms
-farstickctl release                    # let go of everything local control holds
-farstickctl --help
+nocouchctl status                     # is a stream playing, and does it take input now
+nocouchctl press cross                # one press
+nocouchctl press l3 r3 --hold 200     # both sticks clicked together for 200 ms
+nocouchctl stick left 0 1 --hold 300  # left stick up for 300 ms
+nocouchctl release                    # let go of everything local control holds
+nocouchctl --help
 ```
 
 Controls: `cross circle square triangle up down left right l1 l2 l3 r1 r2 r3 options create ps touchpad`.
@@ -41,7 +41,7 @@ Add `--json` to get the answer as one line of JSON. Use `--socket PATH` when the
 | 0 | Done |
 | 1 | Refused, or let go before the hold ended |
 | 2 | Wrong usage, including a value outside its limits |
-| 3 | Farstick could not be reached: it is not running, local control is off, or another copy of the app has the socket |
+| 3 | NoCouch could not be reached: it is not running, local control is off, or another copy of the app has the socket |
 
 ## Limits
 
@@ -61,15 +61,15 @@ Presses are never saved for later. They are refused, with a reason, when:
 - local control is off;
 - no stream is playing;
 - the stream is reconnecting to the console;
-- the stream is not taking input, because its menu or a panel is open or because Farstick is not the app in front.
+- the stream is not taking input, because its menu or a panel is open or because NoCouch is not the app in front.
 
-The last case matters in a terminal: typing the command puts the terminal in front. To use local control while another app is in front, also turn on **Keep controllers working when Farstick is in the background** in Settings > Controls.
+The last case matters in a terminal: typing the command puts the terminal in front. To use local control while another app is in front, also turn on **Keep controllers working when NoCouch is in the background** in Settings > Controls.
 
 A press that is already held is let go, and its command exits with 1, when the stream loses input, loses its connection or ends, when another client sends `release`, or when the setting is turned off.
 
 ## Safety
 
-- Only processes that run as your macOS user can connect. The socket is a file only you can open (mode 0600, in a folder of mode 0700), and Farstick checks the user of every connection.
+- Only processes that run as your macOS user can connect. The socket is a file only you can open (mode 0600, in a folder of mode 0700), and NoCouch checks the user of every connection.
 - Local control does not listen on the network.
 - Any program that runs as your user can press buttons while the setting is on. This includes buttons that buy, delete or send something on the console. Turn it off when you do not use it.
 - While a client is pressing something, the stream shows a badge that names the controls.
@@ -80,8 +80,8 @@ A press that is already held is let go, and its command exits with 1, when the s
 An agent such as Persi Jarvis should call the command once for each thing the person asks for:
 
 ```sh
-farstickctl status --json
-farstickctl press l3 r3 --json
+nocouchctl status --json
+nocouchctl press l3 r3 --json
 ```
 
 ```json
@@ -101,7 +101,7 @@ Do not retry in a loop when a press is refused. Tell the person the reason.
 
 ## Protocol
 
-`farstickctl` is a thin client. A program can also talk to the socket itself, at `~/Library/Application Support/io.github.anton-abyzov.farstick/control/socket`. Requests and answers are single lines of JSON that end with a newline:
+`nocouchctl` is a thin client. A program can also talk to the socket itself, at `~/Library/Application Support/io.github.anton-abyzov.nocouch/control/socket`. Requests and answers are single lines of JSON that end with a newline:
 
 ```json
 {"version":1,"type":"status"}

@@ -25,7 +25,7 @@ public struct LocalControlSocketError: Error, Equatable, Sendable, CustomStringC
 /// Where the app's control socket lives and how both sides open it.
 public enum LocalControlSocket {
     /// The bundle identifier of the released app.
-    public static let releaseIdentifier = "io.github.anton-abyzov.farstick"
+    public static let releaseIdentifier = "io.github.anton-abyzov.nocouch"
 
     /// The longest socket path in bytes: a Unix address holds 104, one of them for the terminating zero.
     public static let longestPath = MemoryLayout.size(ofValue: sockaddr_un().sun_path) - 1
@@ -153,7 +153,7 @@ public final class LocalControlConnection {
             let connected = try LocalControlSocket.withAddress(path) { connect(descriptor, $0, $1) }
             guard connected == 0 else {
                 throw Self.unreachable(
-                    "Farstick is not answering. Start it and turn on \"Allow local control\" in "
+                    "NoCouch is not answering. Start it and turn on \"Allow local control\" in "
                         + "Settings > Controls."
                 )
             }
@@ -182,7 +182,7 @@ public final class LocalControlConnection {
         write(try LocalControlLine.encode(request))
         guard let line = readLine(),
               let response = try? JSONDecoder().decode(LocalControlResponse.self, from: line) else {
-            throw Self.unreachable("Farstick closed the connection or did not answer.")
+            throw Self.unreachable("NoCouch closed the connection or did not answer.")
         }
         return response
     }

@@ -8,8 +8,8 @@ case "$mode" in
     ipa|upload) ;;
     *) echo 'usage: app-store-ios.sh ipa|upload' >&2; exit 1 ;;
 esac
-bundle_id=io.github.anton-abyzov.farstick.appstore
-app="$project_dir/.build/app-store-ios/Farstick.app"
+bundle_id=io.github.anton-abyzov.nocouch.appstore
+app="$project_dir/.build/app-store-ios/NoCouch.app"
 
 setting() {
     local value="$1" file="$signing_dir/$2"
@@ -101,7 +101,7 @@ codesign --verify --deep --strict --verbose=2 "$app"
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")"
 build="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")"
 mkdir -p "$project_dir/dist" "$work_dir/ipa/Payload"
-ditto "$app" "$work_dir/ipa/Payload/Farstick.app"
+ditto "$app" "$work_dir/ipa/Payload/NoCouch.app"
 package="$project_dir/dist/chiaki-ng-$version-$build-AppStore.ipa"
 rm -f "$package"
 (cd "$work_dir/ipa" && ditto -c -k --sequesterRsrc --keepParent Payload "$package")

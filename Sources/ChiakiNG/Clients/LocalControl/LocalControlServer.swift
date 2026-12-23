@@ -3,8 +3,8 @@
     import ChiakiModels
     import Darwin
     import Dependencies
-    import FarstickControl
     import Foundation
+    import NoCouchControl
 
     /// Listens on the control socket and hands each client's requests to a ``LocalControlSink``.
     ///
@@ -61,7 +61,7 @@
         private let limits: Limits
         private let user: uid_t
         private let sink: any LocalControlSink
-        private let queue = DispatchQueue(label: "io.github.anton-abyzov.farstick.local-control")
+        private let queue = DispatchQueue(label: "io.github.anton-abyzov.nocouch.local-control")
         private var listener: Listener?
         private var clients: [UUID: Client] = [:]
 

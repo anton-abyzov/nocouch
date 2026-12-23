@@ -69,7 +69,7 @@ public struct ChiakiLogo: View {
         } label: {
             Group {
                 #if os(macOS)
-                    FarstickAnimatedMark(isConnecting: isConnecting && !reduceMotion && ambientMotion.isRunning)
+                    NoCouchAnimatedMark(isConnecting: isConnecting && !reduceMotion && ambientMotion.isRunning)
                         .foregroundStyle(.white)
                 #else
                     if reduceMotion {

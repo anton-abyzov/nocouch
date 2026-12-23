@@ -35,7 +35,7 @@ public enum LocalControlLimits {
     }
 }
 
-/// A controller button, by the name the protocol and `farstickctl` use for it.
+/// A controller button, by the name the protocol and `nocouchctl` use for it.
 public enum LocalControlButton: String, Codable, CaseIterable, Sendable {
     /// The face buttons.
     case cross, circle, square, triangle

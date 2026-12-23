@@ -1,24 +1,27 @@
 <p align="center">
-  <img src="docs/images/icon.png" alt="Farstick icon" width="112">
+  <img src="docs/images/icon.png" alt="NoCouch icon" width="112">
 </p>
 
-<h1 align="center">Farstick</h1>
+<h1 align="center">NoCouch</h1>
 
 <p align="center">
-  Play your own PlayStation 5 or PlayStation 4 from a Mac, and click every button on the controller.
+  <strong>Your PS5. Your Mac. No couch.</strong><br>
+  Stream your own PlayStation to your Mac and click every button on the controller, even L3 + R3.
 </p>
 
 <p align="center">
-  <img src="docs/images/controller.png" alt="The Farstick on-screen controller over an empty test picture. L3 is locked down and Cross is pressed." width="860">
+  <img src="docs/images/controller.png" alt="The NoCouch on-screen controller over an empty test picture. L3 is locked down and Cross is pressed." width="860">
 </p>
 
-Farstick is a native Mac remote-play app. It is a modified version of [chiaki-ng-swift](https://github.com/chiaki-ng/chiaki-ng-swift), the chiaki-ng project's own SwiftUI app, based on its commit `a1793d9` and changed in December 2026. The streaming, video, audio, pairing and controller support come from chiaki-ng. Farstick adds the parts that make it easy to set up and drive from a Mac.
+NoCouch is a native Mac remote-play app. It is a modified version of [chiaki-ng-swift](https://github.com/chiaki-ng/chiaki-ng-swift), the chiaki-ng project's own SwiftUI app, based on its commit `a1793d9` and changed in December 2026. The streaming, video, audio, pairing and controller support come from chiaki-ng. NoCouch adds the parts that make it easy to set up and drive from a Mac.
 
-> Farstick is independent and unofficial. It is not affiliated with, endorsed by or supported by Sony Interactive Entertainment or the chiaki-ng project. "PlayStation", "PS5" and "DualSense" are trademarks of Sony Interactive Entertainment.
+> NoCouch is independent and unofficial. It is not affiliated with, endorsed by or supported by Sony Interactive Entertainment or the chiaki-ng project. "PlayStation", "PS5" and "DualSense" are trademarks of Sony Interactive Entertainment.
 
-## What Farstick adds
+> **Early release (0.1.0).** NoCouch has passed its automated tests, but nobody has tried it with a real console yet. If you do, please [say how it went](https://github.com/anton-abyzov/nocouch/issues). See [what has been tested](#what-has-been-tested).
 
-| You want to | chiaki-ng-swift on a Mac | Farstick |
+## What NoCouch adds
+
+| You want to | chiaki-ng-swift on a Mac | NoCouch |
 | --- | --- | --- |
 | Click a controller button with the mouse | The on-screen controller is for iPhone and iPad only | A full controller on the stream: all 18 buttons and both sticks |
 | Press L3 and R3 together | Two keys at once, or a real controller | One click on **L3+R3**, or right-click one button to lock it and click the other |
@@ -43,42 +46,48 @@ To build from source you also need Xcode 27 with the macOS 27 SDK, and Homebrew.
 
 ## Install
 
-There is no public download yet. Build it from source:
+1. Download the `.dmg` from the [latest release](https://github.com/anton-abyzov/nocouch/releases/latest).
+2. Open it and drag NoCouch to Applications.
+3. Open NoCouch. The app is signed with an Apple Developer ID and notarized, so macOS opens it without a security workaround.
+
+Each release lists the SHA-256 of its download.
+
+### Build from source
 
 ```sh
-git clone --recurse-submodules https://github.com/anton-abyzov/farstick.git
-cd farstick
+git clone --recurse-submodules https://github.com/anton-abyzov/nocouch.git
+cd nocouch
 make deps       # Homebrew tools and Swift packages
-make release    # builds .build/Farstick.app
-ditto .build/Farstick.app /Applications/Farstick.app
+make release    # builds .build/NoCouch.app
+ditto .build/NoCouch.app /Applications/NoCouch.app
 ```
 
 The first build also compiles FFmpeg, SDL and the other pinned libraries, so it takes a while. Later builds are much faster.
 
-Without a signing certificate the build is signed ad hoc. It runs on the Mac that built it, but macOS may ask for Keychain and privacy access again after each rebuild. To use your own certificate, set `CHIAKI_CODE_SIGN_IDENTITY` to its name.
+Without a signing certificate your own build is signed ad hoc. It runs on the Mac that built it, but macOS may ask for Keychain and privacy access again after each rebuild. To use your own certificate, set `CHIAKI_CODE_SIGN_IDENTITY` to its name.
 
-Farstick installs beside chiaki-ng. It has its own bundle ID, Keychain item, data folder and `farstick://` links, so your chiaki-ng app and its pairings stay as they are.
+NoCouch installs beside chiaki-ng. It has its own bundle ID, Keychain item, data folder and `nocouch://` links, so your chiaki-ng app and its pairings stay as they are.
 
 ## Set up from scratch
 
 ### If you already use chiaki-ng
 
-1. Open Farstick and choose **Import from chiaki-ng**.
+1. Open NoCouch and choose **Import from chiaki-ng**.
 2. Check the list. It shows what can be imported, and why anything cannot.
 3. Click **Import**.
 
-Farstick reads chiaki-ng's default profile and changes nothing in it. Pairing keys are never written to the log.
+NoCouch reads chiaki-ng's default profile and changes nothing in it. Pairing keys are never written to the log.
 
 ### If this is your first remote-play app
 
 1. **On the console,** turn on Remote Play. On PS5: Settings → System → Remote Play → Enable Remote Play. To wake the console from the Mac, also allow it to stay connected to the internet and be turned on from the network in rest mode.
-2. **In Farstick,** add your account. **PSN account** signs you in with a phone or browser, and is needed to play away from home. **Base64 PSN ID** uses only your account ID, for play on your home network.
+2. **In NoCouch,** add your account. **PSN account** signs you in with a phone or browser, and is needed to play away from home. **Base64 PSN ID** uses only your account ID, for play on your home network.
 3. **Find your console.** Keep both devices on the same network. If the console is not listed, choose **Manual entry** and type its IP address.
 4. **On the PS5,** open Settings → System → Remote Play → Link Device. On a PS4: Settings → Remote Play Connection Settings → Add Device.
-5. **In Farstick,** type the eight-digit PIN and choose **Pair console**. Use the same PlayStation account on both sides.
+5. **In NoCouch,** type the eight-digit PIN and choose **Pair console**. Use the same PlayStation account on both sides.
 6. Select the console to start the stream.
 
-A console runs one Remote Play session at a time. Close chiaki-ng or the official app before you start Farstick.
+A console runs one Remote Play session at a time. Close chiaki-ng or the official app before you start NoCouch.
 
 ## Use the controller
 
@@ -123,17 +132,17 @@ Change any key in Settings → Controls. chiaki-ng's Standard layout is there to
 Turn on Settings → Controls → **Allow local control**, then:
 
 ```sh
-/Applications/Farstick.app/Contents/Helpers/farstickctl status
-/Applications/Farstick.app/Contents/Helpers/farstickctl press l3 r3 --hold 200
+/Applications/NoCouch.app/Contents/Helpers/nocouchctl status
+/Applications/NoCouch.app/Contents/Helpers/nocouchctl press l3 r3 --hold 200
 ```
 
-Presses count only while the stream has input. A command typed in a terminal puts the terminal in front, so also turn on **Keep controllers working when Farstick is in the background**.
+Presses count only while the stream has input. A command typed in a terminal puts the terminal in front, so also turn on **Keep controllers working when NoCouch is in the background**.
 
-A voice agent such as Persi Jarvis can run the same command when you ask it to press something. It is off by default, works only for your macOS user on this Mac, and holds a control for 5 seconds at most. There are no macros, loops or recordings. Farstick provides the command; it does not include a voice agent. See [docs/local-control.md](docs/local-control.md).
+A voice agent such as Persi Jarvis can run the same command when you ask it to press something. It is off by default, works only for your macOS user on this Mac, and holds a control for 5 seconds at most. There are no macros, loops or recordings. NoCouch provides the command; it does not include a voice agent. See [docs/local-control.md](docs/local-control.md).
 
 ## What has been tested
 
-Checked on December 23, 2026, on one Apple silicon Mac with macOS 27.3. App version: commit `6a8b438`.
+Checked on December 23, 2026, on one Apple silicon Mac with macOS 27.3. Until 0.1.0 the app was called Farstick, and some checks were made under that name.
 
 **Not tested yet: a real console.** No PlayStation answered on the network during testing, so pairing, streaming, button presses reaching a game, input delay and importing a real chiaki-ng pairing have not been tried with this app.
 
@@ -145,22 +154,22 @@ Checked on December 23, 2026, on one Apple silicon Mac with macOS 27.3. App vers
 | Menu-focus tests, inherited from chiaki-ng-swift | 251 tests | 15 failed. 14 of them also fail in unmodified chiaki-ng-swift on this Mac. The other was a timing fault in the test itself, now fixed |
 | Build from a clean checkout | `make release` on a Mac | Pass |
 | Install beside chiaki-ng | Real app: started from Applications and quit | Pass. chiaki-ng's app and settings file were unchanged |
-| Local control off by default | Real app: `farstickctl` run while it was open | Refused, as it should be |
+| Local control off by default | Real app: `nocouchctl` run while it was open | Refused, as it should be |
 | Signature | `codesign --verify --deep --strict` | Pass with an Apple Development certificate. `spctl` rejects it, because the app has no Developer ID and is not notarized |
 
 ## Limitations
 
-- chiaki-ng-swift is a young beta that changes often, and Farstick inherits its open issues.
+- chiaki-ng-swift is a young beta that changes often, and NoCouch inherits its open issues.
 - With one pointer you can click one thing at a time. Lock buttons for chords, or use keys or a real controller for fast action.
 - Import covers chiaki-ng's default profile, not its other profiles, login passcodes or settings. Playing away from home needs a PlayStation sign-in.
 - While another app is in front, keyboard and mouse do not reach the stream.
-- Some games and scenes block Remote Play. Farstick does not work around that.
-- Apple silicon only. The iPhone and iPad code from upstream is still in the repository, but Farstick does not build or test it.
+- Some games and scenes block Remote Play. NoCouch does not work around that.
+- Apple silicon only. The iPhone and iPad code from upstream is still in the repository, but NoCouch does not build or test it.
 
 ## Development
 
 ```sh
-make run          # debug build with its own identity, "Farstick Debug"
+make run          # debug build with its own identity, "NoCouch Debug"
 make test-swift   # Swift tests
 make test-core    # native core tests
 make lint         # formatting, documentation and strings
@@ -170,12 +179,12 @@ Swift modules keep their `Chiaki*` names, so changes from upstream merge cleanly
 
 ## Credits and license
 
-Farstick stands on the work of others:
+NoCouch stands on the work of others:
 
 - [chiaki-ng](https://github.com/streetpea/chiaki-ng), [chiaki-ng-swift](https://github.com/chiaki-ng/chiaki-ng-swift) and [chiaki-ng-core](https://github.com/chiaki-ng/chiaki-ng-core), by Street Pea and the [chiaki-ng contributors](Assets/Licenses/Attributions/chiaki-ng-CONTRIBUTORS.txt)
 - [Chiaki](https://git.sr.ht/~thestr4ng3r/chiaki), by Florian Märkl
 - The projects that chiaki-ng-swift thanks: [Pylux](https://github.com/ForWard-Technologies-LLC/Pylux), [Cloudpad](https://github.com/Chazq2023/CloudPad-Android), [DS5Dongle](https://github.com/awalol/DS5Dongle), [DS5Bridge](https://github.com/SundayMoments/DS5_Bridge) and [Zacksly](https://zacksly.itch.io/ps5-button-icons-and-controls)
 
-Farstick is licensed under the GNU Affero General Public License, version 3 or later, with the OpenSSL permission that chiaki-ng grants. See [LICENSE](LICENSE). The app-store permission in that file belongs to the chiaki-ng maintainers and does not cover Farstick. Other notices are in [Assets/Licenses](Assets/Licenses).
+NoCouch is licensed under the GNU Affero General Public License, version 3 or later, with the OpenSSL permission that chiaki-ng grants. See [LICENSE](LICENSE). The app-store permission in that file belongs to the chiaki-ng maintainers and does not cover NoCouch. Other notices are in [Assets/Licenses](Assets/Licenses).
 
-Please report Farstick problems here, not to chiaki-ng.
+Please report NoCouch problems here, not to chiaki-ng.

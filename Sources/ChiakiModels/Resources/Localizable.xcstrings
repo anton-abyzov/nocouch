@@ -3172,13 +3172,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick can’t open %(url)@. Use farstick://stream/<console>."
+            "value" : "NoCouch can’t open %(url)@. Use nocouch://stream/<console>."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Farstick 无法打开 %(url)@。请使用 farstick://stream/<console>。"
+            "value" : "NoCouch 无法打开 %(url)@。请使用 nocouch://stream/<console>。"
           }
         }
       }

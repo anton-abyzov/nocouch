@@ -20,9 +20,9 @@ public struct LocalControlError: Error, Codable, Equatable, Sendable {
         case interrupted = "interrupted"
         /// Too many clients are connected, or the client sent a request before the last one was answered.
         case busy = "busy"
-        /// The app could not be reached; only `farstickctl` reports it.
+        /// The app could not be reached; only `nocouchctl` reports it.
         case notReachable = "not_reachable"
-        /// The command line was not understood; only `farstickctl` reports it.
+        /// The command line was not understood; only `nocouchctl` reports it.
         case usage = "usage"
     }
 
