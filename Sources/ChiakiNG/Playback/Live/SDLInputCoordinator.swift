@@ -483,6 +483,10 @@ extension SDLInputCoordinator {
                 || (event.instance != navigationDevice && event.instance != device) {
                 secondaryEvents.append(event)
             }
+            if Self.isDeliberate(event) {
+                // Neither macOS nor iOS counts controller input as the person being there
+                DisplayAwakeAssertion.controllerActivity(at: now)
+            }
             if process(event, now: now) {
                 forwardedEvents.append(event)
             }
