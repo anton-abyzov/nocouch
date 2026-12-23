@@ -94,6 +94,33 @@ import Testing
         #expect(disk.range(of: Data(repeating: 0x5A, count: 16)) == nil)
     }
 
+    @Test func aKnownConsoleIsNeverTakenForAnotherOnTheSameAddress() throws {
+        let fixture = try TestDatabase()
+        try fixture.addProfile(account)
+        let repository = ConsoleRepository(database: fixture.database)
+        for (index, name) in ["0a0b0c0d0e0f", "0a0b0c0d0e10"].enumerated() {
+            let console = try hardware(name)
+            try repository.save(StoredConsole(
+                hardwareID: console, firmware: .ps5, name: name, nameSource: .pairing, address: "192.0.2.4"
+            ))
+            let key = UInt8(index + 1)
+            try repository.save(#require(fixture.pairing(account: account, console: console, keys: (key, key))))
+        }
+        let listed = try repository.registeredConsoles()
+        #expect(listed.count == 2)
+        for console in listed {
+            let target = try repository.playTarget(
+                profile: console.accountID, address: "192.0.2.4", console: console.id
+            )
+            #expect(target.name == console.name)
+        }
+        // One that was unpaired meanwhile is not found, although others share its address
+        let profile = try #require(listed.first?.accountID)
+        #expect(throws: (any Error).self) {
+            try repository.playTarget(profile: profile, address: "192.0.2.4", console: UUID())
+        }
+    }
+
     @Test func savingAPairingAgainReplacesItsKeys() throws {
         let fixture = try TestDatabase()
         try fixture.addProfile(account)

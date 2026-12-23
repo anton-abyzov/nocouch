@@ -90,6 +90,11 @@ public struct VirtualGamepadFeature {
         public init() {
         }
 
+        /// Whether a press or a drag counts. A pointer can still reach the gamepad while it fades away.
+        var takesInput: Bool {
+            presence != .hidden && !yieldsToOverlay
+        }
+
         /// Whether the gamepad gives way to an open stream menu panel or a blocking overlay.
         public var yieldsToOverlay: Bool {
             switch streamMenu {
@@ -119,6 +124,8 @@ public struct VirtualGamepadFeature {
         case preferred(VirtualGamepadPresence)
         /// Every held control and stick should be released.
         case releasedAll
+        /// Every locked control and stick should be released, and what the pointer or a quick action holds kept.
+        case unlockedAll
         /// The stream's input lent the gamepad its virtual touchpad.
         case touchpadAttached
         /// The stream's input took its virtual touchpad back, which returns the gamepad to the saved presence.
@@ -202,6 +209,9 @@ public struct VirtualGamepadFeature {
     private func apply(_ action: Action, to state: inout State) -> Effect<Action> {
         switch action {
         case .pressed(let control, let down):
+            guard !down || state.takesInput else {
+                return .none
+            }
             var effects = [use(&state)]
             if Self.secondaryControls.contains(control) {
                 effects.append(reveal(&state))
@@ -215,8 +225,7 @@ public struct VirtualGamepadFeature {
             settle(control, in: &state)
             return .merge(effects)
         case .moved(let stick, let x, let y):
-            // A drag can outlast the gamepad while it fades away
-            guard state.presence != .hidden, !state.yieldsToOverlay else {
+            guard state.takesInput else {
                 return .none
             }
             state.lockedSticks.remove(stick)
@@ -248,6 +257,17 @@ public struct VirtualGamepadFeature {
             return .none
         case .releasedAll:
             releaseEverything(&state)
+            return .none
+        case .unlockedAll:
+            for stick in state.lockedSticks {
+                state.pad.release(stick)
+            }
+            state.lockedSticks.removeAll()
+            let locked = state.locked
+            state.locked.removeAll()
+            for control in locked {
+                settle(control, in: &state)
+            }
             return .none
         case .touchpadAttached:
             state.touchpadAttached = true
@@ -299,7 +319,7 @@ public struct VirtualGamepadFeature {
             state.usedJustNow = false
             return .none
         case .lockToggled(let control):
-            guard !state.yieldsToOverlay else {
+            guard state.takesInput else {
                 return .none
             }
             if state.locked.remove(control) == nil {
@@ -308,6 +328,9 @@ public struct VirtualGamepadFeature {
             settle(control, in: &state)
             return use(&state)
         case .stickLocked(let stick):
+            guard state.takesInput else {
+                return .none
+            }
             let pad = state.pad.state
             let moved = stick == .left
                 ? pad.leftX != 0 || pad.leftY != 0

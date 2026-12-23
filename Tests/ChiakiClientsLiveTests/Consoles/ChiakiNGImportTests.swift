@@ -276,6 +276,9 @@ extension AccountServiceResetTests {
                 #expect(throws: PersistenceError.self) {
                     try consoles.playTarget(profile: UUID(), address: listed.address, console: listed.id)
                 }
+                #expect(throws: PersistenceError.self) {
+                    try consoles.playTarget(profile: profile.id, address: listed.address, console: UUID())
+                }
             }
         }
 

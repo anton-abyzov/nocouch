@@ -205,3 +205,40 @@ private let releases: [VirtualGamepadFeature.Action] = [
     // Show or hide the controller, and Release Everything
     #expect(!letters.contains("K") && !letters.contains("0"))
 }
+
+@MainActor @Test func aFadingControllerTakesNoPressOrLock() async {
+    let link = VirtualGamepadLink()
+    let store = await mountedPad(link: link)
+    await store.send(.preferred(.hidden))
+    await store.send(.pressed(.cross, down: true))
+    await store.send(.lockToggled(.leftStickButton))
+    #expect(link.pad == ControllerState())
+    #expect(store.state.locked.isEmpty && store.state.pointerHeld.isEmpty)
+    await store.skipInFlightEffects(strict: false)
+}
+
+@MainActor @Test func regainingInputDropsLocksAndKeepsTheClickThatBroughtItBack() async {
+    let link = VirtualGamepadLink()
+    let store = await mountedPad(link: link)
+    await store.send(.lockToggled(.leftStickButton))
+    await store.send(.moved(.right, x: 1, y: 0))
+    await store.send(.stickLocked(.right))
+    await store.send(.pressed(.cross, down: true))
+    await store.send(.unlockedAll)
+    #expect(store.state.locked.isEmpty && store.state.lockedSticks.isEmpty)
+    #expect(store.state.pad.holds(.cross) && !store.state.pad.holds(.leftStickButton))
+    #expect(link.pad.rightX == 0)
+    await store.skipInFlightEffects(strict: false)
+}
+
+@MainActor @Test func aPressLetGoOnPauseDoesNotComeBackForItsMinimumHold() async {
+    let clock = ContinuousClock.now
+    let link = VirtualGamepadLink { clock }
+    let store = await mountedPad(link: link)
+    await store.send(.pressed(.cross, down: true))
+    #expect(link.take().buttons != 0)
+    await store.send(.releasedAll)
+    link.discardMissed()
+    #expect(link.take() == ControllerState())
+    await store.skipInFlightEffects(strict: false)
+}

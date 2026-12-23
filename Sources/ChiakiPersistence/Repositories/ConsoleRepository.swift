@@ -146,13 +146,14 @@ public final class ConsoleRepository: ConsoleStoring {
         }
     }
 
-    /// The console and account a profile streams to, found by the console's id, its address or PSN's device id.
+    /// The console and account a profile streams to, found by the console's id, or without one by its address or
+    /// PSN's device id.
     ///
     /// - Parameters:
     ///   - profile: The paired profile's id.
     ///   - address: The console's last address, used when `remoteDeviceID` is `nil`.
     ///   - remoteDeviceID: PSN's identifier for the console.
-    ///   - console: The console's row id, if known, which is matched first.
+    ///   - console: The console's row id, if known. Nothing else is matched then.
     /// - Returns: The play target.
     /// - Throws: ``PersistenceError/invalidInput`` when no such pairing is saved.
     public func playTarget(

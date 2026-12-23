@@ -112,7 +112,12 @@ def extract(bundle, staging):
         if not inside or not (member.isfile() or member.isdir() or member.issym() or member.islnk()):
             raise SystemExit(f"Refusing to unpack {member.name}: it points outside the archive")
         # One at a time, so that the next check follows the links that are already on disk
+        member.mode &= 0o755
         bundle.extract(member, staging)
+    # A link can point through one that came after it, so look again now that all of them are there
+    for path in staging.rglob("*"):
+        if path.is_symlink() and root not in (path.resolve(), *path.resolve().parents):
+            raise SystemExit(f"Refusing to use {path.relative_to(staging)}: it points outside the archive")
 
 
 def unpacked(archive, staging):

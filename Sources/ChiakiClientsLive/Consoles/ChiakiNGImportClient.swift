@@ -59,12 +59,11 @@ public enum ChiakiNGSettingsReader {
     /// The largest file read, in bytes. The settings are a few kilobytes.
     static let maximumSize = 4 * 1024 * 1024
 
-    /// Where chiaki-ng keeps its settings for this user.
+    /// Where chiaki-ng keeps its settings for this user, or a file that is not there in a test process.
     ///
     /// `UserDefaults(suiteName:)` is not used: it could make this app a writer of the other app's domain.
     public static var defaultFile: URL {
-        URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)
-            .appendingPathComponent("Library/Preferences/com.chiaki.Chiaki.plist", isDirectory: false)
+        UserData.current.chiakiNGSettings
     }
 
     /// Reads the file.

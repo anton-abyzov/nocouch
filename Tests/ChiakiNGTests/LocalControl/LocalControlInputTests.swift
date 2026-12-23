@@ -298,8 +298,12 @@ private func bits(_ controls: PlayStationControl...) -> UInt32 {
         #expect(!sent.actions.contains(.releasedAll))
         players.change(to: .suspended)
         #expect(sent.actions.filter { $0 == .releasedAll }.count == 1)
+        #expect(sent.actions.last == .releasedAll)
         players.change(to: .active)
         #expect(sent.actions.filter { $0 == .releasedAll }.count == 1)
+        #expect(sent.actions.last == .unlockedAll)
+        players.stop()
+        #expect(sent.actions.last == .releasedAll)
     }
 
     @MainActor private final class Sent {

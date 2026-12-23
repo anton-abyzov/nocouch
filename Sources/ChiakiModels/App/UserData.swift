@@ -31,6 +31,9 @@ public struct UserData: Equatable, Sendable {
     /// The folder for caches that can be rebuilt.
     public let caches: URL
 
+    /// The settings file of chiaki-ng, another app, which is only ever read, and only to import its consoles.
+    public let chiakiNGSettings: URL
+
     /// Where the encryption key is kept.
     public let keys: Keys
 
@@ -44,10 +47,11 @@ public struct UserData: Equatable, Sendable {
         support.appendingPathComponent("Catalog", isDirectory: true)
     }
 
-    private init(support: URL, logs: URL, caches: URL, keys: Keys) {
+    private init(support: URL, logs: URL, caches: URL, chiakiNGSettings: URL, keys: Keys) {
         self.support = support
         self.logs = logs
         self.caches = caches
+        self.chiakiNGSettings = chiakiNGSettings
         self.keys = keys
     }
 
@@ -62,19 +66,22 @@ public struct UserData: Equatable, Sendable {
             throw Refusal.harnessProcess
         }
         let files = FileManager.default
+        let library = try files.url(
+            for: .libraryDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+        )
         return Self(
             support: try files.url(
                 for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
             )
             .appendingPathComponent(AppIdentity.bundleIdentifier, isDirectory: true),
-            logs: try files.url(
-                for: .libraryDirectory, in: .userDomainMask, appropriateFor: nil, create: true
-            )
-            .appendingPathComponent("Logs/\(AppIdentity.bundleIdentifier)", isDirectory: true),
+            logs: library.appendingPathComponent("Logs/\(AppIdentity.bundleIdentifier)", isDirectory: true),
             caches: try files.url(
                 for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true
             )
             .appendingPathComponent(AppIdentity.bundleIdentifier, isDirectory: true),
+            chiakiNGSettings: library.appendingPathComponent(
+                "Preferences/com.chiaki.Chiaki.plist", isDirectory: false
+            ),
             keys: .keychain
         )
     }
@@ -89,7 +96,10 @@ public struct UserData: Equatable, Sendable {
     /// - Throws: The error ``live(in:)`` throws.
     public static func directory(_ support: URL, in process: HostProcess = .current) throws -> Self {
         let live = try live(in: process)
-        return Self(support: support, logs: live.logs, caches: live.caches, keys: live.keys)
+        return Self(
+            support: support, logs: live.logs, caches: live.caches, chiakiNGSettings: live.chiakiNGSettings,
+            keys: live.keys
+        )
     }
 
     /// A fresh location under the temporary directory, with the key in memory.
@@ -103,6 +113,7 @@ public struct UserData: Equatable, Sendable {
             support: root.appendingPathComponent("Support", isDirectory: true),
             logs: root.appendingPathComponent("Logs", isDirectory: true),
             caches: root.appendingPathComponent("Caches", isDirectory: true),
+            chiakiNGSettings: root.appendingPathComponent("chiaki-ng.plist", isDirectory: false),
             keys: .memory
         )
     }

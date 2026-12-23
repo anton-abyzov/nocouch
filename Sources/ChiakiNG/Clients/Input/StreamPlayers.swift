@@ -121,6 +121,7 @@ final class StreamPlayers {
     /// Stops the input, before the stream's coordinator attachment is released.
     func stop() {
         phase = .stopped
+        environment.sendVirtualGamepad(.releasedAll)
         #if os(macOS)
             environment.localControl.detach(ObjectIdentifier(self))
         #endif
@@ -255,11 +256,11 @@ final class StreamPlayers {
         logger.enqueue(.controllerDiagnostic(message))
         phase = next
         overlay.interrupt()
-        if next != .active {
-            // Not on the way back: a click that brings the window forward, or a choice from the menu bar, presses
-            // just before the stream has input again
-            environment.sendVirtualGamepad(.releasedAll)
-        }
+        // A click that brings the window forward, or a choice from the menu bar, presses just before the stream has
+        // input again, so only locks go then: a right click can set one while another app is in front
+        environment.sendVirtualGamepad(next == .active
+            ? .unlockedAll
+            : .releasedAll)
         #if os(macOS)
             environment.localControl.follow(ObjectIdentifier(self), active: next == .active)
         #endif

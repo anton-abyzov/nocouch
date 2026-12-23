@@ -18,6 +18,7 @@ public struct FocusableSegments<Value: Hashable>: View {
     @Environment(\.screenLayout) private var layout
     @MenuFocusState private var internalFocus: Value?
     @State private var hostWindow: PlatformWindow?
+    @State private var chosen: Value?
 
     /// Creates the control.
     ///
@@ -68,6 +69,12 @@ public struct FocusableSegments<Value: Hashable>: View {
             value: selection
         )
         .onChange(of: selection) { _, option in
+            // Saved settings that finish loading change the selection too, and must not pull the focus here
+            let follows = externalFocus != nil || focusedOption != nil || chosen == option
+            chosen = nil
+            guard follows else {
+                return
+            }
             focusedOption = nil
             DispatchQueue.main.async {
                 if selection == option {
@@ -82,7 +89,7 @@ public struct FocusableSegments<Value: Hashable>: View {
 
     private func segment(_ option: Value) -> some View {
         Button {
-            selection = option
+            choose(option)
         } label: {
             Text(title(option))
                 .font(.callout.weight(.medium))
@@ -100,7 +107,7 @@ public struct FocusableSegments<Value: Hashable>: View {
         .focusWithoutGrowth()
         .menuFocused(focusBinding, equals: option)
         .onMenuKeyPress(keys: [.return, .space], phases: .down) { _ in
-            selection = option
+            choose(option)
             return .handled
         }
         .onMenuKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow], phases: .down) { press in
@@ -126,6 +133,13 @@ public struct FocusableSegments<Value: Hashable>: View {
             return Color.primary.opacity(0.14)
         }
         return .clear
+    }
+
+    private func choose(_ option: Value) {
+        chosen = option == selection
+            ? nil
+            : option
+        selection = option
     }
 
     private func move(from option: Value, direction: MenuMoveDirection) {
