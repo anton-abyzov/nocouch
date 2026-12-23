@@ -71,9 +71,12 @@ public struct LocalControlPress: Equatable, Sendable {
         for name in names {
             guard let control = LocalControlButton(rawValue: name) else {
                 let known = LocalControlButton.allCases.map(\.rawValue).joined(separator: ", ")
+                // Scalars, not characters: one character can be kilobytes of combining marks, and the answer has
+                // to stay inside `lineBytes`
+                let shown = String(name.unicodeScalars.prefix(40))
                 throw LocalControlError(
                     .invalidRequest,
-                    "There is no control called \"\(name.prefix(40))\". The controls are \(known)."
+                    "There is no control called \"\(shown)\". The controls are \(known)."
                 )
             }
             if !controls.contains(control) {

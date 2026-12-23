@@ -46,6 +46,7 @@
         @Environment(\.localControlActivity) private var activity
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var visible = false
+        @State private var seen: Int?
 
         /// How long the badge stays after the last control is let go.
         static let linger = Duration.milliseconds(1500)
@@ -73,9 +74,13 @@
             .allowsHitTesting(false)
             .animation(AppMotion.animation(reduced: reduceMotion), value: visible)
             .task(id: activity.changes) {
-                if !activity.held.isEmpty {
+                // A press can start and end between two updates of the view; the count still tells that it was there
+                let acted = !activity.held.isEmpty || (seen != nil && seen != activity.changes)
+                seen = activity.changes
+                if acted {
                     visible = true
-                } else if visible {
+                }
+                if activity.held.isEmpty, visible {
                     try? await Task.sleep(for: Self.linger)
                     if !Task.isCancelled {
                         visible = false

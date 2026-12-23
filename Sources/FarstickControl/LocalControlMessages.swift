@@ -102,11 +102,16 @@ public enum LocalControlRequest: Equatable, Sendable {
         } catch let DecodingError.keyNotFound(key, _) {
             throw LocalControlError(.malformed, "The request has no \"\(key.stringValue)\".")
         } catch let DecodingError.typeMismatch(_, context) where !context.codingPath.isEmpty {
-            let field = context.codingPath[0].stringValue
-            throw LocalControlError(.malformed, "The request's \"\(field)\" has the wrong type.")
+            throw Self.mistyped(context.codingPath[0].stringValue)
+        } catch let DecodingError.valueNotFound(_, context) where !context.codingPath.isEmpty {
+            throw Self.mistyped(context.codingPath[0].stringValue)
         } catch {
             throw LocalControlError(.malformed, "The request is not one line of valid JSON.")
         }
+    }
+
+    private static func mistyped(_ field: String) -> LocalControlError {
+        LocalControlError(.malformed, "The request's \"\(field)\" has the wrong type.")
     }
 
     /// How long the action holds, in milliseconds, or 0 for a request that holds nothing.
@@ -145,8 +150,17 @@ extension LocalControlRequest: Codable {
             )
         }
         let type = try values.decode(String.self, forKey: .type)
-        let hold = try values.decodeIfPresent(Int.self, forKey: .holdMilliseconds)
-            ?? LocalControlLimits.defaultHoldMilliseconds
+        // Read as a Double, because the decoder reports a fraction in an Int field as invalid JSON
+        let milliseconds = try values.decodeIfPresent(Double.self, forKey: .holdMilliseconds)
+            ?? Double(LocalControlLimits.defaultHoldMilliseconds)
+        guard let hold = Int(exactly: milliseconds) else {
+            throw LocalControlError(
+                .invalidRequest,
+                "A hold must be a whole number of milliseconds from "
+                    + "\(LocalControlLimits.holdMilliseconds.lowerBound) to "
+                    + "\(LocalControlLimits.holdMilliseconds.upperBound)."
+            )
+        }
         switch Kind(rawValue: type) {
         case .status:
             self = .status

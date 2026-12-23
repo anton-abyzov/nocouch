@@ -187,8 +187,7 @@ private let press = "{\"version\":1,\"type\":\"press\",\"controls\":[\"l3\",\"r3
     }
 
     private func exit(of process: Process) async -> Int32 {
-        nonisolated(unsafe) let process = process
-        return await offMain {
+        await offMain {
             process.waitUntilExit()
             return process.terminationStatus
         }
@@ -220,6 +219,49 @@ private let press = "{\"version\":1,\"type\":\"press\",\"controls\":[\"l3\",\"r3
         }
         #expect(answer?.status?.streaming == false)
         service.stop()
+    }
+
+    @Test func turningTheServiceOffMidHoldTellsTheClientWhy() async throws {
+        let input = LocalControlInput()
+        let service = LocalControlService(input: input) { [socket] in socket }
+        service.apply(enabled: true)
+        let stream = ObjectIdentifier(self)
+        input.attach(stream)
+        input.follow(stream, active: true)
+        let path = socket.path
+        #expect(await eventually { FileManager.default.fileExists(atPath: path) })
+        async let answer = offMain {
+            try? LocalControlConnection(path: path)
+                .send(.press(try LocalControlPress(["cross"], holdMilliseconds: 5000)))
+        }
+        #expect(await eventually { input.take().buttons != 0 })
+        service.apply(enabled: false)
+        #expect(input.take() == ControllerState())
+        #expect(await answer?.error?.code == .interrupted)
+        #expect(await eventually { !FileManager.default.fileExists(atPath: path) })
+    }
+
+    @Test func clientsThatHangUpBeforeTheirAnswerDoNoHarm() async throws {
+        let server = LocalControlServer(socket: socket, sink: FakeSink())
+        #expect(await start(server) == nil)
+        // More than the connection limit, so that both kinds of answer meet a closed socket. Without
+        // SO_NOSIGPIPE on every accepted socket the first of them would end this process
+        for _ in 0..<40 {
+            guard let client = try? RawClient(socket.path) else {
+                continue
+            }
+            client.send("hello\n")
+            client.hangUp()
+        }
+        let path = socket.path
+        var ok = false
+        for _ in 0..<50 where !ok {
+            ok = await offMain {
+                (try? LocalControlConnection(path: path).send(.status))?.ok == true
+            }
+        }
+        #expect(ok)
+        server.stopAndWait()
     }
 
     @Test func aClientThatDisconnectsMidHoldIsReported() async throws {

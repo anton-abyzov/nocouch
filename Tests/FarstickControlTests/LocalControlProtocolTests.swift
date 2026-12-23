@@ -89,6 +89,39 @@ private func code(_ line: String) -> LocalControlError.Code? {
     #expect(code(#"{"version":1,"type":"status"}"# + String(repeating: " ", count: 4096)) == .malformed)
 }
 
+@Test func aBadFieldIsNamedInsteadOfCalledInvalidJSON() {
+    for line in [
+        #"{"version":1,"type":"press","controls":["ps"],"holdMilliseconds":120.5}"#,
+        #"{"version":1,"type":"press","controls":["ps"],"holdMilliseconds":1e30}"#
+    ] {
+        #expect {
+            try request(line)
+        } throws: { error in
+            (error as? LocalControlError)?.code == .invalidRequest
+                && (error as? LocalControlError)?.reason.contains("whole number") == true
+        }
+    }
+    #expect {
+        try request(#"{"version":1,"type":"press","controls":null}"#)
+    } throws: { error in
+        (error as? LocalControlError)?.reason.contains("controls") == true
+    }
+}
+
+@Test func theAnswerToAHugeControlNameStillFitsALine() throws {
+    let name = "x" + String(repeating: "\u{0301}", count: 1900)
+    let line = Data(#"{"version":1,"type":"press","controls":["\#(name)"]}"#.utf8)
+    #expect(line.count <= LocalControlLimits.lineBytes)
+    do {
+        _ = try LocalControlRequest(line: line)
+        Issue.record("The name was accepted")
+    } catch let error as LocalControlError {
+        #expect(error.code == .invalidRequest)
+        #expect(try LocalControlLine.encode(LocalControlResponse(error: error)).count
+            <= LocalControlLimits.lineBytes)
+    }
+}
+
 @Test func responsesCarryTheirStatusOrTheirError() throws {
     let status = LocalControlStatus(streaming: true, acceptsInput: false, reason: "A menu is open.", held: ["l3"])
     for sent in [

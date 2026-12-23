@@ -53,4 +53,8 @@ import Testing
     #expect(try await picture().tiffRepresentation != empty)
     try await Task.sleep(for: LocalControlBadge.linger)
     #expect(try await picture().tiffRepresentation == empty)
+    // A press that starts and ends before the view updates is still shown
+    activity.show([.cross])
+    activity.show([])
+    #expect(try await picture().tiffRepresentation != empty)
 }

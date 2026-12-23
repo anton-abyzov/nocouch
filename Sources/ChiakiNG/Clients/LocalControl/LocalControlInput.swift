@@ -170,6 +170,12 @@
             return merged
         }
 
+        /// Refuses a request at once, or holds its controls and answers when the hold is over.
+        ///
+        /// - Parameters:
+        ///   - request: The request, already checked against its limits.
+        ///   - client: The connection that sent it.
+        ///   - answer: Called once with the result.
         func handle(
             _ request: LocalControlRequest,
             from client: UUID,
@@ -218,6 +224,9 @@
             }
         }
 
+        /// Ends the holds of a client whose connection ended, and no other client's.
+        ///
+        /// - Parameter client: The connection that ended.
         func disconnected(_ client: UUID) {
             release("The client disconnected.") { $0.client == client }
         }
