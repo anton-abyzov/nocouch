@@ -4,7 +4,7 @@ project_dir="$(cd "$(dirname "$0")/.." && pwd)"
 configuration="${CONFIGURATION:-debug}"
 swift_command="${SWIFT:-swift}"
 platform="${CHIAKI_PLATFORM:-ios-simulator}"
-bundle_id="${IOS_BUNDLE_ID:-io.github.chiaki-ng.chiaki-ng}"
+bundle_id="${IOS_BUNDLE_ID:-io.github.anton-abyzov.farstick}"
 case "$platform" in
     ios)
         sdk_name=iphoneos
@@ -35,7 +35,7 @@ if [[ "$app_store" == 1 ]]; then
         echo 'CHIAKI_APP_STORE=1 needs CHIAKI_PLATFORM=ios and CONFIGURATION=release' >&2
         exit 1
     fi
-    bundle_id=io.github.chiaki-ng.chiaki-ng.appstore
+    bundle_id=io.github.anton-abyzov.farstick.appstore
     scratch_path="$project_dir/.build/app-store-$platform"
     swift_flags=(-Xswiftc -DCHIAKI_APP_STORE)
 fi
@@ -49,7 +49,7 @@ export CHIAKI_PLATFORM="$platform"
 sdk_path="$(xcrun --sdk "$sdk_name" --show-sdk-path)"
 bin_dir="$("$swift_command" build --package-path "$project_dir" --scratch-path "$scratch_path" \
     --configuration "$configuration" --triple "$triple" --sdk "$sdk_path" "${swift_flags[@]}" --show-bin-path)"
-app_dir="$scratch_path/chiaki-ng.app"
+app_dir="$scratch_path/Farstick.app"
 rm -rf "$app_dir"
 mkdir -p "$app_dir/Frameworks"
 dependency_prefix="$(python3 "$project_dir/Tools/Dependencies/build.py" "--platform=$platform" --prefix)"
@@ -61,11 +61,10 @@ cp "$bin_dir/ChiakiNG" "$app_dir/ChiakiNG"
 # iOS 26 SDK (an iPhone Duo then keeps it in a window on the inner display). Record the real SDK version.
 xcrun vtool -set-build-version "$build_platform" 26.0 "$(xcrun --sdk "$sdk_name" --show-sdk-version)" -replace \
     -output "$app_dir/ChiakiNG" "$app_dir/ChiakiNG"
-icon_source="$project_dir/Assets/Images/Branding/chiaking-color.png"
 icon_dir="$project_dir/.build/$platform/app-icon/${version_tag:-untagged}"
-if [[ ! -d "$icon_dir" || "$icon_source" -nt "$icon_dir" || "$project_dir/Tools/Packaging/app-icon.swift" -nt "$icon_dir" ]]; then
+if [[ ! -d "$icon_dir" || "$project_dir/Tools/Packaging/app-icon.swift" -nt "$icon_dir" ]]; then
     rm -rf "$icon_dir"
-    swift "$project_dir/Tools/Packaging/app-icon.swift" --ios "$icon_source" "$icon_dir" ${version_tag:+"$version_tag"}
+    swift "$project_dir/Tools/Packaging/app-icon.swift" --ios "$icon_dir" ${version_tag:+"$version_tag"}
 fi
 cp "$icon_dir"/AppIcon*.png "$app_dir/"
 cp "$project_dir/Tools/Packaging/PrivacyInfo.xcprivacy" "$app_dir/"
@@ -201,7 +200,7 @@ if [[ "${IOS_IPA:-0}" == 1 ]]; then
     ipa_path="$project_dir/.build/ios/chiaki-ng.ipa"
     rm -rf "$ipa_root" "$ipa_path"
     mkdir -p "$ipa_root/Payload"
-    ditto "$app_dir" "$ipa_root/Payload/chiaki-ng.app"
+    ditto "$app_dir" "$ipa_root/Payload/Farstick.app"
     ditto -c -k --keepParent "$ipa_root/Payload" "$ipa_path"
     rm -rf "$ipa_root"
     printf 'Built %s\n' "$ipa_path"

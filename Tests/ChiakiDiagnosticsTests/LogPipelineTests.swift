@@ -293,7 +293,7 @@ import ChiakiModels
     #expect(report.contains("Previous line repeated 1 more time"))
     #expect(report.hasSuffix("\n"))
     #expect(ErrorReport.suggestedFileName(now: Date(timeIntervalSince1970: 0))
-        == "chiaki-ng-error-report-1970-01-01T00-00-00Z.txt")
+        == "Farstick-error-report-1970-01-01T00-00-00Z.txt")
 }
 
 @Test func pipelineLoadsSettingsOnceAndPersistsSavedOnes() async throws {

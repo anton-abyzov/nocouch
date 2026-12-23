@@ -130,7 +130,7 @@ public struct CloudPictureSettings: Codable, Equatable, Sendable {
     public static var defaultCaptureFolder: URL {
         let pictures = FileManager.default.urls(for: .picturesDirectory, in: .userDomainMask).first
             ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        return pictures.appendingPathComponent("chiaki-ng", isDirectory: true)
+        return pictures.appendingPathComponent(AppIdentity.name, isDirectory: true)
     }
 
     /// The folder captures are saved to: the chosen one, else ``defaultCaptureFolder``.

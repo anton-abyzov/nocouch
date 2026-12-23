@@ -3155,13 +3155,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng can’t open %(url)@. Use chiaki-ng://stream/<console>."
+            "value" : "Farstick can’t open %(url)@. Use farstick://stream/<console>."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 无法打开 %(url)@。请使用 chiaki-ng://stream/<console>。"
+            "value" : "Farstick 无法打开 %(url)@。请使用 farstick://stream/<console>。"
           }
         }
       }

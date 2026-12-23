@@ -15,7 +15,7 @@ fi
 version_tag="${CHIAKI_VERSION_TAG:-}"
 commit="$(git -C "$project_dir" rev-parse --short HEAD)"
 app_version="${CHIAKI_APP_VERSION:-$(<"$project_dir/Scripts/mac-app-version")}"
-artifact_name="${CHIAKI_ARTIFACT_NAME:-chiaki-ng-v$app_version${version_tag:+-$version_tag}-$commit-arm64-macOS26}"
+artifact_name="${CHIAKI_ARTIFACT_NAME:-Farstick-v$app_version${version_tag:+-$version_tag}-$commit-arm64-macOS26}"
 
 if [[ -z "$identity" ]]; then
     echo 'Set CHIAKI_DEVELOPER_IDENTITY or .local-signing/developer-identity to a Developer ID Application identity.' >&2
@@ -33,7 +33,7 @@ fi
 CHIAKI_CODE_SIGN_IDENTITY="$identity" CHIAKI_LAUNCH_APP=0 CONFIGURATION=release CHIAKI_VERSION_TAG="$version_tag" \
     "$project_dir/Scripts/run-app.sh"
 
-app="$project_dir/.build/chiaki-ng.app"
+app="$project_dir/.build/Farstick.app"
 dist="$project_dir/dist"
 work_dir="$(mktemp -d "$project_dir/.build/notarize.XXXXXX")"
 submission="$work_dir/$artifact_name-notary.zip"

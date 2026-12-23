@@ -8,8 +8,8 @@ case "$mode" in
     sandbox|pkg|upload) ;;
     *) echo 'usage: app-store.sh sandbox|pkg|upload' >&2; exit 1 ;;
 esac
-bundle_id=io.github.chiaki-ng.chiaki-ng.appstore
-app="$project_dir/.build/app-store/chiaki-ng.app"
+bundle_id=io.github.anton-abyzov.farstick.appstore
+app="$project_dir/.build/app-store/Farstick.app"
 
 setting() {
     local value="$1" file="$signing_dir/$2"

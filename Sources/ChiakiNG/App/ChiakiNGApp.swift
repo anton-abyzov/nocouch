@@ -87,7 +87,7 @@ struct ChiakiNGApp: App {
         }
     }
     var body: some Scene {
-        WindowGroup("chiaki-ng", id: "main") {
+        WindowGroup(AppIdentity.name, id: "main") {
             if diagnostic == .playback {
                 ZStack {
                     Color.black

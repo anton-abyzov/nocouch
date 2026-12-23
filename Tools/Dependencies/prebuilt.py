@@ -94,11 +94,31 @@ def require_pins(tag, described, target):
                              f"{entry['deployment_target']}, not arm64 {LABELS[target]} 26.0")
 
 
+def extract(bundle, staging):
+    if hasattr(tarfile, "data_filter"):
+        bundle.extractall(staging, filter="data")
+        return
+    # Python 3.9.6 from the Command Line Tools has no extraction filters, so refuse what the data filter would
+    root = staging.resolve()
+    for member in bundle.getmembers():
+        target = (root / member.name).resolve()
+        if member.issym():
+            linked = (root / member.name).parent / member.linkname
+        elif member.islnk():
+            linked = root / member.linkname
+        else:
+            linked = target
+        inside = all(path == root or root in path.parents for path in (target, linked.resolve()))
+        if not inside or not (member.isfile() or member.isdir() or member.issym() or member.islnk()):
+            raise SystemExit(f"Refusing to unpack {member.name}: it points outside the archive")
+    bundle.extractall(staging)
+
+
 def unpacked(archive, staging):
     shutil.rmtree(staging, ignore_errors=True)
     staging.mkdir(parents=True)
     with tarfile.open(archive) as bundle:
-        bundle.extractall(staging, filter="data")
+        extract(bundle, staging)
     for line in (staging / "SHA256SUMS").read_text().splitlines():
         digest, relative = line.split(maxsplit=1)
         member = staging / relative

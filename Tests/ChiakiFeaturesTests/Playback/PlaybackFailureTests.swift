@@ -5,7 +5,7 @@ import Testing
 
 private let wakeNotReady = "The console did not become ready for Remote Play after the wake request."
 private let connectionRefused = "The console refused the connection. Check Remote Play is available."
-private let resourcesExhausted = "chiaki-ng ran out of network sockets or file handles. "
+private let resourcesExhausted = "Farstick ran out of network sockets or file handles. "
     + "Quit and reopen the app, then try again."
 
 private struct FormerCode {

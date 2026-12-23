@@ -2,43 +2,41 @@ import AppKit
 
 let fullBleed = CommandLine.arguments.contains("--ios")
 let arguments = CommandLine.arguments.filter { $0 != "--ios" }
-let logoURL = URL(fileURLWithPath: arguments[1])
-let iconset = URL(fileURLWithPath: arguments[2])
-let label = arguments.count > 3
-    ? arguments[3].uppercased()
+let iconset = URL(fileURLWithPath: arguments[1])
+let label = arguments.count > 2
+    ? arguments[2].uppercased()
     : ""
-let lime = NSColor(srgbRed: 0.68, green: 0.78, blue: 0.04, alpha: 1)
+let amber = NSColor(srgbRed: 1, green: 178.0 / 255, blue: 46.0 / 255, alpha: 1)
 let ink = NSColor(srgbRed: 0.055, green: 0.075, blue: 0.10, alpha: 1)
 
-guard let source = NSImage(contentsOf: logoURL),
-      let sourceImage = source.cgImage(forProposedRect: nil, context: nil, hints: nil),
-      let context = CGContext(
-          data: nil,
-          width: sourceImage.width,
-          height: sourceImage.height,
-          bitsPerComponent: 8,
-          bytesPerRow: sourceImage.width * 4,
-          space: CGColorSpace(name: CGColorSpace.sRGB)!,
-          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-      ),
-      let bytes = context.data?.assumingMemoryBound(to: UInt8.self)
-else {
-    FileHandle.standardError.write(Data("Could not read \(logoURL.path)\n".utf8))
-    exit(1)
-}
-context.draw(sourceImage, in: CGRect(x: 0, y: 0, width: sourceImage.width, height: sourceImage.height))
-for offset in stride(from: 0, to: sourceImage.width * sourceImage.height * 4, by: 4) {
-    let alpha = bytes[offset + 3]
-    if alpha > 0 && bytes[offset + 2] > bytes[offset + 1] {
-        bytes[offset] = alpha
-        bytes[offset + 1] = alpha
-        bytes[offset + 2] = alpha
+/// Draws the Farstick mark, the same shape as `FarstickMark` in DesignSystem, in a square of the given side.
+func drawMark(in square: NSRect) {
+    let side = square.width
+    func point(_ x: CGFloat, _ y: CGFloat) -> NSPoint {
+        NSPoint(x: square.minX + x * side, y: square.minY + (1 - y) * side)
     }
+    func arc(_ centre: NSPoint, _ radius: CGFloat, from: CGFloat, to: CGFloat, _ colour: NSColor) {
+        let path = NSBezierPath()
+        path.appendArc(withCenter: centre, radius: radius * side, startAngle: from, endAngle: to, clockwise: false)
+        path.lineWidth = 0.06 * side
+        path.lineCapStyle = .round
+        colour.setStroke()
+        path.stroke()
+    }
+    let base = point(0.41, 0.59)
+    let cap = point(0.50, 0.50)
+    arc(base, 0.33, from: 98, to: 352, .white)
+    arc(cap, 0.335, from: 14, to: 76, amber)
+    arc(cap, 0.455, from: 14, to: 76, amber)
+    let radius = 0.205 * side
+    let disc = NSRect(x: cap.x - radius, y: cap.y - radius, width: radius * 2, height: radius * 2)
+    amber.setFill()
+    NSBezierPath(ovalIn: disc).fill()
+    let groove = NSBezierPath(ovalIn: disc.insetBy(dx: radius * 0.34, dy: radius * 0.34))
+    groove.lineWidth = 0.022 * side
+    ink.withAlphaComponent(0.45).setStroke()
+    groove.stroke()
 }
-guard let recoloured = context.makeImage() else {
-    exit(1)
-}
-let logo = NSImage(cgImage: recoloured, size: source.size)
 
 func drawIcon(in canvas: CGFloat) {
     let unit = canvas / 1024
@@ -54,17 +52,13 @@ func drawIcon(in canvas: CGFloat) {
         ending: ink
     )?.draw(in: shape, angle: -90)
 
-    let logoWidth = (fullBleed ? 760 : 640) * unit
-    let logoHeight = logoWidth * logo.size.height / logo.size.width
-    let logoY = label.isEmpty
-        ? (canvas - logoHeight) / 2
-        : 430 * unit
-    logo.draw(
-        in: NSRect(x: (canvas - logoWidth) / 2, y: logoY, width: logoWidth, height: logoHeight),
-        from: .zero,
-        operation: .sourceOver,
-        fraction: 1
-    )
+    let markSide = (fullBleed ? 700 : label.isEmpty ? 610 : 480) * unit
+    drawMark(in: NSRect(
+        x: (canvas - markSide) / 2,
+        y: label.isEmpty ? (canvas - markSide) / 2 : 380 * unit,
+        width: markSide,
+        height: markSide
+    ))
 
     guard !label.isEmpty else {
         return
@@ -82,7 +76,7 @@ func drawIcon(in canvas: CGFloat) {
         width: textSize.width + 112 * unit,
         height: 156 * unit
     )
-    lime.setFill()
+    amber.setFill()
     NSBezierPath(roundedRect: pill, xRadius: pill.height / 2, yRadius: pill.height / 2).fill()
     text.draw(at: NSPoint(x: pill.midX - textSize.width / 2, y: pill.midY - textSize.height / 2))
 }

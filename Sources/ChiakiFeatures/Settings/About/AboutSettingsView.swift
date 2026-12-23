@@ -33,7 +33,6 @@ public struct AboutSettingsView: View {
         }
     }
 
-    private static let discordMark = brandMark("discord-white")
     private static let githubMark = brandMark("github-white")
 
     private static func brandMark(_ name: String) -> PlatformImage? {
@@ -88,6 +87,7 @@ public struct AboutSettingsView: View {
 
     /// The affiliated projects the About page thanks, in the order it lists them.
     static let projects = [
+        AboutProject(name: "chiaki-ng", logo: .bundled("chiaking-color"), author: "Street Pea", link: .github),
         AboutProject(name: "Chiaki", logo: .bundled("chiaki"), author: "thestr4ng3r", link: .originalChiaki),
         AboutProject(
             name: "Chiaki-TV", logo: .symbol("tv"), author: "TechAntoHere",
@@ -245,32 +245,7 @@ public struct AboutSettingsView: View {
     }
 
     private var social: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 16) {
-                discord
-                github
-                contact
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 16) {
-                discord
-                github
-                contact
-            }
-        }
-    }
-
-    private var discord: some View {
-        tile(
-            mark: mark(
-                Self.discordMark,
-                tint: Self.discordBlue,
-                fallback: "bubble.left.and.bubble.right.fill"
-            ),
-            title: .settingsAboutDiscordTitle, button: .settingsAboutDiscordButton, link: .discord
-        ) {
-            Text(.settingsAboutDiscordDetail)
-        }
+        github
     }
 
     private var github: some View {
@@ -280,24 +255,9 @@ public struct AboutSettingsView: View {
                 tint: Self.githubBlack,
                 fallback: "chevron.left.forwardslash.chevron.right"
             ),
-            title: .settingsAboutGithubTitle, button: .settingsAboutGithubButton, link: .github
+            title: .settingsAboutGithubTitle, button: .settingsAboutGithubButton, link: .source
         ) {
             Text(.settingsAboutGithubDetail)
-        }
-    }
-
-    private var contact: some View {
-        tile(
-            mark: mark(nil, tint: Color.primary.opacity(0.08), fallback: "envelope"),
-            title: .settingsAboutContactTitle, button: .settingsAboutContactButton, link: .email
-        ) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "streetpea@proton.me")
-                    .font(.callout.monospaced())
-                    .textSelection(.enabled)
-                Text(.settingsAboutContactPreference)
-                    .font(.caption)
-            }
         }
     }
 
@@ -356,10 +316,6 @@ public struct AboutSettingsView: View {
         }
         .frame(width: 44, height: 44)
         .accessibilityHidden(true)
-    }
-
-    private static var discordBlue: Color {
-        Color(red: 0.345, green: 0.396, blue: 0.949)
     }
 
     private static var githubBlack: Color {

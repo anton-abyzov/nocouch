@@ -42,8 +42,8 @@ if [[ "$platform" == ios-simulator ]]; then
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>application-identifier</key><string>SIMULATOR.io.github.chiaki-ng.chiaki-ng</string>
-<key>keychain-access-groups</key><array><string>SIMULATOR.io.github.chiaki-ng.chiaki-ng</string></array>
+<key>application-identifier</key><string>SIMULATOR.io.github.anton-abyzov.farstick</string>
+<key>keychain-access-groups</key><array><string>SIMULATOR.io.github.anton-abyzov.farstick</string></array>
 </dict></plist>
 PLIST
     swift_flags+=(-Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker "$entitlements")

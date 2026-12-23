@@ -1214,13 +1214,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng is an **independent**, **unofficial** client. Signing in gives it access to your PlayStation account for remote play, your library and notifications. Your sign-in is kept only on this device and is sent only to PlayStation’s own servers, never to chiaki-ng’s developers or anyone else. The source code is available for you to audit under the terms of the AGPLv3."
+            "value" : "Farstick is an **independent**, **unofficial** client. Signing in gives it access to your PlayStation account for remote play, your library and notifications. Your sign-in is kept only on this device and is sent only to PlayStation’s own servers, never to Farstick’s developers or anyone else. The source code is available for you to audit under the terms of the AGPLv3."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 是一个**独立**的**非官方**客户端。登录后，它可以访问你的 PlayStation 账户以进行远程游玩、读取游戏库和通知。你的登录信息仅保存在本设备上，且只发送给 PlayStation 自有的服务器，绝不会发送给 chiaki-ng 的开发者或任何其他方。源代码可依据 AGPLv3 条款供你查阅审计。"
+            "value" : "Farstick 是一个**独立**的**非官方**客户端。登录后，它可以访问你的 PlayStation 账户以进行远程游玩、读取游戏库和通知。你的登录信息仅保存在本设备上，且只发送给 PlayStation 自有的服务器，绝不会发送给 Farstick 的开发者或任何其他方。源代码可依据 AGPLv3 条款供你查阅审计。"
           }
         }
       }
@@ -1905,13 +1905,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No registered console matches \"%(reference)@\". Run chiaki-ng with --list to see them."
+            "value" : "No registered console matches \"%(reference)@\". Run Farstick with --list to see them."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有与“%(reference)@”匹配的已注册主机。请运行 chiaki-ng --list 查看主机列表。"
+            "value" : "没有与“%(reference)@”匹配的已注册主机。请运行 Farstick --list 查看主机列表。"
           }
         }
       }
@@ -2058,13 +2058,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finish what is open in chiaki-ng, then try again."
+            "value" : "Finish what is open in Farstick, then try again."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先完成 chiaki-ng 中打开的操作，然后重试。"
+            "value" : "请先完成 Farstick 中打开的操作，然后重试。"
           }
         }
       }
@@ -2126,13 +2126,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show chiaki-ng"
+            "value" : "Show Farstick"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "显示 chiaki-ng"
+            "value" : "显示 Farstick"
           }
         }
       }
@@ -2211,13 +2211,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quit chiaki-ng?"
+            "value" : "Quit Farstick?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出 chiaki-ng？"
+            "value" : "退出 Farstick？"
           }
         }
       }
@@ -2228,13 +2228,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quit chiaki-ng"
+            "value" : "Quit Farstick"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出 chiaki-ng"
+            "value" : "退出 Farstick"
           }
         }
       }
@@ -3724,13 +3724,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng wakes this console and starts streaming when it opens."
+            "value" : "Farstick wakes this console and starts streaming when it opens."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 打开时会唤醒此主机并开始串流。"
+            "value" : "Farstick 打开时会唤醒此主机并开始串流。"
           }
         }
       }
@@ -10066,13 +10066,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng is free and open source software developed by hobbyists and enthusiasts under the GNU Affero General Public License, version 3, with several exclusions. Please refer to GitHub for more information."
+            "value" : "Farstick is a modified version of chiaki-ng, with changes made in December 2026. It is free software under the GNU Affero General Public License, version 3 or later, with an added permission for OpenSSL, and comes without warranty. The chiaki-ng maintainers do not support or endorse it."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 是由爱好者和热心人士依据 GNU Affero 通用公共许可证第 3 版（含若干例外）开发的自由开源软件。更多信息请参阅 GitHub。"
+            "value" : "Farstick 是 chiaki-ng 的修改版本，修改于 2026 年 12 月。它是依据 GNU Affero 通用公共许可证第 3 版或更高版本（附加 OpenSSL 许可）发布的自由软件，不提供任何担保。chiaki-ng 维护者不为其提供支持或背书。"
           }
         }
       }
@@ -11392,13 +11392,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep Controllers Working When chiaki-ng Is in the Background"
+            "value" : "Keep Controllers Working When Farstick Is in the Background"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 在后台时保持控制器可用"
+            "value" : "Farstick 在后台时保持控制器可用"
           }
         }
       }
@@ -18951,13 +18951,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS notifications are off for chiaki-ng, so alerts only show inside the app. Turn them on in System Settings, Notifications."
+            "value" : "macOS notifications are off for Farstick, so alerts only show inside the app. Turn them on in System Settings, Notifications."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 的 macOS 通知已关闭，因此提醒仅在应用内显示。请在系统设置 › 通知中开启。"
+            "value" : "Farstick 的 macOS 通知已关闭，因此提醒仅在应用内显示。请在系统设置 › 通知中开启。"
           }
         }
       }
@@ -18968,13 +18968,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng asks to show macOS notifications, so it can tell you about invitations and messages while it isn't in front."
+            "value" : "Farstick asks to show macOS notifications, so it can tell you about invitations and messages while it isn't in front."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 请求显示 macOS 通知，以便在应用不在前台时提醒你有关邀请和消息。"
+            "value" : "Farstick 请求显示 macOS 通知，以便在应用不在前台时提醒你有关邀请和消息。"
           }
         }
       }
@@ -19495,13 +19495,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow chiaki-ng to use the microphone in System Settings to use voice chat."
+            "value" : "Allow Farstick to use the microphone in System Settings to use voice chat."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请在系统设置中允许 chiaki-ng 使用麦克风，以便使用语音聊天。"
+            "value" : "请在系统设置中允许 Farstick 使用麦克风，以便使用语音聊天。"
           }
         }
       }
@@ -25056,13 +25056,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your local network couldn’t be reached. Check your connection, and that chiaki-ng has Local Network access in System Settings › Privacy & Security."
+            "value" : "Your local network couldn’t be reached. Check your connection, and that Farstick has Local Network access in System Settings › Privacy & Security."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法访问你的本地网络。请检查连接，并确认 chiaki-ng 在系统设置 › 隐私与安全性中已获得本地网络访问权限。"
+            "value" : "无法访问你的本地网络。请检查连接，并确认 Farstick 在系统设置 › 隐私与安全性中已获得本地网络访问权限。"
           }
         }
       }
@@ -25141,13 +25141,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng ran out of network sockets or file handles. Quit and reopen the app, then try again."
+            "value" : "Farstick ran out of network sockets or file handles. Quit and reopen the app, then try again."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 的网络套接字或文件句柄已耗尽。请退出并重新打开应用后重试。"
+            "value" : "Farstick 的网络套接字或文件句柄已耗尽。请退出并重新打开应用后重试。"
           }
         }
       }
@@ -25396,13 +25396,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PlayStation Network connected to a PS4 that isn’t paired with chiaki-ng. Pair that PS4 at home first, or make this PS4 the primary console on your account."
+            "value" : "PlayStation Network connected to a PS4 that isn’t paired with Farstick. Pair that PS4 at home first, or make this PS4 the primary console on your account."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "PlayStation Network 连接到了一台未与 chiaki-ng 配对的 PS4。请先在家中配对该 PS4，或将这台 PS4 设为账户的主要主机。"
+            "value" : "PlayStation Network 连接到了一台未与 Farstick 配对的 PS4。请先在家中配对该 PS4，或将这台 PS4 设为账户的主要主机。"
           }
         }
       }
@@ -28270,13 +28270,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Microphone access is off. Allow chiaki-ng in Settings under Privacy & Security, then try again."
+            "value" : "Microphone access is off. Allow Farstick in Settings under Privacy & Security, then try again."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "麦克风权限已关闭。请在设置的隐私与安全性中允许 chiaki-ng，然后重试。"
+            "value" : "麦克风权限已关闭。请在设置的隐私与安全性中允许 Farstick，然后重试。"
           }
         }
       }
@@ -28287,13 +28287,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Microphone access is off. Allow chiaki-ng in System Settings under Privacy & Security, then try again."
+            "value" : "Microphone access is off. Allow Farstick in System Settings under Privacy & Security, then try again."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "麦克风权限已关闭。请在系统设置的隐私与安全性中允许 chiaki-ng，然后重试。"
+            "value" : "麦克风权限已关闭。请在系统设置的隐私与安全性中允许 Farstick，然后重试。"
           }
         }
       }
@@ -30667,13 +30667,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The chiaki-ng project"
+            "value" : "Farstick’s source code, issues and license."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 项目"
+            "value" : "Farstick 的源代码、问题反馈与许可证。"
           }
         }
       }
@@ -30718,13 +30718,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lead maintainer"
+            "value" : "chiaki-ng lead maintainer"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "首席维护者"
+            "value" : "chiaki-ng 首席维护者"
           }
         }
       }
@@ -30752,13 +30752,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng is free and open source software developed by hobbyists and enthusiasts under the GNU Affero General Public License, version 3, with several exclusions. Please refer to GitHub for more information."
+            "value" : "Farstick is a modified version of chiaki-ng, with changes made in December 2026. It is free software under the GNU Affero General Public License, version 3 or later, with an added permission for OpenSSL, and comes without warranty. The chiaki-ng maintainers do not support or endorse it."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 是由爱好者和热心人士依据 GNU Affero 通用公共许可证第 3 版（含若干例外）开发的自由开源软件。更多信息请参阅 GitHub。"
+            "value" : "Farstick 是 chiaki-ng 的修改版本，修改于 2026 年 12 月。它是依据 GNU Affero 通用公共许可证第 3 版或更高版本（附加 OpenSSL 许可）发布的自由软件，不提供任何担保。chiaki-ng 维护者不为其提供支持或背书。"
           }
         }
       }
@@ -30820,13 +30820,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng's developers collect nothing. Your account and consoles stay on this device and are sent only to PlayStation's servers and your own consoles."
+            "value" : "Farstick's developers collect nothing. Your account and consoles stay on this device and are sent only to PlayStation's servers and your own consoles."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 的开发者不收集任何数据。你的账户和主机信息仅保存在此设备上，且只发送到 PlayStation 的服务器和你自己的主机。"
+            "value" : "Farstick 的开发者不收集任何数据。你的账户和主机信息仅保存在此设备上，且只发送到 PlayStation 的服务器和你自己的主机。"
           }
         }
       }
@@ -31960,13 +31960,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep controllers working when chiaki-ng is in the background"
+            "value" : "Keep controllers working when Farstick is in the background"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 在后台时保持控制器可用"
+            "value" : "Farstick 在后台时保持控制器可用"
           }
         }
       }
@@ -37621,13 +37621,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng shows the new language the next time it opens."
+            "value" : "Farstick shows the new language the next time it opens."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "chiaki-ng 将在下次启动时显示新语言。"
+            "value" : "Farstick 将在下次启动时显示新语言。"
           }
         }
       }
