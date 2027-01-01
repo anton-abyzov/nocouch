@@ -75,9 +75,13 @@ struct PairingView: View {
             Image(systemName: "tv")
                 .foregroundStyle(Color.accentColor)
         }
-        .font(layout.isShort ? .caption : .callout)
+        .font(layout.isShort
+            ? .caption
+            : .callout)
         .frame(maxWidth: 460, alignment: .leading)
-        .padding(layout.isShort ? 8 : 14)
+        .padding(layout.isShort
+            ? 8
+            : 14)
         .background(.quaternary.opacity(0.3), in: .rect(cornerRadius: 14))
         .accessibilityIdentifier("pairing-console-steps")
         PairingPINEntryView(store: store, focusedInput: focusedInput)
