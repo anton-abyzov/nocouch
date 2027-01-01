@@ -17,7 +17,7 @@ NoCouch is a native Mac remote-play app. It is a modified version of [chiaki-ng-
 
 > NoCouch is independent and unofficial. It is not affiliated with, endorsed by or supported by Sony Interactive Entertainment or the chiaki-ng project. "PlayStation", "PS5" and "DualSense" are trademarks of Sony Interactive Entertainment.
 
-> **Early release (0.1.0).** Everything NoCouch adds passes its automated tests, but nobody has tried it with a real console yet. If you do, please [say how it went](https://github.com/anton-abyzov/nocouch/issues). See [what has been tested](#what-has-been-tested).
+> **Early release (0.1.0).** NoCouch has had one session with a real PS5 so far: the stream, clicks, stick drags and a locked button all reached the game. If you try it, please [say how it went](https://github.com/anton-abyzov/nocouch/issues). See [what has been tested](#what-has-been-tested).
 
 ## What NoCouch adds
 
@@ -142,9 +142,13 @@ A voice agent such as Persi Jarvis can run the same command when you ask it to p
 
 ## What has been tested
 
-Checked on December 23, 2026, on one Apple silicon Mac with macOS 27.3. Until 0.1.0 the app was called Farstick, and some checks were made under that name.
+The simulated checks were made on December 23, 2026, on one Apple silicon Mac with macOS 27.3. Until 0.1.0 the app was called Farstick, and some checks were made under that name.
 
-**Not tested yet: a real console.** No PlayStation answered on the network during testing, so pairing, streaming, button presses reaching a game, input delay and importing a real chiaki-ng pairing have not been tried with this app.
+**One session with a real console.** On January 1, 2027, NoCouch 0.1.0 streamed a PS5 to a MacBook Pro (M5 Max, macOS 27.3) on a home network, with a pairing imported from chiaki-ng. The rows marked "Real console" below come from that session.
+
+**Not tested yet:** pairing a console in NoCouch itself, playing away from home, a PS4, input delay, driving a vehicle, and local control during a stream.
+
+**Known problem:** the first connection failed twice with `start_failed.control_failed` and worked after NoCouch was restarted. It happened right after the console was renamed, which is the suspected cause. The app also showed a packet loss warning while a game loaded, although a ping test to the console lost nothing.
 
 | What | How it was checked | Result |
 | --- | --- | --- |
@@ -155,6 +159,12 @@ Checked on December 23, 2026, on one Apple silicon Mac with macOS 27.3. Until 0.
 | Build from a clean checkout | `make release` on a Mac | Pass |
 | Install beside chiaki-ng | Real app: started from Applications and quit | Pass. chiaki-ng's app and settings file were unchanged |
 | Local control off by default | Real app: `nocouchctl` run while it was open | Refused, as it should be |
+| Import from chiaki-ng | Real console: a real chiaki-ng pairing for a PS5 | Pass. One console imported, and chiaki-ng's settings file was unchanged |
+| Stream | Real console: PS5 on the home network | Pass after a restart. See the known problem above |
+| Clicking buttons | Real console: D-pad on the PS5 home screen, Cross to start a game | Pass |
+| Dragging sticks | Real console: left stick walks the character, right stick moves the camera | Pass |
+| Locking a button | Real console: R2 locked with a right-click while the left stick was dragged | Pass |
+| Show and hide, let go of everything | Real console: <kbd>⌘</kbd><kbd>⇧</kbd><kbd>K</kbd> and the open-lock button | Pass |
 | Signature of the download | `codesign --verify --deep --strict`, `spctl` and `stapler validate` | Pass. Signed with the Developer ID of EasyChamp, Inc. and notarized by Apple |
 
 ## Limitations
