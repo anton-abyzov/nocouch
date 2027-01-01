@@ -86,6 +86,7 @@
     struct MacPadDeck: View {
         static let size = CGSize(width: 752, height: 330)
         private static let scales = [0.8, 1, 1.25]
+        @Environment(\.localControlActivity) private var localInput
         private static let restingOpacity = 0.35
         /// Leaves the stream menu's handle at the bottom edge reachable.
         private static let bottomMargin: CGFloat = 76
@@ -104,7 +105,7 @@
                     .frame(width: Self.size.width, height: Self.size.height)
                     .scaleEffect(fitted)
                     .frame(width: Self.size.width * fitted, height: Self.size.height * fitted)
-                    .opacity(gamepad.attention == .awake
+                    .opacity(!localInput.held.isEmpty || gamepad.attention == .awake
                         ? 1
                         : Self.restingOpacity)
                     .animation(reduceMotion

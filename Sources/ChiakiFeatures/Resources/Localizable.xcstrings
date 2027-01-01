@@ -4901,13 +4901,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Settings → Remote Play Connection Settings → Add Device"
+            "value" : "On your PS4, open Settings → Remote Play Connection Settings → Add Device. Use the same account on both devices."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置 → 远程游玩连接设置 → 添加设备"
+            "value" : "在 PS4 上，打开设置 → 远程游玩连接设置 → 添加设备。两台设备请使用同一账号。"
           }
         }
       }
@@ -4918,13 +4918,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Settings → System → Remote Play → Link Device"
+            "value" : "On your PS5, open Settings → System → Remote Play. Turn on Remote Play and choose Link Device. Use the same account on both devices."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "设置 → 系统 → 远程游玩 → 关联设备"
+            "value" : "在 PS5 上，打开设置 → 系统 → 远程游玩。启用远程游玩，然后选择关联设备。两台设备请使用同一账号。"
           }
         }
       }

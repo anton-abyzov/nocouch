@@ -25,6 +25,33 @@
         public nonisolated init() {
         }
 
+        /// The client reports directions, not travel. Show a bounded direction cue
+        /// and leave the manual stick alone as soon as the client releases it.
+        func direction(for stick: VirtualGamepad.Stick) -> CGPoint? {
+            let left = stick == .left
+            let x = left
+                ? axis(.leftStickRight, .leftStickLeft)
+                : axis(.rightStickRight, .rightStickLeft)
+            let y = left
+                ? axis(.leftStickDown, .leftStickUp)
+                : axis(.rightStickDown, .rightStickUp)
+            guard x != 0 || y != 0 else {
+                return nil
+            }
+            let distance = hypot(x, y)
+            return CGPoint(x: x / distance, y: y / distance)
+        }
+
+        private func axis(_ positive: PlayStationControl, _ negative: PlayStationControl) -> CGFloat {
+            let forward: CGFloat = held.contains(positive)
+                ? 1
+                : 0
+            let backward: CGFloat = held.contains(negative)
+                ? 1
+                : 0
+            return forward - backward
+        }
+
         /// Replaces the controls held now.
         ///
         /// - Parameter controls: The controls.

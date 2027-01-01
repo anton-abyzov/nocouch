@@ -64,6 +64,7 @@
         let width: CGFloat
         let height: CGFloat
         @Environment(\.virtualGamepad) private var gamepad
+        @Environment(\.localControlActivity) private var localInput
         @Environment(\.padKeyHints) private var hints
 
         var body: some View {
@@ -88,7 +89,7 @@
             .frame(width: width, height: height)
             .modifier(PadKeycap(
                 outline: outline,
-                pressed: gamepad?.pad.holds(control) == true,
+                pressed: localInput.held.contains(control) || gamepad?.pad.holds(control) == true,
                 locked: gamepad?.locked.contains(control) == true
             ))
             .overlay {
@@ -123,6 +124,7 @@
 
         let stick: VirtualGamepad.Stick
         @Environment(\.virtualGamepad) private var gamepad
+        @Environment(\.localControlActivity) private var localInput
         @Environment(\.padKeyHints) private var hints
 
         private var travel: CGFloat {
@@ -138,7 +140,7 @@
         }
 
         var body: some View {
-            let position = position
+            let position = localInput.direction(for: stick) ?? self.position
             let locked = gamepad?.lockedSticks.contains(stick) == true
             ZStack {
                 Circle()

@@ -63,19 +63,31 @@ struct PairingView: View {
     @ViewBuilder private func pinEntry(_ target: PairingTarget, failure: PairingFailure?) -> some View {
         let kind = Self.artworkKind(target.kind)
         if !layout.isShort {
-            ConsoleArtwork(height: 150, kind: kind)
+            ConsoleArtwork(height: 110, kind: kind)
         }
         FlowTitle(text: .consolesPairingTitle, detail: detail(target))
+        Label {
+            Text(target.kind == .ps5
+                ? .consolesPairingInstructionsPs5
+                : .consolesPairingInstructionsPs4)
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "tv")
+                .foregroundStyle(Color.accentColor)
+        }
+        .font(layout.isShort
+            ? .caption
+            : .callout)
+        .frame(maxWidth: 460, alignment: .leading)
+        .padding(layout.isShort
+            ? 8
+            : 14)
+        .background(.quaternary.opacity(0.3), in: .rect(cornerRadius: 14))
+        .accessibilityIdentifier("pairing-console-steps")
         PairingPINEntryView(store: store, focusedInput: focusedInput)
         if let failure {
             Text(PairingFailureMessage.text(for: failure)).font(.caption).foregroundStyle(.red)
         }
-        Text(
-            target.kind == .ps5
-                ? .consolesPairingInstructionsPs5
-                : .consolesPairingInstructionsPs4
-        )
-        .font(.caption).foregroundStyle(.secondary).padding(.top, 18)
         FlowSecondaryButton(label: .commonBack, focus: "Back", focusedAction: focusedAction) {
             cancel()
         }

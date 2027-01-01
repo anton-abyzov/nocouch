@@ -58,3 +58,21 @@ import Testing
     activity.show([])
     #expect(try await picture().tiffRepresentation != empty)
 }
+
+@MainActor @Test func localControlBadgeMirrorsDirectionsOnlyWhileHeld() throws {
+    let activity = LocalControlActivity()
+    activity.show([.leftStickUp, .leftStickRight, .rightStickLeft, .cross])
+    let diagonal = try #require(activity.direction(for: .left))
+    #expect(diagonal.x > 0 && diagonal.y == -diagonal.x)
+    #expect(abs(hypot(diagonal.x, diagonal.y) - 1) < 0.0001)
+    #expect(activity.direction(for: .right) == CGPoint(x: -1, y: 0))
+    activity.show([.leftStickUp, .leftStickDown, .rightStickLeft, .rightStickRight])
+    #expect(activity.direction(for: .left) == nil)
+    #expect(activity.direction(for: .right) == nil)
+    activity.show([.leftStickButton])
+    #expect(activity.direction(for: .left) == nil)
+    #expect(activity.direction(for: .right) == nil)
+    activity.show([])
+    #expect(activity.latest == [.leftStickButton])
+    #expect(activity.held.isEmpty)
+}

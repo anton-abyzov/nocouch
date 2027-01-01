@@ -19,6 +19,12 @@ NoCouch is a native Mac remote-play app. It is a modified version of [chiaki-ng-
 
 > **Early release (0.1.0).** NoCouch has had one session with a real PS5 so far: the stream, clicks, stick drags and a locked button all reached the game. If you try it, please [say how it went](https://github.com/anton-abyzov/nocouch/issues). See [what has been tested](#what-has-been-tested).
 
+## Choose how to play
+
+- **First connection** · [Pair your PS5 or PS4](#if-this-is-your-first-remote-play-app) on the same network. Use the eight-digit code from the console.
+- **No controller nearby** · Start a stream and press **⌘⇧K** to show the clickable controller.
+- **Hands-free play** · A separate agent or script can send input through [local control](docs/local-control.md). Enable it in **Settings → Controls**. The agent makes the decisions. NoCouch streams the game and delivers the inputs.
+
 ## What NoCouch adds
 
 | You want to | chiaki-ng-swift on a Mac | NoCouch |
