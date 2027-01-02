@@ -1,0 +1,40 @@
+{
+  "foot": {
+    "walk": [
+      "stick left 0 0.64",
+      850
+    ],
+    "look": [
+      "stick right 0.7 0",
+      380
+    ],
+    "leftStep": [
+      "stick left -1 0",
+      660
+    ],
+    "short": [
+      "stick left 0 1",
+      420
+    ]
+  },
+  "vehicle": {
+    "steer": [
+      "stick left 0.6 0",
+      420
+    ],
+    "look": [
+      "stick right 0.7 0",
+      380
+    ]
+  },
+  "parachute": {
+    "driftL": [
+      "stick left -0.55 0",
+      700
+    ],
+    "driftR": [
+      "stick left 0.55 0",
+      700
+    ]
+  }
+}
