@@ -2,6 +2,7 @@
 import argparse
 import json
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -22,6 +23,26 @@ def stick(move):
     return [kind, side, x, y, "--hold", str(ms)]
 
 
+def windows():
+    # Print dimensions only. Never pass another app's window title to the agent.
+    code = """
+    import AppKit
+    let apps = NSRunningApplication.runningApplications(withBundleIdentifier:
+        "io.github.anton-abyzov.nocouch")
+    let rows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID)
+    for w in rows as? [[String:Any]] ?? [] {
+        guard let pid = w["kCGWindowOwnerPID"] as? Int32,
+              apps.contains(where: { $0.processIdentifier == pid }),
+              let id = w["kCGWindowNumber"] as? Int,
+              let bounds = w["kCGWindowBounds"] as? [String:Any],
+              let width = bounds["Width"], let height = bounds["Height"] else { continue }
+        print(id, width, height)
+    }
+    """
+    lines = subprocess.check_output(["/usr/bin/swift", "-e", code], text=True, timeout=20)
+    return {int(row.split()[0]): row for row in lines.splitlines() if row.strip()}
+
+
 def control(*args):
     return subprocess.run([CTL, *args], check=True, stdout=subprocess.PIPE,
                           timeout=4).stdout
@@ -30,6 +51,7 @@ def control(*args):
 def step(capture, agent, ctl, approve, notes):
     before = capture("before")
     history = json.loads(notes.read_text()) if notes.exists() else []
+    observed = time.monotonic()
     decision = agent(phase="choose", before=before, controls=MOVES,
                      lessons=LESSONS, history=history)
     context = decision["context"]
@@ -42,6 +64,8 @@ def step(capture, agent, ctl, approve, notes):
     status = json.loads(ctl("status", "--json"))["status"]
     if status["acceptsInput"] is not True or status["held"] != []:
         return "Input unavailable or already held"
+    if time.monotonic() - observed > 15:
+        return "Expired. Inspect a fresh frame."
     try:
         ctl(*args)
     except (KeyboardInterrupt, subprocess.TimeoutExpired):
@@ -77,6 +101,20 @@ def offline(folder):
         raise RuntimeError("Unexpected control sequence")
     if json.loads(notes.read_text())[0]["next"] != "leftStep":
         raise RuntimeError("Missing correction")
+    for accepts, held in [(False, []), (True, ["cross"])]:
+        def unavailable(*args):
+            if args != ("status", "--json"):
+                raise RuntimeError("Sent input while unavailable")
+            return json.dumps(dict(status=dict(acceptsInput=accepts, held=held)))
+
+        step(str, lambda **kw: dict(context="foot", move="walk"),
+             unavailable, lambda *_: True, notes)
+    for invalid in [("stick left 2 0", 80), ("stick right 0 1", 1001)]:
+        try:
+            stick(invalid)
+        except ValueError:
+            continue
+        raise RuntimeError("Accepted invalid movement")
     print("Offline check passed. Walk blocked, try leftStep next time.")
 
 
@@ -84,7 +122,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", type=int, metavar="WINDOW_ID")
     parser.add_argument("--agent", type=Path, help="Trusted local executable")
+    parser.add_argument("--windows", action="store_true", help="List NoCouch window IDs and sizes")
     args = parser.parse_args()
+    if args.windows:
+        print(*windows().values(), sep="\n")
+        return
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         if args.live is None and not args.agent:
@@ -92,7 +134,12 @@ def main():
         if not args.agent or not args.live or args.live < 1:
             parser.error("Live use requires --live WINDOW_ID and --agent PATH")
 
+        if not sys.stdin.isatty():
+            parser.error("Live approval requires an interactive terminal")
+
         def capture(name):
+            if args.live not in windows():
+                raise ValueError("Select a visible NoCouch window")
             path = folder / (name + ".png")
             subprocess.run(["/usr/sbin/screencapture", "-x", "-o", f"-l{args.live}",
                             str(path)], check=True, timeout=5)
@@ -107,8 +154,9 @@ def main():
             return json.loads(reply.stdout)
 
         def approve(context, name):
-            return input(f"Check single-player gameplay now. {context}: {name}. "
+            approved = input(f"Check single-player gameplay now. {context}: {name}. "
                          "Type yes to send once: ") == "yes"
+            return approved and args.live in windows()
 
         notes = Path.home() / ".nocouch-example" / "history.json"
         print(step(capture, agent, control, approve, notes))

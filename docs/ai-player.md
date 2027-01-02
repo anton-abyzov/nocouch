@@ -14,7 +14,7 @@ From the repository root, with Python 3.9 or newer, run
 python3 examples/ai-player/player.py
 ```
 
-Expected output is `Offline check passed. Walk blocked, try leftStep next time.` The check uses fake observations, a scripted decision and a fake controller. It verifies the exact stick command and reads the correction back from a temporary file. It needs no game, model, credentials or capture permission.
+Expected output is `Offline check passed. Walk blocked, try leftStep next time.` The check uses fake observations, a scripted decision and a fake controller. It verifies the exact stick command and reads the correction back from a temporary file. It also checks unavailable input, existing holds and invalid stick values. It needs no game, model, credentials or capture permission.
 
 ## From a picture to a move
 
@@ -36,22 +36,17 @@ Use a trusted local executable that reads one JSON request from standard input a
 | `choose` | `before` path, `controls` grouped by context, `lessons` and recent `history` | `{"context":"foot","move":"walk"}` |
 | `compare` | `before` and `after` paths, `context` and `move` | `{"outcome":"blocked","next":"leftStep"}` |
 
-For `choose`, inspect the image and select a move from `foot`, `vehicle` or `parachute`. Return `{"context":"stop"}` on menus, prompts, cutscenes, uncertain states or any screen outside single-player gameplay. For `compare`, return `{"outcome":"success"}` only if the intended movement happened. Otherwise use `blocked`, `unexpected` or `uncertain` and a `next` move in the same context or `stop`. The agent must read the paths during each call. The example removes its temporary images on normal exit and keeps up to 20 corrections in `~/.nocouch-example/history.json`.
+For `choose`, inspect the image and select a move from `foot`, `vehicle` or `parachute`. Return `{"context":"stop"}` on menus, prompts, cutscenes, uncertain states or any screen outside single-player gameplay. For `compare`, return `{"outcome":"success"}` only if the intended movement happened. Otherwise use `blocked`, `unexpected` or `uncertain` and a `next` move in the same context or `stop`. The agent must read the paths during each call. The example removes its temporary images on normal exit and keeps up to 20 corrections in `~/.nocouch-example/history.json`. Move that file aside before switching games.
 
 ### Live mode on a Mac
 
 Review the account risk above. Use only supervised single-player gameplay. Stay out of online play, purchases, messaging and save dialogs. The example has no independent menu detector. Never approve an input if the scene has changed or another person is playing.
 
 1. Start your paired stream in NoCouch. In **Settings → Controls**, enable **Allow local control** and **Keep controllers working when NoCouch is in the background**. Check `/Applications/NoCouch.app/Contents/Helpers/nocouchctl status`. The session used NoCouch 0.1.0.
-2. Window capture needs macOS Screen Recording permission for the terminal. With the Swift command-line tools installed, list NoCouch windows by number and dimensions. Match the stream window, especially if Settings is open.
+2. Window capture needs macOS Screen Recording permission for the terminal. Live mode needs the Swift command-line tools to check the NoCouch bundle identifier before capture and again after approval. List its visible windows by number, width and height. Match the stream window, especially if Settings is open.
 
 ```sh
-swift -e 'import CoreGraphics
-for w in CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String:Any]] ?? [] {
-    if let owner = w["kCGWindowOwnerName"] as? String, ["NoCouch", "ChiakiNG"].contains(owner) {
-        print(w["kCGWindowNumber"]!, w["kCGWindowBounds"]!)
-    }
-}'
+python3 examples/ai-player/player.py --windows
 ```
 
 3. Substitute that number and your executable’s path in this command.
@@ -60,7 +55,7 @@ for w in CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[
 python3 examples/ai-player/player.py --live WINDOW_ID --agent /path/to/your-agent
 ```
 
-4. Check the proposed context and movement against the live picture. Only typing `yes` authorizes one push. The script checks input availability and existing local holds, sends the stick command, waits for the hold to finish and allows 250 ms for the picture to settle. That wait is a setting, not a latency measurement. A refusal ends the step without retrying. Reassess before invoking again. Disable local control when finished.
+4. Check the proposed context and movement against the live picture. Type `yes` in an interactive terminal to authorize one push. The decision expires 15 seconds after capture, including the time your agent spends choosing. The script checks input availability and existing local holds, sends the stick command, waits for the hold to finish and allows 250 ms for the picture to settle. That wait is a setting, not a latency measurement. A refusal ends the step without retrying. Reassess before invoking again. Disable local control when finished.
 
 ## Results and limits
 
