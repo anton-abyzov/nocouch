@@ -17,13 +17,13 @@ NoCouch is a native Mac remote-play app. It is a modified version of [chiaki-ng-
 
 > NoCouch is independent and unofficial. It is not affiliated with, endorsed by or supported by Sony Interactive Entertainment or the chiaki-ng project. "PlayStation", "PS5" and "DualSense" are trademarks of Sony Interactive Entertainment.
 
-> **Early release (0.1.0).** NoCouch has had one session with a real PS5 so far: the stream, clicks, stick drags and a locked button all reached the game. If you try it, please [say how it went](https://github.com/anton-abyzov/nocouch/issues). See [what has been tested](#what-has-been-tested).
+> **Early release (0.1.0).** On a real PS5, we tested streaming, clicks, stick drags, a locked button and driving through local control. If you try it, please [say how it went](https://github.com/anton-abyzov/nocouch/issues). See [what has been tested](#what-has-been-tested).
 
 ## Choose how to play
 
 - **First connection** · [Pair your PS5 or PS4](#if-this-is-your-first-remote-play-app) on the same network. Use the eight-digit code from the console.
 - **No controller nearby** · Start a stream and press **⌘⇧K** to show the clickable controller.
-- **Hands-free play** · A separate agent or script can send input through [local control](docs/local-control.md). Enable it in **Settings → Controls**. The agent makes the decisions. NoCouch streams the game and delivers the inputs.
+- **Hands-free play** · A separate agent or script can send input through [local control](docs/local-control.md). Enable it in **Settings → Controls**. The agent proposes a move. The example asks you to approve each one. NoCouch streams the game and delivers the inputs. [See the supervised player, measured results and account risks](docs/ai-player.md).
 
 ## What NoCouch adds
 
@@ -144,15 +144,15 @@ Turn on Settings → Controls → **Allow local control**, then:
 
 Presses count only while the stream has input. A command typed in a terminal puts the terminal in front, so also turn on **Keep controllers working when NoCouch is in the background**.
 
-A voice agent such as Persi Jarvis can run the same command when you ask it to press something. It is off by default, works only for your macOS user on this Mac, and holds a control for 5 seconds at most. There are no macros, loops or recordings. NoCouch provides the command; it does not include a voice agent. See [docs/local-control.md](docs/local-control.md).
+A voice agent such as Persi Jarvis can run the same command when you ask it to press something. It is off by default, works only for your macOS user on this Mac, and holds a control for 5 seconds at most. The helper handles one request at a time. Screen capture and decision loops run outside NoCouch. NoCouch provides the command; it does not include a voice agent. See [docs/local-control.md](docs/local-control.md).
 
 ## What has been tested
 
 The simulated checks were made on December 23, 2026, on one Apple silicon Mac with macOS 27.3. Until 0.1.0 the app was called Farstick, and some checks were made under that name.
 
-**One session with a real console.** On January 1, 2027, NoCouch 0.1.0 streamed a PS5 to a MacBook Pro (M5 Max, macOS 27.3) on a home network, with a pairing imported from chiaki-ng. The rows marked "Real console" below come from that session.
+**Real console sessions.** On January 1, 2027, NoCouch 0.1.0 streamed a PS5 to a MacBook Pro (M5 Max, macOS 27.3) on a home network, with a pairing imported from chiaki-ng. The on-screen controller checks below come from that session. Two further [supervised runs](docs/ai-player.md) used local control during gameplay.
 
-**Not tested yet:** pairing a console in NoCouch itself, playing away from home, a PS4, input delay, driving a vehicle, and local control during a stream.
+**Not tested yet:** pairing a console in NoCouch itself, playing away from home, a PS4 and end-to-end input delay.
 
 **Known problem:** the first connection failed twice with `start_failed.control_failed` and worked after NoCouch was restarted. It happened right after the console was renamed, which is the suspected cause. The app also showed a packet loss warning while a game loaded, although a ping test to the console lost nothing.
 
@@ -167,6 +167,7 @@ The simulated checks were made on December 23, 2026, on one Apple silicon Mac wi
 | Local control off by default | Real app: `nocouchctl` run while it was open | Refused, as it should be |
 | Import from chiaki-ng | Real console: a real chiaki-ng pairing for a PS5 | Pass. One console imported, and chiaki-ng's settings file was unchanged |
 | Stream | Real console: PS5 on the home network | Pass after a restart. See the known problem above |
+| Local control during a stream | Real console: walked, steered a car and rode a motorcycle using `nocouchctl` | Pass |
 | Clicking buttons | Real console: D-pad on the PS5 home screen, Cross to start a game | Pass |
 | Dragging sticks | Real console: left stick walks the character, right stick moves the camera | Pass |
 | Locking a button | Real console: R2 locked with a right-click while the left stick was dragged | Pass |
