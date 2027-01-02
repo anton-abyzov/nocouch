@@ -17,7 +17,7 @@ NoCouch is a native Mac remote-play app. It is a modified version of [chiaki-ng-
 
 > NoCouch is independent and unofficial. It is not affiliated with, endorsed by or supported by Sony Interactive Entertainment or the chiaki-ng project. "PlayStation", "PS5" and "DualSense" are trademarks of Sony Interactive Entertainment.
 
-> **Early release (0.1.0).** NoCouch has had one session with a real PS5 so far: the stream, clicks, stick drags and a locked button all reached the game. If you try it, please [say how it went](https://github.com/anton-abyzov/nocouch/issues). See [what has been tested](#what-has-been-tested).
+> **Early release (0.1.0).** On a real PS5, we tested streaming, clicks, stick drags, a locked button and driving through local control. If you try it, please [say how it went](https://github.com/anton-abyzov/nocouch/issues). See [what has been tested](#what-has-been-tested).
 
 ## Choose how to play
 

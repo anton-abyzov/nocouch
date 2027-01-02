@@ -166,4 +166,6 @@ if __name__ == "__main__":
     try:
         main()
     except subprocess.CalledProcessError as error:
+        if error.cmd[0] == CTL and error.stdout:
+            sys.stderr.buffer.write(error.stdout)
         raise SystemExit(error.returncode)
